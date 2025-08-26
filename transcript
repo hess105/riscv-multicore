@@ -19,7 +19,7 @@
 # ** Note: Multiple occurrences of ini variable ToggleWidthLimit are found, only first occurence will be considered.
 # ** Note: Multiple occurrences of ini variable ToggleWidthLimit are found, only first occurence will be considered.
 # vsim -coverage -suppress 12110 -suppress 7061 -do "view objects; add wave *; run -all;" -onfinish stop -L altera_mf_ver -L altera_ver -L cycloneive_ver -wlf register_file_tb.wlf work.register_file_tb 
-# Start time: 16:57:55 on Aug 26,2025
+# Start time: 17:21:10 on Aug 26,2025
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # Loading sv_std.std
 # Loading work.register_file_tb(fast)
@@ -31,6 +31,14 @@
 # .main_pane.objects.interior.cs.body.tree
 #  add wave *
 #  run -all
+# Simulation stop requested.
 # 
-# End time: 17:06:02 on Aug 26,2025, Elapsed time: 0:08:07
+add wave -position end  sim:/register_file_tb/rfif/rsel1
+add wave -position end  sim:/register_file_tb/rfif/wsel
+add wave -position end  sim:/register_file_tb/rfif/rdat1
+add wave -position end  sim:/register_file_tb/rfif/wdat
+run -all
+add wave -position end  sim:/register_file_tb/DUT/register[31]
+run -all
+# End time: 17:23:01 on Aug 26,2025, Elapsed time: 0:01:51
 # Errors: 0, Warnings: 0

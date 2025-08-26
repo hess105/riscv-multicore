@@ -1,0 +1,50 @@
+Error: parse error
+   --> testbench/register_file_tb.sv:51:3
+   |
+51 |   input logic [4:0] write_sel,
+   |   ^
+Error: parse error
+   --> testbench/register_file_tb.sv:68:3
+   |
+68 |   input logic which_read,
+   |   ^
+Error: parse error
+   --> testbench/register_file_tb.sv:94:13
+   |
+94 | write_to_reg(5'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:94:13
+   |
+94 | write_to_reg(4'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:94:13
+   |
+94 | write_to_reg(5'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:94:13
+   |
+94 | write_to_reg(5'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:95:13
+   |
+95 | write_to_reg(5'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:80:13
+   |
+80 | write_to_reg(5'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:63:13
+   |
+63 | write_to_reg(5'b11111, 32'hA);
+   |             ^
+Error: parse error
+   --> testbench/register_file_tb.sv:63:13
+   |
+63 | write_to_reg(5'b11111, 32'hA, 1'b1);
+   |             ^

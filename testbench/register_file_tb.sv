@@ -29,6 +29,7 @@ module register_file_tb;
   register_file_if rfif ();
   // test program
   test PROG (CLK, nRST, rfif);
+  //test PROG ();
   // DUT
 `ifndef MAPPED
   register_file DUT(CLK, nRST, rfif);
@@ -46,10 +47,24 @@ module register_file_tb;
   );
 `endif
 
-task write_to_reg;
+
+
+
+
+
+endmodule
+
+program test(
+  input CLK,
+  output nRST,
+  register_file_if.tb rfif
+);
+
+task write_to_reg(
   input logic [4:0] write_sel,
   input logic [31:0] write_data,
   input logic write_en
+);
 begin
 
   @(negedge CLK);
@@ -62,9 +77,10 @@ begin
 end
 endtask
 
-task read_reg;
-  input logic which_read;
-  input logic [4:0] read_sel;
+task read_reg(
+  input logic which_read,
+  input logic [4:0] read_sel
+);
 begin
 
   @(negedge CLK);
@@ -80,18 +96,10 @@ begin
 end
 endtask
 
-$finish
+initial begin
+  write_to_reg(5'b11111, 32'hA, 1'b1);
 
-endmodule
-
-program test(
-  input CLK,
-  output nRST,
-  register_file_if.tb rfif
-);
-
-write_to_reg(5'b11111, 32'hA);
-
-read_reg(1'b0, 5'b11111);
+  read_reg(1'b0, 5'b11111);
+end
 
 endprogram
