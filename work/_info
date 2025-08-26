@@ -5,6 +5,8 @@ Z0 !s99 nomlopt
 R0
 R0
 R0
+R0
+R0
 !s11f vlog 2021.4 2021.10, Oct 13 2021
 13
 !s112 1.1
@@ -14,18 +16,19 @@ R0
 cModel Technology
 Z1 d/home/ecegridfs/a/437mg064/ece437/processors
 T_opt
-!s110 1756241008
-VV6jWVFN;AB?HelK[>zX`f2
+!s110 1756241875
+V^fc9TMEAR=kgnVdMBK9K@1
 04 16 4 work register_file_tb fast 0
-=1-509a4c0c58aa-68ae1c70-96692-339cf
+=1-509a4c0c58aa-68ae1fd3-78455-35125
 !s124 OEM100
 o-quiet -auto_acc_if_foreign -work work -L altera_mf_ver -L altera_ver -L cycloneive_ver -suppress 12110,7061
 tCvgOpt 0
 n@_opt
 OL;O;2021.4;73
+R1
 Xcpu_types_pkg
 Z2 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
-Z3 !s110 1756241005
+Z3 !s110 1756242471
 !i10b 1
 !s100 z`m1=3E62;6[=8cIZ5:M33
 InVe:F2T>B[UYj0J];CG8g3
@@ -34,14 +37,14 @@ R1
 Z4 w1756236330
 8include/cpu_types_pkg.vh
 Finclude/cpu_types_pkg.vh
-!i122 12
+!i122 27
 L0 19 0
 VnVe:F2T>B[UYj0J];CG8g3
 Z5 OL;L;2021.4;73
 r1
 !s85 0
 31
-Z6 !s108 1756241005.000000
+Z6 !s108 1756242471.000000
 Z7 !s107 include/cpu_types_pkg.vh|include/register_file_if.vh|testbench/register_file_tb.sv|
 Z8 !s90 +acc|-sv12compat|-mfcu|-lint|+incdir+include|-suppress|12110|-suppress|7061|testbench/register_file_tb.sv|
 !i113 0
@@ -85,7 +88,7 @@ R1
 R4
 8include/register_file_if.vh
 Finclude/register_file_if.vh
-!i122 12
+!i122 27
 L0 13 0
 R12
 R5
@@ -101,23 +104,23 @@ R10
 R11
 vregister_file_tb
 R2
-R3
+Z13 !s110 1756241872
 !i10b 1
-!s100 SSh9W:SPgo09Mc=1JmQTF2
-ISLB]VXETVke;F7lBm0K^01
+!s100 ZVTj3Iz6dm?@K7j4EAXn21
+IO2Y[8bEQ?@m_hS_a>bU;X0
 S1
 R1
-Z13 w1756240930
-Z14 8testbench/register_file_tb.sv
-Z15 Ftestbench/register_file_tb.sv
-!i122 12
+Z14 w1756241870
+Z15 8testbench/register_file_tb.sv
+Z16 Ftestbench/register_file_tb.sv
+!i122 20
 L0 14 36
 R12
 R5
 r1
 !s85 0
 31
-R6
+Z17 !s108 1756241872.000000
 R7
 R8
 !i113 0
@@ -126,23 +129,23 @@ R10
 R11
 4test
 R2
-R3
+R13
 !i10b 1
-!s100 =`O=OnF9=W?Vl1Oh3TDWf0
-I`5F_i4UI1=L>7@FieB1U61
+!s100 [eXB545SQaifa0ZTJiMK71
+Il^c[aTozZh46Ld_6ie[ha1
 S1
 R1
-R13
 R14
 R15
-!i122 12
+R16
+!i122 20
 L0 51 0
 R12
 R5
 r1
 !s85 0
 31
-R6
+R17
 R7
 R8
 !i113 0

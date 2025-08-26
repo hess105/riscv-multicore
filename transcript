@@ -19,8 +19,8 @@
 # ** Note: Multiple occurrences of ini variable ToggleWidthLimit are found, only first occurence will be considered.
 # ** Note: Multiple occurrences of ini variable ToggleWidthLimit are found, only first occurence will be considered.
 # vsim -coverage -suppress 12110 -suppress 7061 -do "view objects; add wave *; run -all;" -onfinish stop -L altera_mf_ver -L altera_ver -L cycloneive_ver -wlf register_file_tb.wlf work.register_file_tb 
-# Start time: 16:46:55 on Aug 26,2025
-# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Start time: 16:57:55 on Aug 26,2025
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # Loading sv_std.std
 # Loading work.register_file_tb(fast)
 # Loading work.cpu_types_pkg(fast)
@@ -32,5 +32,5 @@
 #  add wave *
 #  run -all
 # 
-# End time: 16:49:02 on Aug 26,2025, Elapsed time: 0:02:07
+# End time: 17:06:02 on Aug 26,2025, Elapsed time: 0:08:07
 # Errors: 0, Warnings: 0
