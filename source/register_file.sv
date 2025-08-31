@@ -17,13 +17,14 @@ end
 always_ff @(posedge clk, negedge nrst) begin
 
     if (~nrst) begin
-        register[31:0] <= 0;
+        register[31:0] <= 32'b0;
     end else begin
         if (rfif.WEN == 1'b1) begin
             if (rfif.wsel != 5'b00000) begin
                 register[rfif.wsel] <= rfif.wdat;
             end
         end
+        register[0] = 32'b0; //redundant?
     end
     
 end

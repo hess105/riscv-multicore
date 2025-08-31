@@ -55,8 +55,8 @@ module register_file_tb;
 endmodule
 
 program test(
-  input CLK,
-  output nRST,
+  input logic CLK,
+  output logic nRST,
   register_file_if.tb rfif
 );
 
@@ -70,9 +70,10 @@ begin
   @(negedge CLK);
 
   rfif.wsel = write_sel;
+  rfif.wdat = write_data;
   rfif.WEN = write_en;
 
-  @(negedge CLK);
+  @(posedge CLK);
 
 end
 endtask
@@ -91,15 +92,55 @@ begin
     rfif.rsel2 = read_sel;
   end
 
-  @(negedge CLK);
+  @(posedge CLK);
 
 end
 endtask
 
-initial begin
-  write_to_reg(5'b11111, 32'hA, 1'b1);
+task reset_dut();
 
-  read_reg(1'b0, 5'b11111);
+begin
+
+@(negedge CLK);
+
+nRST = 1'b0;
+
+@(posedge CLK);
+
+nRST = 1'b1;
+
+end
+
+endtask
+
+task write_to_reg_all(
+
+);
+begin
+
+end
+
+endtask
+
+initial begin
+
+  reset_dut();
+
+  // Write unique values to all 32 registers
+  for (int i = 0; i < 32; i++) begin
+      write_to_reg(i[4:0], 32'h1000 + i, 1'b1);
+  end
+
+
+  for (int i = 0; i < 32; i++) begin
+      read_reg(1'b0, i[4:0]);  // check rdat1
+      read_reg(1'b1, i[4:0]);  // check rdat2
+  end
+
+  // Try to write to 0x0 register
+
+  write_to_reg(5'b0, 32'hFFFF, 1'b1);
+
 end
 
 endprogram

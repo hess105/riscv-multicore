@@ -8,6 +8,9 @@ R0
 R0
 R0
 R0
+R0
+R0
+R0
 !s11f vlog 2021.4 2021.10, Oct 13 2021
 13
 !s112 1.1
@@ -17,10 +20,10 @@ R0
 cModel Technology
 Z1 d/home/ecegridfs/a/437mg064/ece437/processors
 T_opt
-!s110 1756243271
-VTgfRXN]mcj]^K3AH9oL^a3
+!s110 1756671288
+V_Im]>;<]X;JYm@:=1ALGK3
 04 16 4 work register_file_tb fast 0
-=1-509a4c0c58aa-68ae2546-c23cb-379c9
+=1-b49691d91a8d-68b4ad38-82eee-18fd56
 !s124 OEM100
 o-quiet -auto_acc_if_foreign -work work -L altera_mf_ver -L altera_ver -L cycloneive_ver -suppress 12110,7061
 tCvgOpt 0
@@ -28,7 +31,7 @@ n@_opt
 OL;O;2021.4;73
 Xcpu_types_pkg
 Z2 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
-Z3 !s110 1756243267
+Z3 !s110 1756671286
 !i10b 1
 !s100 z`m1=3E62;6[=8cIZ5:M33
 InVe:F2T>B[UYj0J];CG8g3
@@ -37,14 +40,14 @@ R1
 Z4 w1756236330
 8include/cpu_types_pkg.vh
 Finclude/cpu_types_pkg.vh
-!i122 35
+!i122 45
 L0 19 0
 VnVe:F2T>B[UYj0J];CG8g3
 Z5 OL;L;2021.4;73
 r1
 !s85 0
 31
-Z6 !s108 1756243267.000000
+Z6 !s108 1756671286.000000
 Z7 !s107 include/cpu_types_pkg.vh|include/register_file_if.vh|testbench/register_file_tb.sv|
 Z8 !s90 +acc|-sv12compat|-mfcu|-lint|+incdir+include|-suppress|12110|-suppress|7061|testbench/register_file_tb.sv|
 !i113 0
@@ -53,23 +56,23 @@ Z10 !s92 -suppress 12110 -suppress 7061 +acc -sv12compat -mfcu -lint +incdir+inc
 Z11 tShow_source 1 ScalarOpts 1 Show_Lint 1 Show_BadOptionWarning 1 Coverage 63 Svlog 1 CoverExcludeDefault 1 CoverOpt 1 CoverShortCircuit 0 FsmImplicitTrans 1 CvgOpt 0
 vregister_file
 R2
-!s110 1756240653
+!s110 1756670569
 !i10b 1
-!s100 87nRfKej;2TYn@PEUfL5@0
-I^e]e1g7m2OTi[lP9>X?WW3
+!s100 SJjRKmN@<@cY_i^0mjT7h1
+Ia;cbiN_MQ5DRWeoWma6lC1
 S1
 R1
-w1756240647
+w1756669787
 8source/register_file.sv
 Fsource/register_file.sv
-!i122 6
-L0 3 31
+!i122 38
+L0 3 32
 Z12 VDg1SIo80bB@j0V0VzS_@n1
 R5
 r1
 !s85 0
 31
-!s108 1756240653.000000
+!s108 1756670569.000000
 !s107 source/register_file.sv|
 !s90 +acc|-sv12compat|-mfcu|-lint|+incdir+include|-suppress|12110|-suppress|7061|source/register_file.sv|
 !i113 0
@@ -88,7 +91,7 @@ R1
 R4
 8include/register_file_if.vh
 Finclude/register_file_if.vh
-!i122 35
+!i122 45
 L0 13 0
 R12
 R5
@@ -110,10 +113,10 @@ R3
 I[NSaB]MaXj1MYoYQWdk=]1
 S1
 R1
-Z13 w1756243244
+Z13 w1756671269
 Z14 8testbench/register_file_tb.sv
 Z15 Ftestbench/register_file_tb.sv
-!i122 35
+!i122 45
 L0 14 42
 R12
 R5
@@ -131,14 +134,14 @@ R11
 R2
 R3
 !i10b 1
-!s100 [BWD?omPO4:GIbhJ]Y>z03
-IVeYe[9G119zJhTSLMcIg82
+!s100 bK6dKcckBE0Rf<Z_1VJA`0
+I_:9PilEA4Ei]Be=_bLQk41
 S1
 R1
 R13
 R14
 R15
-!i122 35
+!i122 45
 L0 57 0
 R12
 R5
