@@ -47,11 +47,6 @@ module register_file_tb;
   );
 `endif
 
-
-
-
-
-
 endmodule
 
 program test(

@@ -1,0 +1,39 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.2 (lin64) Build 4029153 Fri Oct 13 20:13:54 MDT 2023
+| Date         : Mon Sep  1 19:28:14 2025
+| Host         : cparch10.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
+| Command      : report_timing -verbose -file ./build/full_timing.rpt
+| Design       : ss_display_fpga
+| Device       : 7s50-csga324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack:                    inf
+  Source:                 sel_reg[0]/C
+                            (rising edge-triggered cell FDRE)
+  Destination:            D0_AN[0]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.202ns  (logic 3.775ns (46.027%)  route 4.427ns (53.973%))
+  Logic Levels:           3  (FDRE=1 LUT2=1 OBUF=1)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    SLICE_X64Y67         FDRE                         0.000     0.000 r  sel_reg[0]/C
+    SLICE_X64Y67         FDRE (Prop_fdre_C_Q)         0.518     0.518 r  sel_reg[0]/Q
+                         net (fo=14, routed)          1.454     1.972    sel[0]
+    SLICE_X64Y75         LUT2 (Prop_lut2_I0_O)        0.146     2.118 r  D0_AN_OBUF[0]_inst_i_1/O
+                         net (fo=2, routed)           2.973     5.091    D1_AN_OBUF[0]
+    G6                   OBUF (Prop_obuf_I_O)         3.111     8.202 r  D0_AN_OBUF[0]_inst/O
+                         net (fo=0)                   0.000     8.202    D0_AN[0]
+    G6                                                                r  D0_AN[0] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+
+
+

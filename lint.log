@@ -1,50 +1,70 @@
-Error: parse error
-   --> testbench/register_file_tb.sv:51:3
+Fail: unpacked_array
+   --> source/ss_display_fpga.sv:39:10
    |
-51 |   input logic [4:0] write_sel,
-   |   ^
-Error: parse error
-   --> testbench/register_file_tb.sv:68:3
+39 |     D0_AN[sel] = 1'b0;
+   |          ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |            reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: unpacked_array
+   --> source/ss_display_fpga.sv:40:10
    |
-68 |   input logic which_read,
-   |   ^
-Error: parse error
-   --> testbench/register_file_tb.sv:94:13
+40 |     D1_AN[sel] = 1'b0;
+   |          ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |            reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: case_default
+   --> source/ss_display_fpga.sv:55:5
    |
-94 | write_to_reg(5'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:94:13
+55 |     unique casez (val)
+   |     ^^^^^^ hint  : Use a `default` expression in `case` statements.
+   |            reason: Incomplete case may cause simulation/synthesis mismatch in `always_comb` and `function`.
+
+Fail: parameter_explicit_type
+   --> source/ss_display_fpga.sv:76:20
    |
-94 | write_to_reg(4'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:94:13
+76 | module clock_div #(parameter DIV = 10) (
+   |                    ^^^^^^^^^ hint  : Provide an explicit type in `parameter` declaration.
+   |                              reason: Explicit parameter types clarify intent and improve readability.
+
+Fail: blocking_assignment_in_always_ff
+   --> source/ss_display_fpga.sv:81:3
    |
-94 | write_to_reg(5'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:94:13
+81 |   always_ff @(posedge clk) begin
+   |   ^^^^^^^^^ hint  : Do not use blocking assignments within `always_ff`.
+   |             reason: Blocking assignment in `always_ff` may cause undefined event ordering.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:71:9
    |
-94 | write_to_reg(5'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:95:13
+71 |     d0an[sel] = 1'b0;
+   |         ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |           reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:72:9
    |
-95 | write_to_reg(5'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:80:13
+72 |     d1an[sel] = 1'b0;
+   |         ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |           reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: case_default
+   --> source/alu_file_fpga.sv:87:5
    |
-80 | write_to_reg(5'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:63:13
+87 |     casez (val)
+   |     ^^^^^ hint  : Use a `default` expression in `case` statements.
+   |           reason: Incomplete case may cause simulation/synthesis mismatch in `always_comb` and `function`.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:71:9
    |
-63 | write_to_reg(5'b11111, 32'hA);
-   |             ^
-Error: parse error
-   --> testbench/register_file_tb.sv:63:13
+71 |     d0an[sel] = 1'b0;
+   |         ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |           reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:72:9
    |
-63 | write_to_reg(5'b11111, 32'hA, 1'b1);
-   |             ^
+72 |     d1an[sel] = 1'b0;
+   |         ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |           reason: Unpacked arrays can lead to issues during synthesis.
+
