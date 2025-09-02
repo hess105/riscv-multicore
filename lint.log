@@ -68,3 +68,31 @@ Fail: unpacked_array
    |         ^ hint  : Avoid using unpacked arrays in variable declarations.
    |           reason: Unpacked arrays can lead to issues during synthesis.
 
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:71:9
+   |
+71 |     d0an[sel] = 1'b0;
+   |         ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |           reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:72:9
+   |
+72 |     d1an[sel] = 1'b0;
+   |         ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |           reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:71:10
+   |
+71 |     D0_AN[sel] = 1'b0;
+   |          ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |            reason: Unpacked arrays can lead to issues during synthesis.
+
+Fail: unpacked_array
+   --> source/alu_file_fpga.sv:72:10
+   |
+72 |     D1_AN[sel] = 1'b0;
+   |          ^ hint  : Avoid using unpacked arrays in variable declarations.
+   |            reason: Unpacked arrays can lead to issues during synthesis.
+

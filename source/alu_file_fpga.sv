@@ -28,13 +28,12 @@ module alu_file_fpga (
 
   ss_display_fpga DISP (
     CLK_100MHZ,
-    afif.a,
+    afif.out,
     D0_SEG,
     D1_SEG,
     D0_AN,
     D1_AN
   );
-
 
 endmodule
 
@@ -64,17 +63,17 @@ module ss_display_fpga (
 
   // ssdec current digit and anode controller
   always_comb begin
-    d0an = 4'b1111;
-    d1an = 4'b1111;
+    D0_AN = 4'b1111;
+    D1_AN = 4'b1111;
     current_digit0 = display_digits[31 - sel*4 -: 4];
     current_digit1 = display_digits[15 - sel*4 -: 4];
-    d0an[sel] = 1'b0;
-    d1an[sel] = 1'b0;
+    D0_AN[sel] = 1'b0;
+    D1_AN[sel] = 1'b0;
   end
   
   // remaining assigns
-  assign d0seg = ssdec0;
-  assign d1seg = ssdec1;
+  assign D0_SEG = ssdec0;
+  assign D1_SEG = ssdec1;
   
 endmodule
 
