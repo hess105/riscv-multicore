@@ -1,4 +1,3 @@
-`include "alu_file_if.vh"
 `timescale 1 ns / 1 ns
 
 typedef enum logic [3:0] {
@@ -28,10 +27,10 @@ module alu_file_tb;
     alu_file_if afif ();
 
     //test program
-    test PROG (CLK, nRST, afif);
+    test PROG (CLK, afif);
 
 `ifndef MAPPED
-    alu_file DUT(CLK, nRST, afif);
+    alu_file DUT(afif);
 `else
     alu_file DUT(
         .\afif.is_zero (afif.is_zero),
@@ -40,9 +39,7 @@ module alu_file_tb;
         .\afif.aluop (afif.aluop),
         .\afif.a (afif.a),
         .\afif.b (afif.b),
-        .\afif.out (afif.out),
-        .\nRST (nRST),
-        .\CLK (CLK)
+        .\afif.out (afif.out)
     );
 `endif
 
@@ -68,7 +65,7 @@ begin
     afif.b = reg_b;
     afif.aluop = aluop;
 
-    #(1ns);
+    @(posedge CLK);
 
     if (afif.out != expected_out) begin
         $display("OUT FAIL: Test %d, got %d , expected %d", test_count, afif.out, expected_out);
@@ -103,20 +100,24 @@ program test(
 
 initial begin
 
+    afif.a = '0;
+    afif.b = '0;
+    afif.aluop = '0;
+
     // ADD
-    send_instruction( 1, 32'h0000_0001, 32'h0000_0001, ADD,  32'h0000_0002, 1'b0, 1'b0, 1'b0); // 1+1=2
-    send_instruction( 2, 32'h7FFF_FFFF, 32'h0000_0001, ADD,  32'h8000_0000, 1'b0, 1'b1, 1'b1); // +max + 1 -> overflow
-    send_instruction( 3, 32'hFFFF_FFFF, 32'h0000_0001, ADD,  32'h0000_0000, 1'b1, 1'b0, 1'b0); // -1 + 1 = 0
-    send_instruction( 4, 32'h8000_0000, 32'hFFFF_FFFF, ADD,  32'h7FFF_FFFF, 1'b0, 1'b1, 1'b0); // min + (-1) -> overflow
+    send_instruction( 1, 32'h0000_0001, 32'h0000_0001, ADD,  32'h0000_0002, 1'b0, 1'b0, 1'b0); 
+    send_instruction( 2, 32'h7FFF_FFFF, 32'h0000_0001, ADD,  32'h8000_0000, 1'b0, 1'b1, 1'b1); 
+    send_instruction( 3, 32'hFFFF_FFFF, 32'h0000_0001, ADD,  32'h0000_0000, 1'b1, 1'b0, 1'b0);
+    send_instruction( 4, 32'h8000_0000, 32'hFFFF_FFFF, ADD,  32'h7FFF_FFFF, 1'b0, 1'b1, 1'b0); 
 
     // SUB
-    send_instruction( 5, 32'h0000_0005, 32'h0000_0003, SUB,  32'h0000_0002, 1'b0, 1'b0, 1'b0); // 5-3=2
-    send_instruction( 6, 32'h0000_0000, 32'h0000_0001, SUB,  32'hFFFF_FFFF, 1'b0, 1'b0, 1'b1); // 0-1=-1
-    send_instruction( 7, 32'h8000_0000, 32'h0000_0001, SUB,  32'h7FFF_FFFF, 1'b0, 1'b1, 1'b0); // min - 1 -> overflow
-    send_instruction( 8, 32'h7FFF_FFFF, 32'hFFFF_FFFF, SUB,  32'h8000_0000, 1'b0, 1'b1, 1'b1); // +max - (-1) -> overflow
+    send_instruction( 5, 32'h0000_0005, 32'h0000_0003, SUB,  32'h0000_0002, 1'b0, 1'b0, 1'b0); 
+    send_instruction( 6, 32'h0000_0000, 32'h0000_0001, SUB,  32'hFFFF_FFFF, 1'b0, 1'b0, 1'b1); 
+    send_instruction( 7, 32'h8000_0000, 32'h0000_0001, SUB,  32'h7FFF_FFFF, 1'b0, 1'b1, 1'b0); 
+    send_instruction( 8, 32'h7FFF_FFFF, 32'hFFFF_FFFF, SUB,  32'h8000_0000, 1'b0, 1'b1, 1'b1); 
 
     // AND
-    send_instruction( 9, 32'hAAAA_AAAA, 32'h5555_5555, AND,  32'h0000_0000, 1'b1, 1'b0, 1'b0); // disjoint
+    send_instruction( 9, 32'hAAAA_AAAA, 32'h5555_5555, AND,  32'h0000_0000, 1'b1, 1'b0, 1'b0);
     send_instruction(10, 32'hFFFF_0000, 32'h0000_FFFF, AND,  32'h0000_0000, 1'b1, 1'b0, 1'b0);
     send_instruction(11, 32'h8000_0001, 32'hFFFF_FFFF, AND,  32'h8000_0001, 1'b0, 1'b0, 1'b1);
 
@@ -129,8 +130,8 @@ initial begin
     send_instruction(15, 32'hDEAD_BEEF, 32'hDEAD_BEEF, XOR,  32'h0000_0000, 1'b1, 1'b0, 1'b0);
 
     // SLL
-    send_instruction(16, 32'h0000_0001, 32'h0000_0001, SLL,  32'h0000_0002, 1'b0, 1'b0, 1'b0); // 1<<1
-    send_instruction(17, 32'h0000_0001, 32'h0000_001F, SLL,  32'h8000_0000, 1'b0, 1'b0, 1'b1); // 1<<31
+    send_instruction(16, 32'h0000_0001, 32'h0000_0001, SLL,  32'h0000_0002, 1'b0, 1'b0, 1'b0); 
+    send_instruction(17, 32'h0000_0001, 32'h0000_001F, SLL,  32'h8000_0000, 1'b0, 1'b0, 1'b1); 
     send_instruction(18, 32'h4000_0000, 32'h0000_0001, SLL,  32'h8000_0000, 1'b0, 1'b0, 1'b1);
 
     // SRL
@@ -142,15 +143,14 @@ initial begin
     send_instruction(22, 32'hF000_0000, 32'h0000_0004, SRA,  32'hFF00_0000, 1'b0, 1'b0, 1'b1);
 
     // SLT
-    send_instruction(23, 32'hFFFF_FFFF, 32'h0000_0001, SLT,  32'h0000_0001, 1'b0, 1'b0, 1'b0); // -1<1 -> 1
-    send_instruction(24, 32'h0000_0001, 32'hFFFF_FFFF, SLT,  32'h0000_0000, 1'b1, 1'b0, 1'b0); // 1<-1 -> 0
-    send_instruction(25, 32'h8000_0000, 32'h7FFF_FFFF, SLT,  32'h0000_0001, 1'b0, 1'b0, 1'b0); // min<max -> 1
-    send_instruction(26, 32'h0000_0005, 32'h0000_0005, SLT,  32'h0000_0000, 1'b1, 1'b0, 1'b0); // equal -> 0
-
+    send_instruction(23, 32'hFFFF_FFFF, 32'h0000_0001, SLT,  32'h0000_0001, 1'b0, 1'b0, 1'b0); 
+    send_instruction(24, 32'h0000_0001, 32'hFFFF_FFFF, SLT,  32'h0000_0000, 1'b1, 1'b0, 1'b0); 
+    send_instruction(25, 32'h8000_0000, 32'h7FFF_FFFF, SLT,  32'h0000_0001, 1'b0, 1'b0, 1'b0); 
+    send_instruction(26, 32'h0000_0005, 32'h0000_0005, SLT,  32'h0000_0000, 1'b1, 1'b0, 1'b0); 
     // SLTU
-    send_instruction(27, 32'hFFFF_FFFF, 32'h0000_0001, SLTU, 32'h0000_0000, 1'b1, 1'b0, 1'b0); // max>1 -> 0
-    send_instruction(28, 32'h0000_0001, 32'hFFFF_FFFF, SLTU, 32'h0000_0001, 1'b0, 1'b0, 1'b0); // 1<max -> 1
-    send_instruction(29, 32'h0000_0005, 32'h0000_0005, SLTU, 32'h0000_0000, 1'b1, 1'b0, 1'b0); // equal -> 0
+    send_instruction(27, 32'hFFFF_FFFF, 32'h0000_0001, SLTU, 32'h0000_0000, 1'b1, 1'b0, 1'b0); 
+    send_instruction(28, 32'h0000_0001, 32'hFFFF_FFFF, SLTU, 32'h0000_0001, 1'b0, 1'b0, 1'b0); 
+    send_instruction(29, 32'h0000_0005, 32'h0000_0005, SLTU, 32'h0000_0000, 1'b1, 1'b0, 1'b0); 
 
 end
 

@@ -1,7 +1,7 @@
 `timescale 1ns / 10ps
+`include "alu_file_if.vh"
 
 module alu_file(
-    input logic clk,
     alu_file_if.af afif
 );
 

@@ -1,10 +1,10 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2023.2 (lin64) Build 4029153 Fri Oct 13 20:13:54 MDT 2023
-| Date         : Mon Sep  1 19:28:14 2025
-| Host         : cparch10.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
+| Date         : Tue Sep  2 16:24:01 2025
+| Host         : cparch23.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
 | Command      : report_timing -verbose -file ./build/full_timing.rpt
-| Design       : ss_display_fpga
+| Design       : alu_file_fpga
 | Device       : 7s50-csga324
 | Speed File   : -1  PRODUCTION 1.23 2018-06-13
 | Design State : Routed
@@ -13,25 +13,38 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanc
 Timing Report
 
 Slack:                    inf
-  Source:                 sel_reg[0]/C
-                            (rising edge-triggered cell FDRE)
-  Destination:            D0_AN[0]
+  Source:                 SW[14]
+                            (input port)
+  Destination:            D1_SEG[3]
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        8.202ns  (logic 3.775ns (46.027%)  route 4.427ns (53.973%))
-  Logic Levels:           3  (FDRE=1 LUT2=1 OBUF=1)
+  Data Path Delay:        16.210ns  (logic 5.609ns (34.600%)  route 10.601ns (65.400%))
+  Logic Levels:           9  (IBUF=1 LUT4=1 LUT5=2 LUT6=3 MUXF7=1 OBUF=1)
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
-    SLICE_X64Y67         FDRE                         0.000     0.000 r  sel_reg[0]/C
-    SLICE_X64Y67         FDRE (Prop_fdre_C_Q)         0.518     0.518 r  sel_reg[0]/Q
-                         net (fo=14, routed)          1.454     1.972    sel[0]
-    SLICE_X64Y75         LUT2 (Prop_lut2_I0_O)        0.146     2.118 r  D0_AN_OBUF[0]_inst_i_1/O
-                         net (fo=2, routed)           2.973     5.091    D1_AN_OBUF[0]
-    G6                   OBUF (Prop_obuf_I_O)         3.111     8.202 r  D0_AN_OBUF[0]_inst/O
-                         net (fo=0)                   0.000     8.202    D0_AN[0]
-    G6                                                                r  D0_AN[0] (OUT)
+    B7                                                0.000     0.000 r  SW[14] (IN)
+                         net (fo=0)                   0.000     0.000    SW[14]
+    B7                   IBUF (Prop_ibuf_I_O)         1.345     1.345 r  SW_IBUF[14]_inst/O
+                         net (fo=88, routed)          2.485     3.830    AF/SW_IBUF[14]
+    SLICE_X58Y82         LUT4 (Prop_lut4_I2_O)        0.152     3.982 r  AF/D0_SEG_OBUF[6]_inst_i_184/O
+                         net (fo=4, routed)           1.070     5.053    AF/D0_SEG_OBUF[6]_inst_i_184_n_0
+    SLICE_X57Y84         LUT6 (Prop_lut6_I3_O)        0.326     5.379 r  AF/D0_SEG_OBUF[6]_inst_i_138/O
+                         net (fo=2, routed)           1.066     6.444    AF/D0_SEG_OBUF[6]_inst_i_138_n_0
+    SLICE_X60Y85         LUT5 (Prop_lut5_I4_O)        0.124     6.568 r  AF/D0_SEG_OBUF[6]_inst_i_75/O
+                         net (fo=1, routed)           0.935     7.503    AF/D0_SEG_OBUF[6]_inst_i_75_n_0
+    SLICE_X65Y85         LUT6 (Prop_lut6_I0_O)        0.124     7.627 r  AF/D0_SEG_OBUF[6]_inst_i_34/O
+                         net (fo=1, routed)           0.000     7.627    AF/D0_SEG_OBUF[6]_inst_i_34_n_0
+    SLICE_X65Y85         MUXF7 (Prop_muxf7_I1_O)      0.217     7.844 r  AF/D0_SEG_OBUF[6]_inst_i_13/O
+                         net (fo=2, routed)           0.723     8.567    AF/D0_SEG_OBUF[6]_inst_i_13_n_0
+    SLICE_X62Y86         LUT5 (Prop_lut5_I0_O)        0.299     8.866 r  AF/D1_SEG_OBUF[6]_inst_i_3/O
+                         net (fo=7, routed)           2.402    11.269    AF/D1_SEG_OBUF[6]_inst_i_3_n_0
+    SLICE_X65Y64         LUT6 (Prop_lut6_I1_O)        0.124    11.393 r  AF/D1_SEG_OBUF[3]_inst_i_1/O
+                         net (fo=1, routed)           1.920    13.313    D1_SEG_OBUF[3]
+    H4                   OBUF (Prop_obuf_I_O)         2.898    16.210 r  D1_SEG_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    16.210    D1_SEG[3]
+    H4                                                                r  D1_SEG[3] (OUT)
   -------------------------------------------------------------------    -------------------
 
 

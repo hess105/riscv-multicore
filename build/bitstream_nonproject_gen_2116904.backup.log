@@ -3,13 +3,13 @@
 # SW Build 4029153 on Fri Oct 13 20:13:54 MDT 2023
 # IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
 # SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
-# Start of session at: Mon Sep  1 19:33:52 2025
-# Process ID: 700569
+# Start of session at: Tue Sep  2 16:16:48 2025
+# Process ID: 2116904
 # Current directory: /home/ecegridfs/a/437mg064/ece437/processors
 # Command line: vivado -mode batch -source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl -log build/bitstream_nonproject_gen.log -journal build/bitstream_nonproject_gen.jou -tclargs alu_file_fpga  
 # Log file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.log
 # Journal file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.jou
-# Running On: cparch10.ecn.purdue.edu, OS: Linux, CPU Frequency: 3400.000 MHz, CPU Physical cores: 4, Host memory: 16384 MB
+# Running On: cparch23.ecn.purdue.edu, OS: Linux, CPU Frequency: 3400.000 MHz, CPU Physical cores: 4, Host memory: 16345 MB
 #-----------------------------------------------------------
 source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl
 # set output_dir ./build
@@ -27,7 +27,7 @@ source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl
 # }
 # file mkdir $output_dir
 # add_files [glob ./source/*.sv]
-add_files: Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1569.164 ; gain = 74.867 ; free physical = 3294 ; free virtual = 16266
+add_files: Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1568.520 ; gain = 32.867 ; free physical = 1537 ; free virtual = 15078
 # add_files [glob ./include/*.vh]
 # add_files -fileset constrs_1 /home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc
 # set_property include_dirs "./include" [current_fileset]
@@ -39,9 +39,9 @@ INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7s50'
 INFO: [Device 21-403] Loading part xc7s50csga324-1
 INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
 INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
-INFO: [Synth 8-7075] Helper process launched with PID 701590
+INFO: [Synth 8-7075] Helper process launched with PID 2117624
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 2307.930 ; gain = 405.684 ; free physical = 2193 ; free virtual = 15165
+Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 2306.379 ; gain = 403.746 ; free physical = 526 ; free virtual = 14067
 ---------------------------------------------------------------------------------
 WARNING: [Synth 8-11067] parameter 'WORD_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:22]
 WARNING: [Synth 8-11067] parameter 'WBYTES' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:23]
@@ -61,35 +61,19 @@ WARNING: [Synth 8-11067] parameter 'DIDX_W' declared inside package 'cpu_types_p
 WARNING: [Synth 8-11067] parameter 'DBLK_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:46]
 WARNING: [Synth 8-11067] parameter 'DBYT_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:47]
 WARNING: [Synth 8-11067] parameter 'DWAY_ASS' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:48]
-CRITICAL WARNING: [Synth 8-9873] overwriting previous definition of module 'ss_display_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:47]
-INFO: [Synth 8-9937] previous definition of design element 'ss_display_fpga' is here [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:79]
-CRITICAL WARNING: [Synth 8-9873] overwriting previous definition of module 'ssdec' [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:74]
-INFO: [Synth 8-9937] previous definition of design element 'ssdec' is here [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:106]
-CRITICAL WARNING: [Synth 8-9873] overwriting previous definition of module 'clock_div' [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:88]
-INFO: [Synth 8-9937] previous definition of design element 'clock_div' is here [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:120]
-INFO: [Synth 8-6157] synthesizing module 'alu_file_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:5]
-INFO: [Synth 8-6157] synthesizing module 'alu_file_if' [/home/ecegridfs/a/437mg064/ece437/processors/include/alu_file_if.vh:11]
-INFO: [Synth 8-6155] done synthesizing module 'alu_file_if' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/include/alu_file_if.vh:11]
-INFO: [Synth 8-6157] synthesizing module 'alu_file' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file.sv:3]
-INFO: [Synth 8-6155] done synthesizing module 'alu_file' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file.sv:3]
-INFO: [Synth 8-6157] synthesizing module 'ss_display_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:10]
-INFO: [Synth 8-6157] synthesizing module 'ssdec' [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:49]
-INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:55]
-INFO: [Synth 8-6155] done synthesizing module 'ssdec' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:49]
-INFO: [Synth 8-6157] synthesizing module 'clock_div' [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:76]
-	Parameter DIV bound to: 100000 - type: integer 
-INFO: [Synth 8-6155] done synthesizing module 'clock_div' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:76]
-INFO: [Synth 8-6155] done synthesizing module 'ss_display_fpga' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/ss_display_fpga.sv:10]
-WARNING: [Synth 8-689] width (32) of port connection 'D0_SEG' does not match port width (7) of module 'ss_display_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:31]
-WARNING: [Synth 8-689] width (7) of port connection 'D0_AN' does not match port width (4) of module 'ss_display_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:33]
-ERROR: [Synth 8-349] instance 'DISP' of module 'ss_display_fpga' passed 6 connections, but takes just 5 [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:35]
-ERROR: [Synth 8-6156] failed synthesizing module 'alu_file_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:5]
+ERROR: [Synth 8-2716] syntax error near 'always_ff' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:31]
+ERROR: [Synth 8-10307] SystemVerilog keyword 'always_ff' used in incorrect context [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:31]
+INFO: [Synth 8-10285] module 'alu_file_fpga' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:63]
+INFO: [Synth 8-10285] module 'ssdec' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:90]
+INFO: [Synth 8-10285] module 'clock_div' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:104]
+INFO: [Synth 8-9084] Verilog file '/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv' ignored due to errors
+ERROR: [Synth 8-439] module 'alu_file_fpga' not found
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 2381.898 ; gain = 479.652 ; free physical = 2115 ; free virtual = 15088
+Finished RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 2381.348 ; gain = 478.715 ; free physical = 445 ; free virtual = 13987
 ---------------------------------------------------------------------------------
 RTL Elaboration failed
 INFO: [Common 17-83] Releasing license: Synthesis
-21 Infos, 20 Warnings, 3 Critical Warnings and 3 Errors encountered.
+10 Infos, 18 Warnings, 0 Critical Warnings and 4 Errors encountered.
 synth_design failed
 ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details
-INFO: [Common 17-206] Exiting Vivado at Mon Sep  1 19:34:26 2025...
+INFO: [Common 17-206] Exiting Vivado at Tue Sep  2 16:17:20 2025...

@@ -1,0 +1,524 @@
+#-----------------------------------------------------------
+# Vivado v2023.2 (64-bit)
+# SW Build 4029153 on Fri Oct 13 20:13:54 MDT 2023
+# IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
+# SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
+# Start of session at: Tue Sep  2 16:13:30 2025
+# Process ID: 2112020
+# Current directory: /home/ecegridfs/a/437mg064/ece437/processors
+# Command line: vivado -mode batch -source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl -log build/bitstream_nonproject_gen.log -journal build/bitstream_nonproject_gen.jou -tclargs alu_file_fpga  
+# Log file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.log
+# Journal file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.jou
+# Running On: cparch23.ecn.purdue.edu, OS: Linux, CPU Frequency: 3400.000 MHz, CPU Physical cores: 4, Host memory: 16345 MB
+#-----------------------------------------------------------
+source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl
+# set output_dir ./build
+# if {[lindex $argv 0] != "system_fpga"} {
+#     set design_top [lindex $argv 0]
+# } else {
+#     set design_top "system_fpga"
+#     set mem_fpga "memfpga.mem"
+#     set mem_input "meminit.mem"
+# 
+#     if {![file exists $mem_input]} {
+#         puts "Need to retry after compiling and converting meminit.hex into meminit.mem"
+#         exit 1
+#     }
+# }
+# file mkdir $output_dir
+# add_files [glob ./source/*.sv]
+add_files: Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1569.453 ; gain = 21.859 ; free physical = 1519 ; free virtual = 15058
+# add_files [glob ./include/*.vh]
+# add_files -fileset constrs_1 /home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc
+# set_property include_dirs "./include" [current_fileset]
+# synth_design -top $design_top -part xc7s50csga324-1 -verilog_define USE_VIVADO
+Command: synth_design -top alu_file_fpga -part xc7s50csga324-1 -verilog_define USE_VIVADO
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7s50'
+INFO: [Device 21-403] Loading part xc7s50csga324-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 2112722
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 2303.289 ; gain = 403.629 ; free physical = 522 ; free virtual = 14060
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-11067] parameter 'WORD_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:22]
+WARNING: [Synth 8-11067] parameter 'WBYTES' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:23]
+WARNING: [Synth 8-11067] parameter 'OP_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:26]
+WARNING: [Synth 8-11067] parameter 'REG_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:28]
+WARNING: [Synth 8-11067] parameter 'FUNC7_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:29]
+WARNING: [Synth 8-11067] parameter 'FUNC3_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:30]
+WARNING: [Synth 8-11067] parameter 'IMM_W_I' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:31]
+WARNING: [Synth 8-11067] parameter 'IMM_W_U_J' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:32]
+WARNING: [Synth 8-11067] parameter 'AOP_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:35]
+WARNING: [Synth 8-11067] parameter 'ITAG_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:38]
+WARNING: [Synth 8-11067] parameter 'IIDX_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:39]
+WARNING: [Synth 8-11067] parameter 'IBLK_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:40]
+WARNING: [Synth 8-11067] parameter 'IBYT_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:41]
+WARNING: [Synth 8-11067] parameter 'DTAG_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:44]
+WARNING: [Synth 8-11067] parameter 'DIDX_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:45]
+WARNING: [Synth 8-11067] parameter 'DBLK_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:46]
+WARNING: [Synth 8-11067] parameter 'DBYT_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:47]
+WARNING: [Synth 8-11067] parameter 'DWAY_ASS' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:48]
+INFO: [Synth 8-6157] synthesizing module 'alu_file_fpga' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:5]
+INFO: [Synth 8-6157] synthesizing module 'ssdec' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:61]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:67]
+INFO: [Synth 8-6155] done synthesizing module 'ssdec' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:61]
+INFO: [Synth 8-6157] synthesizing module 'alu_file_if' [/home/ecegridfs/a/437mg064/ece437/processors/include/alu_file_if.vh:11]
+INFO: [Synth 8-6155] done synthesizing module 'alu_file_if' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/include/alu_file_if.vh:11]
+INFO: [Synth 8-6157] synthesizing module 'alu_file' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file.sv:4]
+INFO: [Synth 8-6155] done synthesizing module 'alu_file' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file.sv:4]
+INFO: [Synth 8-6157] synthesizing module 'clock_div' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:88]
+	Parameter DIV bound to: 100000 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'clock_div' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:88]
+INFO: [Synth 8-6155] done synthesizing module 'alu_file_fpga' (0#1) [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:5]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2379.258 ; gain = 479.598 ; free physical = 427 ; free virtual = 13966
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2397.070 ; gain = 497.410 ; free physical = 415 ; free virtual = 13954
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2397.070 ; gain = 497.410 ; free physical = 415 ; free virtual = 13954
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2397.070 ; gain = 0.000 ; free physical = 415 ; free virtual = 13954
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc]
+WARNING: [Vivado 12-584] No ports matched 'RGB0[0]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:52]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:52]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+WARNING: [Vivado 12-584] No ports matched 'RGB0[1]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:53]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:53]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+WARNING: [Vivado 12-584] No ports matched 'RGB0[2]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:54]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:54]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+WARNING: [Vivado 12-507] No nets matched 'BTN_IBUF[3]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:82]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:82]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+Finished Parsing XDC File [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc]
+INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/alu_file_fpga_propImpl.xdc].
+Resolution: To avoid this warning, move constraints listed in [.Xil/alu_file_fpga_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2525.820 ; gain = 0.000 ; free physical = 389 ; free virtual = 13928
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2525.855 ; gain = 0.000 ; free physical = 391 ; free virtual = 13930
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 377 ; free virtual = 13922
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7s50csga324-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 377 ; free virtual = 13922
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 376 ; free virtual = 13921
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:10 ; elapsed = 00:00:11 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 368 ; free virtual = 13914
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   32 Bit       Adders := 1     
+	   3 Input   32 Bit       Adders := 1     
+	   2 Input   21 Bit       Adders := 1     
+	   2 Input    2 Bit       Adders := 1     
++---XORs : 
+	   2 Input     32 Bit         XORs := 1     
++---Registers : 
+	               32 Bit    Registers := 1     
+	               21 Bit    Registers := 1     
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 1     
++---Muxes : 
+	   3 Input    1 Bit        Muxes := 2     
+	   2 Input    1 Bit        Muxes := 1     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 120 (col length:60)
+BRAMs: 150 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:13 ; elapsed = 00:00:14 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 366 ; free virtual = 13914
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 386 ; free virtual = 13930
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 386 ; free virtual = 13930
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 385 ; free virtual = 13930
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 382 ; free virtual = 13929
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 382 ; free virtual = 13929
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 381 ; free virtual = 13929
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 381 ; free virtual = 13929
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 381 ; free virtual = 13929
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 381 ; free virtual = 13929
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-------+------+
+|      |Cell   |Count |
++------+-------+------+
+|1     |BUFG   |     2|
+|2     |CARRY4 |    17|
+|3     |LUT1   |     3|
+|4     |LUT2   |    56|
+|5     |LUT3   |    19|
+|6     |LUT4   |    36|
+|7     |LUT5   |    80|
+|8     |LUT6   |   125|
+|9     |MUXF7  |    15|
+|10    |MUXF8  |     1|
+|11    |FDRE   |    39|
+|12    |IBUF   |    21|
+|13    |OBUF   |    38|
++------+-------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 381 ; free virtual = 13929
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 1 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:19 ; elapsed = 00:00:20 . Memory (MB): peak = 2525.855 ; gain = 497.410 ; free physical = 384 ; free virtual = 13931
+Synthesis Optimization Complete : Time (s): cpu = 00:00:20 ; elapsed = 00:00:21 . Memory (MB): peak = 2525.855 ; gain = 626.195 ; free physical = 383 ; free virtual = 13931
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2525.855 ; gain = 0.000 ; free physical = 385 ; free virtual = 13932
+INFO: [Netlist 29-17] Analyzing 33 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc]
+WARNING: [Vivado 12-584] No ports matched 'RGB0[0]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:52]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:52]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+WARNING: [Vivado 12-584] No ports matched 'RGB0[1]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:53]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:53]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+WARNING: [Vivado 12-584] No ports matched 'RGB0[2]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:54]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:54]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+WARNING: [Vivado 12-507] No nets matched 'BTN_IBUF[3]'. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:82]
+CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc:82]
+Resolution: If [get_<value>] was used to populate the object, check to make sure this command returns at least one valid object.
+Finished Parsing XDC File [/home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2589.852 ; gain = 0.000 ; free physical = 652 ; free virtual = 14200
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Synth Design complete | Checksum: d924f79c
+INFO: [Common 17-83] Releasing license: Synthesis
+26 Infos, 27 Warnings, 8 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:27 ; elapsed = 00:00:27 . Memory (MB): peak = 2589.887 ; gain = 1020.434 ; free physical = 655 ; free virtual = 14203
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 1910.372; main = 1576.385; forked = 392.452
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 4120.359; main = 2589.855; forked = 1626.551
+# write_checkpoint -force $output_dir/post_synth.dcp
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 655 ; free virtual = 14202
+Wrote PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 655 ; free virtual = 14202
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 655 ; free virtual = 14202
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 654 ; free virtual = 14202
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 654 ; free virtual = 14202
+Wrote Device Cache: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 654 ; free virtual = 14202
+Write Physdb Complete: Time (s): cpu = 00:00:00.11 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2621.867 ; gain = 0.000 ; free physical = 654 ; free virtual = 14203
+INFO: [Common 17-1381] The checkpoint '/home/ecegridfs/a/437mg064/ece437/processors/build/post_synth.dcp' has been generated.
+# opt_design
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:00.91 ; elapsed = 00:00:00.61 . Memory (MB): peak = 2653.883 ; gain = 32.016 ; free physical = 659 ; free virtual = 14207
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 2685.695 ; gain = 31.812 ; free physical = 586 ; free virtual = 14133
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 324 ; free virtual = 13872
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 324 ; free virtual = 13872
+Phase 1 Initialization | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 324 ; free virtual = 13872
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Timer Update
+Phase 2.1 Timer Update | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 326 ; free virtual = 13874
+
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 326 ; free virtual = 13874
+Phase 2 Timer Update And Timing Data Collection | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 326 ; free virtual = 13874
+
+Phase 3 Retarget
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.04 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+Retarget | Checksum: 27888ac04
+INFO: [Opt 31-389] Phase Retarget created 0 cells and removed 0 cells
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 4 Constant propagation | Checksum: 27888ac04
+
+Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.04 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+Constant propagation | Checksum: 27888ac04
+INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 0 cells
+
+Phase 5 Sweep
+Phase 5 Sweep | Checksum: 1bebc58e6
+
+Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.05 . Memory (MB): peak = 2933.602 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+Sweep | Checksum: 1bebc58e6
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
+
+Phase 6 BUFG optimization
+Phase 6 BUFG optimization | Checksum: 1bebc58e6
+
+Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+BUFG optimization | Checksum: 1bebc58e6
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 1bebc58e6
+
+Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+Shift Register Optimization | Checksum: 1bebc58e6
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: 1bebc58e6
+
+Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+Post Processing Netlist | Checksum: 1bebc58e6
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2965.617 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+Phase 9 Finalization | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               0  |               0  |                                              0  |
+|  Constant propagation         |               0  |               0  |                                              0  |
+|  Sweep                        |               0  |               0  |                                              0  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              0  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.07 . Memory (MB): peak = 2965.617 ; gain = 32.016 ; free physical = 326 ; free virtual = 13873
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2965.617 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+Ending Power Optimization Task | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2965.617 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2965.617 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2965.617 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+Ending Netlist Obfuscation Task | Checksum: 191f56e34
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2965.617 ; gain = 0.000 ; free physical = 326 ; free virtual = 13873
+INFO: [Common 17-83] Releasing license: Implementation
+18 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+# place_design
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7s50'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 8 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2997.633 ; gain = 0.000 ; free physical = 325 ; free virtual = 13873
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 1053aacfa
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2997.633 ; gain = 0.000 ; free physical = 325 ; free virtual = 13873
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2997.633 ; gain = 0.000 ; free physical = 325 ; free virtual = 13873
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+ERROR: [Place 30-574] Poor placement for routing between an IO pin and BUFG. If this sub optimal condition is acceptable for this design, you may use the CLOCK_DEDICATED_ROUTE constraint in the .xdc file to demote this message to a WARNING. However, the use of this override is highly discouraged. These examples can be used directly in the .xdc file to override this clock rule.
+	< set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets SW_IBUF[15]] >
+
+	Clock Rule: rule_gclkio_bufg
+	Status: FAILED
+	Rule Description: An IOB driving a BUFG must use a CCIO in the same half side (top/bottom) of chip as the BUFG
+
+	SW_IBUF[15]_inst (IBUF.O) is locked to IOB_X1Y98
+	SW_IBUF_BUFG[15]_inst (BUFG.I) is provisionally placed by clockplacer on BUFGCTRL_X0Y31
+Resolution: Poor placement of an IO pin and a BUFG has resulted in the router using a non-dedicated path between the two.  There are several things that could trigger this DRC, each of which can cause unpredictable clock insertion delays that result in poor timing.  This DRC could be caused by any of the following: (a) a clock port was placed on a pin that is not a CCIO-pin (b)the BUFG has not been placed in the same half of the device or SLR as the CCIO-pin (c) a single ended clock has been placed on the N-Side of a differential pair CCIO-pin.
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 1d1687a4e
+
+Time (s): cpu = 00:00:00.56 ; elapsed = 00:00:00.34 . Memory (MB): peak = 2997.633 ; gain = 0.000 ; free physical = 324 ; free virtual = 13872
+Phase 1 Placer Initialization | Checksum: 1d1687a4e
+
+Time (s): cpu = 00:00:00.56 ; elapsed = 00:00:00.35 . Memory (MB): peak = 2997.633 ; gain = 0.000 ; free physical = 324 ; free virtual = 13872
+ERROR: [Place 30-99] Placer failed with error: 'IO Clock Placer failed'
+Please review all ERROR, CRITICAL WARNING, and WARNING messages during placement to understand the cause for failure.
+Ending Placer Task | Checksum: 1d1687a4e
+
+Time (s): cpu = 00:00:00.57 ; elapsed = 00:00:00.35 . Memory (MB): peak = 2997.633 ; gain = 0.000 ; free physical = 324 ; free virtual = 13872
+10 Infos, 0 Warnings, 0 Critical Warnings and 3 Errors encountered.
+place_design failed
+ERROR: [Common 17-69] Command failed: Placer could not place all instances
+INFO: [Common 17-206] Exiting Vivado at Tue Sep  2 16:14:19 2025...

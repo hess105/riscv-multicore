@@ -17,11 +17,6 @@ module register_file_tb;
 
   logic CLK = 0, nRST;
 
-  // test vars
-  int v1 = 1;
-  int v2 = 4721;
-  int v3 = 25119;
-
   // clock
   always #(PERIOD/2) CLK++;
 
@@ -42,8 +37,8 @@ module register_file_tb;
     .\rfif.rsel1 (rfif.rsel1),
     .\rfif.wsel (rfif.wsel),
     .\rfif.WEN (rfif.WEN),
-    .\nRST (nRST),
-    .\CLK (CLK)
+    .\nrst (nRST),
+    .\clk (CLK)
   );
 `endif
 
@@ -69,6 +64,8 @@ begin
   rfif.WEN = write_en;
 
   @(posedge CLK);
+
+  rfif.WEN = 1'b0;
 
 end
 endtask
@@ -96,28 +93,27 @@ task reset_dut();
 
 begin
 
-@(negedge CLK);
-
 nRST = 1'b0;
 
-@(posedge CLK);
+@(negedge CLK);
 
 nRST = 1'b1;
 
-end
+@(posedge CLK);
 
-endtask
-
-task write_to_reg_all(
-
-);
-begin
 
 end
 
 endtask
+
 
 initial begin
+
+  rfif.rsel1 = '0;
+  rfif.rsel2 = '0;
+  rfif.WEN = '0;
+  rfif.wdat = '0;
+  rfif.wsel = '0;
 
   reset_dut();
 
@@ -135,6 +131,16 @@ initial begin
   // Try to write to 0x0 register
 
   write_to_reg(5'b0, 32'hFFFF, 1'b1);
+
+  read_reg(1'b0, 5'h00000);
+
+  write_to_reg(5'b00001, 32'hFFFF, 1'b1);
+
+  read_reg(5'b00001, 1'b1);
+
+  reset_dut();
+
+  $finish;
 
 end
 

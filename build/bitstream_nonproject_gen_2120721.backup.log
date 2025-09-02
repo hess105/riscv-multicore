@@ -3,13 +3,13 @@
 # SW Build 4029153 on Fri Oct 13 20:13:54 MDT 2023
 # IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
 # SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
-# Start of session at: Mon Sep  1 18:34:56 2025
-# Process ID: 652632
+# Start of session at: Tue Sep  2 16:21:07 2025
+# Process ID: 2120721
 # Current directory: /home/ecegridfs/a/437mg064/ece437/processors
 # Command line: vivado -mode batch -source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl -log build/bitstream_nonproject_gen.log -journal build/bitstream_nonproject_gen.jou -tclargs alu_file_fpga  
 # Log file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.log
 # Journal file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.jou
-# Running On: cparch10.ecn.purdue.edu, OS: Linux, CPU Frequency: 3400.000 MHz, CPU Physical cores: 4, Host memory: 16384 MB
+# Running On: cparch23.ecn.purdue.edu, OS: Linux, CPU Frequency: 3400.000 MHz, CPU Physical cores: 4, Host memory: 16345 MB
 #-----------------------------------------------------------
 source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl
 # set output_dir ./build
@@ -27,7 +27,7 @@ source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl
 # }
 # file mkdir $output_dir
 # add_files [glob ./source/*.sv]
-add_files: Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1568.586 ; gain = 35.867 ; free physical = 3915 ; free virtual = 16750
+add_files: Time (s): cpu = 00:00:05 ; elapsed = 00:00:07 . Memory (MB): peak = 1568.582 ; gain = 35.867 ; free physical = 1554 ; free virtual = 15092
 # add_files [glob ./include/*.vh]
 # add_files -fileset constrs_1 /home/ecegrid/a/ece437l/tools/vivado_extra/urbana.xdc
 # set_property include_dirs "./include" [current_fileset]
@@ -39,9 +39,9 @@ INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7s50'
 INFO: [Device 21-403] Loading part xc7s50csga324-1
 INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
 INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
-INFO: [Synth 8-7075] Helper process launched with PID 653467
+INFO: [Synth 8-7075] Helper process launched with PID 2121306
 ---------------------------------------------------------------------------------
-Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 2308.414 ; gain = 405.715 ; free physical = 2856 ; free virtual = 15691
+Starting RTL Elaboration : Time (s): cpu = 00:00:03 ; elapsed = 00:00:04 . Memory (MB): peak = 2306.379 ; gain = 403.715 ; free physical = 504 ; free virtual = 14042
 ---------------------------------------------------------------------------------
 WARNING: [Synth 8-11067] parameter 'WORD_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:22]
 WARNING: [Synth 8-11067] parameter 'WBYTES' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:23]
@@ -61,19 +61,18 @@ WARNING: [Synth 8-11067] parameter 'DIDX_W' declared inside package 'cpu_types_p
 WARNING: [Synth 8-11067] parameter 'DBLK_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:46]
 WARNING: [Synth 8-11067] parameter 'DBYT_W' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:47]
 WARNING: [Synth 8-11067] parameter 'DWAY_ASS' declared inside package 'cpu_types_pkg' shall be treated as localparam [/home/ecegridfs/a/437mg064/ece437/processors/include/cpu_types_pkg.vh:48]
-ERROR: [Synth 8-2716] syntax error near ',' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:21]
-ERROR: [Synth 8-2716] syntax error near '}' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:21]
-ERROR: [Synth 8-2716] syntax error near ',' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:24]
-ERROR: [Synth 8-2716] syntax error near '}' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:24]
-INFO: [Synth 8-10285] module 'alu_file_fpga' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:29]
+ERROR: [Synth 8-2716] syntax error near ';' [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:29]
+INFO: [Synth 8-10285] module 'alu_file_fpga' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:65]
+INFO: [Synth 8-10285] module 'ssdec' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:92]
+INFO: [Synth 8-10285] module 'clock_div' is ignored due to previous errors [/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv:106]
 INFO: [Synth 8-9084] Verilog file '/home/ecegridfs/a/437mg064/ece437/processors/source/alu_file_fpga.sv' ignored due to errors
 ERROR: [Synth 8-439] module 'alu_file_fpga' not found
 ---------------------------------------------------------------------------------
-Finished RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 2381.383 ; gain = 478.684 ; free physical = 2783 ; free virtual = 15617
+Finished RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 2381.348 ; gain = 478.684 ; free physical = 427 ; free virtual = 13965
 ---------------------------------------------------------------------------------
 RTL Elaboration failed
 INFO: [Common 17-83] Releasing license: Synthesis
-8 Infos, 18 Warnings, 0 Critical Warnings and 6 Errors encountered.
+10 Infos, 18 Warnings, 0 Critical Warnings and 3 Errors encountered.
 synth_design failed
 ERROR: [Common 17-69] Command failed: Synthesis failed - please see the console or run log file for details
-INFO: [Common 17-206] Exiting Vivado at Mon Sep  1 18:35:29 2025...
+INFO: [Common 17-206] Exiting Vivado at Tue Sep  2 16:21:40 2025...

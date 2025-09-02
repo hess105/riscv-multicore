@@ -18,7 +18,7 @@ li t0, 0x0002
 push t0
 
 # Push third number to multiple
-li t0, 0x0001
+li t0, 0x0002
 push t0
 
 jal ra, setup
