@@ -19,6 +19,63 @@ module memory_control (
   // type import
   import cpu_types_pkg::*;
 
+  always_comb begin
+
+    ccif.iwait = 1'b1;
+    ccif.dwait = 1'b1;
+    ccif.iload = '0;
+    ccif.dload = '0;
+
+    ccif.ramstore = '0;
+    ccif.ramaddr = '0;
+    ccif.ramWEN = 1'b0;
+    ccif.ramREN = 1'b0;
+
+    ccif.ccwait = '0;
+    ccif.ccinv = '0;
+    ccif.ccsnoopaddr = '0;
+
+    // STORE
+    if (ccif.dWEN == 1'b1) begin
+
+      // Assume this is parsed separately
+      ccif.ramaddr = ccif.daddr; // tell what addy
+      ccif.ramstore = ccif.dstore; // tell what to store at addy
+
+      ccif.ramWEN = 1'b1;
+      ccif.ramREN = 1'b0;
+
+      if (ccif.ramstate == ACCESS) begin
+        ccif.dwait = 1'b0;
+      end
+
+    // LOAD
+    end else if (ccif.dREN == 1'b1) begin
+
+      ccif.ramaddr = ccif.daddr;
+
+      ccif.ramWEN = 1'b0;
+      ccif.ramREN = 1'b1;
+
+      if (ccif.ramstate == ACCESS) begin
+        ccif.dwait = 1'b0;
+        ccif.dload= ccif.ramload;
+      end
+
+    // ALU Functions...
+    end else if (ccif.iREN == 1'b1) begin
+      ccif.ramaddr = ccif.iaddr;
+      ccif.ramREN = 1'b1; //def
+      ccif.ramWEN = 1'b0; //def
+
+      if (ccif.ramstate == ACCESS) begin
+        ccif.iwait = 1'b0;
+        ccif.iload = ccif.ramload;
+      end
+    end
+
+  end
+
   // number of cpus for cc
   parameter CPUS = 1;
 
