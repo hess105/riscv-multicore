@@ -6,27 +6,27 @@ module request_unit(
     request_unit_if.ru ruif
 );
 
-logic next_dREN, next_dWEN;
+logic next_dmemREN, next_dmemWEN;
 
 always_comb begin
 
     if (ruif.dhit == 1'b1) begin
 
         // If D-Request complete, we are done instructing
-        next_dREN = 1'b0;
-        next_dWEN = 1'b0;
+        next_dmemREN = 1'b0;
+        next_dmemWEN = 1'b0;
 
     end else if (ruif.ihit == 1'b1) begin
 
         // If I-Request complete, prep for next item
-        next_dREN = ruif.MemRead;
-        next_dWEN = ruif.MemWrite;
+        next_dmemREN = ruif.dREN;
+        next_dmemWEN = ruif.dWEN;
 
     end else begin
 
         // If no flags hit, keep values the same
-        next_dREN = ruif.dREN;
-        next_dWEN = ruif.dWEN;
+        next_dmemREN = ruif.dmemREN;
+        next_dmemWEN = ruif.dmemWEN;
 
     end
 
@@ -37,11 +37,11 @@ always_ff @ (posedge CLK, negedge nRST) begin
 
     // Handle nRST First
     if (nRST == 1'b0) begin
-        ruif.dREN <= 1'b0;
-        ruif.dWEN <= 1'b0;
+        ruif.dmemREN <= 1'b0;
+        ruif.dmemWEN <= 1'b0;
     end else begin
-        ruif.dREN <= next_dREN;
-        ruif.dWEN <= next_dWEN;
+        ruif.dmemREN <= next_dmemREN;
+        ruif.dmemWEN <= next_dmemWEN;
     end
 end
 

@@ -1,41 +1,22 @@
-// This is the control unit of our 
+`include "control_unit_if.vh"
 
-// The purpose of this is to tell the Request block when we have completed
-// a D-request or I-request and tell the CPU that we are ready to continue to the next block.
+module control_unit(
+  control_unit_if.cu cuif
+);
 
-// This will be done through the following method
-
-// When access is complete, The corresponding I-Ready or D-Ready flag should
-// be asserted.
-
-// Then correspondingly, the Request block will de-assert the D-Request or I-Request Flag
-// Generally though, the I-Request flag will never be de-asserted in the request unit as
-// a D-Reuqest will take priority and if no D-Request we will always want to read the next cuif.instruction
-
-// This this arbiter will work by seeing if there is a D-Request and if not, doing and I-Request.
-// The only time this will not be the case is during a Halt and thus nothing will be requested...
-
-// This will be fully combinational logic...
-
-// Thus this implementation will provide the connection between the iREN and dREN and choose which one to do...
-
-// So what will we need. We need to see if we are a read or store request, if neither, we will assume cuif.instruction
-// We can just decide this in the datapath and use a signal named d-request
-
-typedef enum logic [6:0] {  
+  localparam logic [6:0]
     RType = 7'b0110011,
     IType = 7'b0010011,
-    IType_LW = 7'b0000011,
-    SType = 7'b0100011,
+    Load = 7'b0000011,
+    Store = 7'b0100011,
     BType = 7'b1100011,
-    JType_JAL = 7'b1101111,
-    JType_JALR = 7'b1100111,
-    UType_LUI = 7'b0110111,
-    UType_AUIPC = 7'b0010111,
-    HALT = 7'b1111111
-} instr_opcode;
+    Jal = 7'b1101111,
+    Jalr = 7'b1100111,
+    Lui = 7'b0110111,
+    Auipc = 7'b0010111,
+    HALT = 7'b1111111;
 
-typedef enum logic [3:0] {
+  localparam logic [3:0]
     SLL = 4'b0000,
     SRL = 4'b0001,
     SRA = 4'b0010,
@@ -45,297 +26,154 @@ typedef enum logic [3:0] {
     OR = 4'b0110,
     XOR = 4'b0111,
     SLT = 4'b1010,
-    SLTU = 4'b1011
-} aluop_codes;
+    SLTU = 4'b1011;
 
-`include "control_unit_if.vh"
+  always_comb begin
+    // Default Values
+    cuif.Jump = 1'b0;
+    cuif.Branch = 1'b0;
+    cuif.FlagSel = 3'b000;
+    cuif.Jalr = 1'b0;
+    cuif.ALUOp = ADD; 
+    cuif.ALUSrcA = 2'b00;
+    cuif.ALUSrcB = 1'b0;
+    cuif.MemToReg = 1'b0; 
+    cuif.RegWrite = 1'b0;
+    cuif.MemRead = 1'b0;
+    cuif.MemWrite = 1'b0;
+    cuif.halt = 1'b0;
 
-module control_unit(
-    control_unit_if.cu cuif
-);
-
-always_comb begin
-    // Case statement for all data paths
-
-    // Defaults to avoid latching
-    cuif.Jump = 1'b0; // Default to no jump
-    cuif.Branch = 1'b0; // Default to no branch
-    cuif.FlagSel = 3'b000; // Default to ALU is_zero
-    cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-    cuif.ALUOp = 4'b0011; // Default to add for ease
-    cuif.ALUSrcA = 2'b00; // Default to rdat1
-    cuif.ALUSrcB = 1'b0; // Default to rdat2
-    cuif.MemToReg = 1'b0; // Default to ALU Output
-    cuif.RegWrite = 1'b0; // Default to no write
-    cuif.MemRead = 1'b0; // Default to no memory reading
-    cuif.MemWrite = 1'b0; // Default to no memory writing
-
+    // OP Codes Case
     casez (cuif.instr[6:0])
 
-        // ###################
-        // R-Type Instructions
-        // ###################
-        RType: begin
+      // R-Type Instructions
+      RType: begin
+        cuif.RegWrite = 1'b1;
+        cuif.ALUSrcB  = 1'b0; 
+        unique case (cuif.instr[14:12])
+          3'b111:     cuif.ALUOp = AND;
+          3'b110:      cuif.ALUOp = OR;
+          3'b100:     cuif.ALUOp = XOR;
+          3'b001:     cuif.ALUOp = SLL;
+          3'b010:     cuif.ALUOp = SLT;
+          3'b011:    cuif.ALUOp = SLTU;
 
-            // Generic R-Type Controls
-                
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            //cuif.ALUSrcB = 1'b0; // Default to rdat2
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            cuif.RegWrite = 1'b1;
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
+          3'b000: begin
+            if (cuif.instr[31:25] == 7'b0100000) begin
+                cuif.ALUOp = SUB;
+            end else begin
+                cuif.ALUOp = ADD;
+            end
+          end
 
-            // Sort by Funct3
-            casez (cuif.instr[14:12])
-                3'h4 : cuif.ALUOp = XOR; // XOR
-                3'h6 : cuif.ALUOp = OR; // OR
-                3'h7 : cuif.ALUOp = AND; // AND
-                3'h1 : cuif.ALUOp = SLL; // SLL
-                3'h2 : cuif.ALUOp = SLT; // SLT
-                3'h3 : cuif.ALUOp = SLTU; //SLTU
+          3'b101: begin
+            if (cuif.instr[31:25] == 7'b0100000) begin
+                cuif.ALUOp = SRA;
+            end else begin
+                cuif.ALUOp = SRL;
+            end
+          end
+          default: ;
+        endcase
+      end
 
-                // Further Funct7 check for ADD or SUB
-                3'h0 : begin
-                    if (cuif.instr[31:25] == 7'h00) begin
-                        cuif.ALUOp = ADD; // ADD
-                    end else if (cuif.instr[31:25] == 7'h20) begin
-                        cuif.ALUOp = SUB; // SUB
-                    end
-                end
+      // I-Type
+      IType: begin
+        cuif.RegWrite = 1'b1;
+        cuif.ALUSrcB  = 1'b1;
+        unique case (cuif.instr[14:12])
+          3'b111: cuif.ALUOp = AND; // ANDI
+          3'b110: cuif.ALUOp = OR; // ORI
+          3'b100: cuif.ALUOp = XOR; // XORI
+          3'b001: cuif.ALUOp = SLL; // SLLI
+          3'b010: cuif.ALUOp = SLT; // SLTI
+          3'b011: cuif.ALUOp = SLTU; // SLTIU
+          3'b000: cuif.ALUOp = ADD; // ADDI
 
-                // Further Funct7 check for SRL or SRA
-                3'h5 : begin
-                    if (cuif.instr[31:25] == 7'h00) begin
-                        cuif.ALUOp = SRL; //SRL
-                    end else if (cuif.instr[31:25] == 7'h20) begin
-                        cuif.ALUOp = SRA; // SRA
-                    end
-                end
-            endcase
-        end
+          3'b101: begin
+            if (cuif.instr[31:25] == 7'b0100000) begin
+                cuif.ALUOp = SRA; // SRAI
+            end else begin
+                cuif.ALUOp = SRL; // SRLI
+            end
+          end
+          default: ;
+        endcase
+      end
 
-        // ###################
-        // R-Type Instructions
-        // ###################
-        IType : begin
+      // LW
+      Load: begin
+        cuif.RegWrite = 1'b1;
+        cuif.MemRead = 1'b1;
+        cuif.MemToReg = 1'b1;
+        cuif.ALUSrcB = 1'b1;
+        cuif.ALUOp = ADD;
+      end
 
-            // Generic I-Type Controls
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            cuif.ALUSrcB = 1'b1;
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            cuif.RegWrite = 1'b1;
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
+      // SW
+      Store: begin
+        cuif.MemWrite = 1'b1;
+        cuif.ALUSrcB = 1'b1;
+        cuif.ALUOp = ADD;
+      end
 
-            casez(cuif.instr[14:12])
-                3'h0 : cuif.ALUOp = ADD; //ADDI
-                3'h4 : cuif.ALUOp = XOR; //XORI
-                3'h6 : cuif.ALUOp = OR; //ORI
-                3'h7 : cuif.ALUOp = AND; //ANDI
-                3'h1 : cuif.ALUOp = SLL; //SLLI
-                3'h2 : cuif.ALUOp = SLT; //SLTI
-                3'h3 : cuif.ALUOp = SLTU; //SLTIU
+      // BType
+      BType: begin
+        cuif.Branch = 1'b1;
+        cuif.ALUSrcB = 1'b0;
+        cuif.ALUOp = SUB;
 
-                // Further Funct7 Check for SRL or SRA
-                3'h5 : begin
-                    if (cuif.instr[31:25] == 7'h00) begin
-                        cuif.ALUOp = SRL; // SRLI
-                    end else if (cuif.instr[31:25] == 7'h20) begin
-                        cuif.ALUOp = SRA; // SRAI
-                    end
-                end
-            endcase
-        end
+        unique case (cuif.instr[14:12])
+          3'b000:  cuif.FlagSel = 3'b000; // Zero
+          3'b001:  cuif.FlagSel = 3'b001; // ~Zero
+          3'b100:  cuif.FlagSel = 3'b010; // (Neg ^ Overflow)
+          3'b101:  cuif.FlagSel = 3'b011; // ~(Neg ^ Overflow)
+          3'b110: cuif.FlagSel = 3'b100; // a<b
+          3'b111: cuif.FlagSel = 3'b101; // ~(a<b)
+          default: cuif.FlagSel = 3'b000; // def
+        endcase
+      end
 
-        // ###################
-        // S-Type Instructions
-        // ###################
-        SType : begin
-            
-            // SW (only option)
+      // Jal
+      Jal: begin
+        cuif.Jump = 1'b1;
+        cuif.PcToReg = 1'b1;
+        cuif.RegWrite = 1'b1;
+      end
 
-            // Generic S-Type Controls
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            cuif.ALUSrcB = 1'b1; 
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            //cuif.RegWrite = 1'b0; // Default to no write
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            cuif.MemWrite = 1'b1;
-        end
+      // Jalr
+      Jalr: begin
+        cuif.Jump = 1'b1;
+        cuif.Jalr = 1'b1;
+        cuif.RegWrite = 1'b1;
+        cuif.PcToReg = 1'b1;
+        cuif.ALUSrcB = 1'b1;
+        cuif.ALUOp = ADD;
+      end
 
-        // ######################
-        // I-Type-LW Instructions
-        // ######################
-        IType_LW : begin
+      // Lui
+      Lui: begin
+        cuif.RegWrite = 1'b1;
+        cuif.ALUSrcA = 2'b11;
+        cuif.ALUSrcB = 1'b1;
+        cuif.ALUOp = ADD;
+      end
 
-            // LW (only option)
+      // Auipc
+      Auipc: begin
+        cuif.RegWrite = 1'b1;
+        cuif.ALUSrcA = 2'b10;
+        cuif.ALUSrcB = 1'b1;
+        cuif.ALUOp = ADD;
+      end
 
-            // Generic I-Type-LW Controls
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            cuif.ALUSrcB = 1'b1;
-            cuif.MemToReg = 1'b1;
-            cuif.RegWrite = 1'b1;
-            cuif.MemRead = 1'b1;
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-        end
+      // HALT 
+      HALT: begin
+        cuif.halt = 1'b1;
+      end
 
-        // ###################
-        // B-Type Instructions
-        // ###################
-        BType : begin
-
-            // Generic B-Type Controls
-            //cuif.Jump = 1'b0; // Default to no jump
-            cuif.Branch = 1'b1;
-            //cuif.FlagSel = 3'b000; // Case Dependent
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            cuif.ALUOp = SUB;
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            //cuif.ALUSrcB = 1'b0; // Default to rdat2
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            //cuif.RegWrite = 1'b0; // Default to no write
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-
-            casez(cuif.instr[14:12])
-                3'h0 : cuif.FlagSel = 3'h0; // BEQ - Zero Flag
-                3'h1 : cuif.FlagSel = 3'h1; // BNE - ~Zero Flag
-                3'h4 : cuif.FlagSel = 3'h2; // BLT - (Neg ^ Overflow)
-                3'h5 : cuif.FlagSel = 3'h3; // BGE - ~(Neg Flag ^ Overflow)
-                3'h6 : cuif.FlagSel = 3'h4; // BLTU - (a<b)
-                3'h7 : cuif.FlagSel = 3'h5; // BGEU - ~(a<b)
-            endcase
-        end
-
-        // ######################
-        // J-Type-JAL Instruction
-        // ######################
-
-        JType_JAL : begin
-
-            // Jal only option
-
-            // J-Type-JAL Controls
-            cuif.Jump = 1'b1; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            //cuif.ALUSrcB = 1'b0; // Default to rdat2
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            //cuif.RegWrite = 1'b0; // Default to no write
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-        end
-
-        // #######################
-        // J-Type-JALR Instruction
-        // #######################
-        JType_JALR : begin
-
-            // Jalr only option
-
-            // J-Type-JALR Controls
-            cuif.Jump = 1'b1;
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            cuif.Jalr = 1'b1;
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            //cuif.ALUSrcB = 1'b0; // Default to rdat2
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            //cuif.RegWrite = 1'b0; // Default to no write
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-        end
-
-        // ######################
-        // U-Type-LUI Instruction
-        // ######################
-        UType_LUI : begin
-
-            // LUI only option
-
-            // U-Type-LUI Controls
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            // cuif.ALUOp = ADD; // Default
-            cuif.ALUSrcA = 2'b11; // Set to 0
-            cuif.ALUSrcB = 1'b1; // IMM GEN will do shifting
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            cuif.RegWrite = 1'b1; // Default to no write
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-        end
-
-        // ########################
-        // U-Type-AUIPC Instruction
-        // ########################
-        UType_AUIPC : begin
-
-            // AUIPC only option
-
-            // U-Type-AUIPC Controls
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            cuif.ALUSrcA = 2'b10; // Set to pc
-            cuif.ALUSrcB = 1'b1; // Set to imm
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            cuif.RegWrite = 1'b1;
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-
-        end
-
-        // ################
-        // HALT Instruction
-        // ################
-        HALT : begin
-
-            // Unsure what to do on halts
-
-            // Halt Instruction Control
-            //cuif.Jump = 1'b0; // Default to no jump
-            //cuif.Branch = 1'b0; // Default to no branch
-            //cuif.FlagSel = 3'b000; // Default to ALU is_zero
-            //cuif.Jalr = 1'b0; // Default to using PC instead of rdat1
-            //cuif.ALUOp = 4'b0011; // Default to add for ease
-            //cuif.ALUSrcA = 2'b00; // Default to rdat1
-            //cuif.ALUSrcB = 1'b0; // Default to rdat2
-            //cuif.MemToReg = 1'b0; // Default to ALU Output
-            //cuif.RegWrite = 1'b0; // Default to no write
-            //cuif.MemRead = 1'b0; // Default to no memory reading
-            //cuif.MemWrite = 1'b0; // Default to no memory writing
-        end
+      default: ; // 
     endcase
-
-end
+  end
 
 endmodule

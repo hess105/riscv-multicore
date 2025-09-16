@@ -26,10 +26,8 @@ module request_unit_tb;
     .\ruif.dREN (ruif.dREN),
     .\ruif.dhit (ruif.dhit),
     .\ruif.ihit (ruif.ihit),
-    .\ruif.MemToReg (ruif.MemToReg),
-    .\ruif.MemWrite (ruif.MemWrite),
-    .\ruif.ramREN (ruif.ramREN),
-    .\ruif.ramWEN (ruif.ramWEN),
+    .\ruif.dmemREN (ruif.dmemREN),
+    .\ruif.dmemWEN (ruif.dmemWEN),
     .\nrst (nRST),
     .\clk (CLK)
     );
@@ -51,15 +49,15 @@ endtask
 integer TEST_ID;
 
 task assign_stuff(
-    input logic ihit, dhit, MemToReg, MemWrite,
+    input logic ihit, dhit, dREN, dWEN,
     input integer delay, testID
 );
 begin
 
     TEST_ID = testID;
 
-    ruif.MemToReg = MemToReg;
-    ruif.MemWrite = MemWrite;
+    ruif.dREN = dREN;
+    ruif.dWEN = dWEN;
 
     @(negedge CLK);
 
@@ -86,22 +84,31 @@ initial begin
     // Initialize
     ruif.dhit = 1'b0;
     ruif.ihit = 1'b0;
-    ruif.MemToReg = 1'b0;
-    ruif.MemWrite = 1'b0;
+    ruif.dREN = 1'b0;
+    ruif.dWEN = 1'b0;
 
     @(posedge CLK);
 
     reset_dut();
 
-    // assign_stuff (
-    //    ihit,
-    //    dhit,
-    //    MemToReg,
-    //    MemWrite,
-    //    delay
-    //    testID
-
     // Simulated reading of instruction
+    assign_stuff(1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1);
+    assign_stuff(1'b0, 1'b0, 1'b0, 1'b1, 1'b1, 2);
+    assign_stuff(1'b0, 1'b0, 1'b1, 1'b0, 1'b1, 3);
+    assign_stuff(1'b0, 1'b0, 1'b1, 1'b1, 1'b1, 4);
+    assign_stuff(1'b0, 1'b1, 1'b0, 1'b0, 1'b1, 5);
+    assign_stuff(1'b0, 1'b1, 1'b0, 1'b1, 1'b1, 6);
+    assign_stuff(1'b0, 1'b1, 1'b1, 1'b0, 1'b1, 7);
+    assign_stuff(1'b0, 1'b1, 1'b1, 1'b1, 1'b1, 8);
+
+    assign_stuff(1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 9);
+    assign_stuff(1'b1, 1'b0, 1'b0, 1'b1, 1'b1, 10);
+    assign_stuff(1'b1, 1'b0, 1'b1, 1'b0, 1'b1, 11);
+    assign_stuff(1'b1, 1'b0, 1'b1, 1'b1, 1'b1, 12);
+    assign_stuff(1'b1, 1'b1, 1'b0, 1'b0, 1'b1, 13);
+    assign_stuff(1'b1, 1'b1, 1'b0, 1'b1, 1'b1, 14);
+    assign_stuff(1'b1, 1'b1, 1'b1, 1'b0, 1'b1, 15);
+    assign_stuff(1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 16);
     
 
     $finish;

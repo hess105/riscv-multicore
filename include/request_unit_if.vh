@@ -9,20 +9,20 @@ interface request_unit_if;
 
     // dhit = dReady
     // ihit = IReady
-    logic dWEN, dREN, dhit, ihit, MemRead, MemWrite;
+    logic dWEN, dREN, dhit, ihit, dmemREN, dmemWEN;
 
     // MemToReg & MemWrite from Textbook Figure 4.25
 
     // Main
     modport ru (
-        input dhit, ihit, MemRead, MemWrite,
-        output dWEN, dREN
+        input dhit, ihit, dWEN, dREN, 
+        output dmemREN, dmemWEN
     );
 
     // TestBench
     modport tb (
-        input dWEN, dREN,
-        output dhit, ihit, MemRead, MemWrite
+        input dhit, ihit, dmemREN, dmemWEN,
+        output dWEN, dREN
     );
 
 endinterface

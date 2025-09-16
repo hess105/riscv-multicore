@@ -49,7 +49,7 @@ module system_tb;
     // signal which enables PC to go to next instruction
     .enable_pc(DUT.CPU.DP.dpif.ihit),
     // dhit from dpif
-    .dhit(DUT.CPU.DP.dpif.dhit),
+    .dhit(DUT.CPU.DP.dpif.ihit),
     // funct3 bits
     .funct3(DUT.CPU.DP.dpif.imemload[14:12]),
     // funct7 bits
