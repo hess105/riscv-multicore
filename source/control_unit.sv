@@ -42,6 +42,7 @@ module control_unit(
     cuif.MemRead = 1'b0;
     cuif.MemWrite = 1'b0;
     cuif.halt = 1'b0;
+    cuif.PcToReg = 1'b0;
 
     // OP Codes Case
     casez (cuif.instr[6:0])
@@ -51,12 +52,12 @@ module control_unit(
         cuif.RegWrite = 1'b1;
         cuif.ALUSrcB  = 1'b0; 
         unique case (cuif.instr[14:12])
-          3'b111:     cuif.ALUOp = AND;
-          3'b110:      cuif.ALUOp = OR;
-          3'b100:     cuif.ALUOp = XOR;
-          3'b001:     cuif.ALUOp = SLL;
-          3'b010:     cuif.ALUOp = SLT;
-          3'b011:    cuif.ALUOp = SLTU;
+          3'b111: cuif.ALUOp = AND;
+          3'b110: cuif.ALUOp = OR;
+          3'b100: cuif.ALUOp = XOR;
+          3'b001: cuif.ALUOp = SLL;
+          3'b010: cuif.ALUOp = SLT;
+          3'b011: cuif.ALUOp = SLTU;
 
           3'b000: begin
             if (cuif.instr[31:25] == 7'b0100000) begin

@@ -97,7 +97,7 @@ module datapath (
   // Flipflorinio
   always_ff @(posedge CLK, negedge nRST) begin
     if (nRST == 1'b0) begin
-       pc <= 32'h0000_0000;
+       pc <= PC_INIT;
     end else if (pcEnable == 1'b1) begin
       pc <= next_pc;
     end
@@ -106,8 +106,8 @@ module datapath (
   word_t pc_plus_4, br_target, jal_target, jalr_target_temp, jalr_target;
   logic  branch_taken;
 
-  assign pc_plus_4  = pc + 32'd4; // pc+4
-  assign br_target  = pc + immediate; // pc+imm [b-type]
+  assign pc_plus_4 = pc + 32'd4; // pc+4
+  assign br_target = pc + immediate; // pc+imm [b-type]
   assign jal_target = pc + immediate; // pc+umm [jal]
 
   assign jalr_target_temp = (rfif.rdat1 + immediate); // (rs1 + imm)
@@ -159,8 +159,8 @@ module datapath (
     end
 
     // WDAT
-    if (cuif.PcToReg == 1'b1) begin
-      rfif.wdat = pc;
+    if ((cuif.PcToReg == 1'b1)) begin
+      rfif.wdat = pc + 4;
     end else if (cuif.MemToReg == 1'b1) begin
       rfif.wdat = dpif.dmemload;
     end else begin
@@ -183,10 +183,10 @@ module datapath (
   assign ruif.dhit = dpif.dhit;
   assign ruif.ihit = dpif.ihit;
 
-  assign dpif.dmemREN   = ruif.dmemREN;
-  assign dpif.dmemWEN   = ruif.dmemWEN;
+  assign dpif.dmemREN = ruif.dmemREN;
+  assign dpif.dmemWEN = ruif.dmemWEN;
   assign dpif.dmemstore = rfif.rdat2;
-  assign dpif.dmemaddr  = auif.out;
+  assign dpif.dmemaddr = auif.out;
 
   // HALT handling
   logic next_halt;

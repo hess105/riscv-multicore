@@ -42,7 +42,7 @@ module system_tb;
   system                              DUT (CLK,nRST,syif,14'b0,dbg_data_out_tb);
 
   // CPU Tracker. Uncomment and change signal names to enable.
-  // /*
+  ///*
   cpu_tracker_singlecycle cpu_track0 (
     // CLK in datapath
     .CLK(DUT.CPU.DP.CLK),
@@ -87,7 +87,7 @@ module system_tb;
     // 32-bit dmemstore from dpif
     .data_mem_store(DUT.CPU.DP.dpif.dmemstore)
   );
-  // */
+  //*/
 
 `else
   system                              DUT (,,,,//for altera debug ports

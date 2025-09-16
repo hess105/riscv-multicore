@@ -18,7 +18,6 @@ interface control_unit_if;
   logic [3:0] ALUOp;
   logic [1:0] ALUSrcA;
   logic ALUSrcB;
-  logic [2:0] ImmSel;
   logic PcToReg;
   logic MemToReg;
   logic RegWrite;
@@ -30,14 +29,14 @@ interface control_unit_if;
   modport cu (
     input  instr,
     output Jump, Jalr, Branch, FlagSel,
-           ALUOp, ALUSrcA, ALUSrcB, ImmSel,
+           ALUOp, ALUSrcA, ALUSrcB,
            PcToReg, MemToReg, RegWrite, MemRead, MemWrite,
            halt
   );
 
   modport tb (
     input  Jump, Jalr, Branch, FlagSel,
-           ALUOp, ALUSrcA, ALUSrcB, ImmSel,
+           ALUOp, ALUSrcA, ALUSrcB,
            PcToReg, MemToReg, RegWrite, MemRead, MemWrite,
            halt,
     output instr

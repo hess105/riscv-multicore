@@ -61,13 +61,15 @@ setup:
     # Conditional check to ensure count is right
     blt t0, t2, loop # if t0 < t2 then loop
 
+    push t3
+
     # If t2 is zero, we exit
     j exit  # jump to exit
     
 loop:
 
     # If t2 is still larger than the count, we can do this
-    add t3, t3, t1 # t4 = t4 + t1
+    add t3, t3, t1 # t3 = t3 + t1
     addi t0, t0, 1 # t0 = t0 + 1
 
     # If t0 is still not equal to t2, go back to the start
