@@ -1,8 +1,8 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2023.2 (lin64) Build 4029153 Fri Oct 13 20:13:54 MDT 2023
-| Date             : Tue Sep 16 13:39:57 2025
-| Host             : ececomp1.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
+| Date             : Tue Sep 16 17:27:52 2025
+| Host             : cparch21.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
 | Command          : report_power -file system_fpga_power_routed.rpt -pb system_fpga_power_summary_routed.pb -rpx system_fpga_power_routed.rpx
 | Design           : system_fpga
 | Device           : xc7s50csga324-1
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.378        |
+| Total On-Chip Power (W)  | 0.372        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.303        |
+| Dynamic (W)              | 0.297        |
 | Device Static (W)        | 0.076        |
 | Effective TJA (C/W)      | 4.9          |
-| Max Ambient (C)          | 83.1         |
-| Junction Temperature (C) | 26.9         |
+| Max Ambient (C)          | 83.2         |
+| Junction Temperature (C) | 26.8         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -53,18 +53,18 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.014 |        5 |       --- |             --- |
-| Slice Logic              |     0.020 |     5540 |       --- |             --- |
-|   LUT as Logic           |     0.019 |     2493 |     32600 |            7.65 |
+| Slice Logic              |     0.018 |     5583 |       --- |             --- |
+|   LUT as Logic           |     0.017 |     2530 |     32600 |            7.76 |
 |   CARRY4                 |    <0.001 |       79 |      8150 |            0.97 |
-|   Register               |    <0.001 |     2365 |     65200 |            3.63 |
+|   Register               |    <0.001 |     2369 |     65200 |            3.63 |
 |   F7/F8 Muxes            |    <0.001 |      258 |     32600 |            0.79 |
 |   LUT as Distributed RAM |    <0.001 |       24 |      9600 |            0.25 |
 |   Others                 |     0.000 |      118 |       --- |             --- |
-| Signals                  |     0.052 |     4472 |       --- |             --- |
+| Signals                  |     0.048 |     4497 |       --- |             --- |
 | Block RAM                |     0.126 |       16 |        75 |           21.33 |
 | I/O                      |     0.090 |       59 |       210 |           28.10 |
 | Static Power             |     0.076 |          |           |                 |
-| Total                    |     0.378 |          |           |                 |
+| Total                    |     0.372 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.213 |       0.202 |      0.010 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.207 |       0.196 |      0.010 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.016 |       0.004 |      0.013 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.008 |       0.007 |      0.001 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.026 |       0.025 |      0.001 |       NA    | Unspecified | NA         |
@@ -143,14 +143,14 @@ Table of Contents
 +--------------------------+-----------+
 | Name                     | Power (W) |
 +--------------------------+-----------+
-| system_fpga              |     0.303 |
-|   SYS                    |     0.191 |
-|     CPU                  |     0.060 |
-|       DP                 |     0.059 |
-|     RAM                  |     0.132 |
-|   dbg_hub                |     0.006 |
-|     inst                 |     0.006 |
-|       BSCANID.u_xsdbm_id |     0.006 |
+| system_fpga              |     0.297 |
+|   SYS                    |     0.187 |
+|     CPU                  |     0.055 |
+|       DP                 |     0.055 |
+|     RAM                  |     0.131 |
+|   dbg_hub                |     0.005 |
+|     inst                 |     0.005 |
+|       BSCANID.u_xsdbm_id |     0.005 |
 |   vio_inst               |     0.008 |
 |     inst                 |     0.008 |
 |       PROBE_IN_INST      |     0.004 |

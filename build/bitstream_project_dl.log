@@ -3,13 +3,13 @@
 # SW Build 4029153 on Fri Oct 13 20:13:54 MDT 2023
 # IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
 # SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
-# Start of session at: Tue Sep 16 13:40:34 2025
-# Process ID: 2264551
+# Start of session at: Tue Sep 16 17:28:32 2025
+# Process ID: 4053737
 # Current directory: /home/ecegridfs/a/437mg064/ece437/processors
 # Command line: vivado -mode batch -source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_project_dl.tcl -log build/bitstream_project_dl.log -journal build/bitstream_project_dl.jou -tclargs system_fpga
 # Log file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_project_dl.log
 # Journal file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_project_dl.jou
-# Running On: ececomp1.ecn.purdue.edu, OS: Linux, CPU Frequency: 2595.225 MHz, CPU Physical cores: 32, Host memory: 539936 MB
+# Running On: cparch21.ecn.purdue.edu, OS: Linux, CPU Frequency: 3400.000 MHz, CPU Physical cores: 4, Host memory: 16345 MB
 #-----------------------------------------------------------
 source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_project_dl.tcl
 # set output_dir ./build
@@ -26,16 +26,9 @@ source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_project_dl.tcl
 #     }
 # }
 # open_hw_manager
+open_hw_manager: Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1587.434 ; gain = 36.867 ; free physical = 3467 ; free virtual = 12507
 # connect_hw_server
 INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
-INFO: [Labtools 27-2222] Launching hw_server...
-INFO: [Labtools 27-2221] Launch Output:
-
-****** Xilinx hw_server v2023.2
-  **** Build date : Oct 13 2023 at 20:26:23
-    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
-
-
 INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
 INFO: [Labtools 27-3417] Launching cs_server...
 INFO: [Labtools 27-2221] Launch Output:
@@ -50,5 +43,32 @@ INFO: [Labtools 27-2221] Launch Output:
 
 
 # open_hw_target
-ERROR: [Labtoolstcl 44-469] There is no current hw_target.
-INFO: [Common 17-206] Exiting Vivado at Tue Sep 16 13:40:46 2025...
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Xilinx/8874042404FEA
+# set device [lindex [get_hw_devices xc7s50*] 0]
+# current_hw_device $device
+# set bitfile [file normalize "$output_dir/$design_top.runs/impl_1/$design_top.bit"]
+# set ltxfile [file normalize "$output_dir/$design_top.runs/impl_1/$design_top.ltx"]
+# if {![file exists $bitfile]} {
+#     puts "ERROR: Bitstream file not found at $bitfile"
+#     exit 1
+# }
+# if {![file exists $ltxfile]} {
+#     puts "ERROR: Probes file (.ltx) not found at $ltxfile"
+#     # exit 1
+# }
+# set_property PROGRAM.FILE $bitfile $device
+# if {[file exists $ltxfile]} {
+#     set_property PROBES.FILE $ltxfile $device
+#     set_property FULL_PROBES.FILE $ltxfile $device
+# }
+# program_hw_devices [current_hw_device]
+INFO: [Labtools 27-3164] End of startup status: HIGH
+# puts "INFO: Device programmed successfully."
+INFO: Device programmed successfully.
+# refresh_hw_device [current_hw_device]
+INFO: [Labtools 27-2302] Device xc7s50 (JTAG device index = 0) is programmed with a design that has 1 VIO core(s).
+INFO: [Labtools 27-1889] Uploading output probe values for VIO core [hw_vio_1]
+# puts "INFO: Hardware device refreshed. Debug cores should now be visible."
+INFO: Hardware device refreshed. Debug cores should now be visible.
+# close_project
+INFO: [Common 17-206] Exiting Vivado at Tue Sep 16 17:28:56 2025...

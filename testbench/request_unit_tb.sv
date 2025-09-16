@@ -92,23 +92,23 @@ initial begin
     reset_dut();
 
     // Simulated reading of instruction
-    assign_stuff(1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1);
-    assign_stuff(1'b0, 1'b0, 1'b0, 1'b1, 1'b1, 2);
-    assign_stuff(1'b0, 1'b0, 1'b1, 1'b0, 1'b1, 3);
-    assign_stuff(1'b0, 1'b0, 1'b1, 1'b1, 1'b1, 4);
-    assign_stuff(1'b0, 1'b1, 1'b0, 1'b0, 1'b1, 5);
-    assign_stuff(1'b0, 1'b1, 1'b0, 1'b1, 1'b1, 6);
-    assign_stuff(1'b0, 1'b1, 1'b1, 1'b0, 1'b1, 7);
-    assign_stuff(1'b0, 1'b1, 1'b1, 1'b1, 1'b1, 8);
+    assign_stuff(1'b0, 1'b0, 1'b0, 1'b0, 2, 1);
+    assign_stuff(1'b0, 1'b0, 1'b0, 1'b1, 2, 2);
+    assign_stuff(1'b0, 1'b0, 1'b1, 1'b0, 2, 3);
+    assign_stuff(1'b0, 1'b0, 1'b1, 1'b1, 2, 4);
+    assign_stuff(1'b0, 1'b1, 1'b0, 1'b0, 2, 5);
+    assign_stuff(1'b0, 1'b1, 1'b0, 1'b1, 2, 6);
+    assign_stuff(1'b0, 1'b1, 1'b1, 1'b0, 2, 7);
+    assign_stuff(1'b0, 1'b1, 1'b1, 1'b1, 2, 8);
 
-    assign_stuff(1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 9);
-    assign_stuff(1'b1, 1'b0, 1'b0, 1'b1, 1'b1, 10);
-    assign_stuff(1'b1, 1'b0, 1'b1, 1'b0, 1'b1, 11);
-    assign_stuff(1'b1, 1'b0, 1'b1, 1'b1, 1'b1, 12);
-    assign_stuff(1'b1, 1'b1, 1'b0, 1'b0, 1'b1, 13);
-    assign_stuff(1'b1, 1'b1, 1'b0, 1'b1, 1'b1, 14);
-    assign_stuff(1'b1, 1'b1, 1'b1, 1'b0, 1'b1, 15);
-    assign_stuff(1'b1, 1'b1, 1'b1, 1'b1, 1'b1, 16);
+    assign_stuff(1'b1, 1'b0, 1'b0, 1'b0, 2, 9);
+    assign_stuff(1'b1, 1'b0, 1'b0, 1'b1, 2, 10);
+    assign_stuff(1'b1, 1'b0, 1'b1, 1'b0, 2, 11);
+    assign_stuff(1'b1, 1'b0, 1'b1, 1'b1, 2, 12);
+    assign_stuff(1'b1, 1'b1, 1'b0, 1'b0, 2, 13);
+    assign_stuff(1'b1, 1'b1, 1'b0, 1'b1, 2, 14);
+    assign_stuff(1'b1, 1'b1, 1'b1, 1'b0, 2, 15);
+    assign_stuff(1'b1, 1'b1, 1'b1, 1'b1, 2, 16);
     
 
     $finish;

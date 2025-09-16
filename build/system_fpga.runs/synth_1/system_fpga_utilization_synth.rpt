@@ -1,8 +1,8 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2023.2 (lin64) Build 4029153 Fri Oct 13 20:13:54 MDT 2023
-| Date         : Tue Sep 16 13:35:07 2025
-| Host         : ececomp1.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
+| Date         : Tue Sep 16 17:16:52 2025
+| Host         : cparch21.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
 | Command      : report_utilization -file system_fpga_utilization_synth.rpt -pb system_fpga_utilization_synth.pb
 | Design       : system_fpga
 | Device       : xc7s50csga324-1
@@ -31,11 +31,11 @@ Table of Contents
 +-------------------------+------+-------+------------+-----------+-------+
 |        Site Type        | Used | Fixed | Prohibited | Available | Util% |
 +-------------------------+------+-------+------------+-----------+-------+
-| Slice LUTs*             | 1740 |     0 |          0 |     32600 |  5.34 |
-|   LUT as Logic          | 1740 |     0 |          0 |     32600 |  5.34 |
+| Slice LUTs*             | 1754 |     0 |          0 |     32600 |  5.38 |
+|   LUT as Logic          | 1754 |     0 |          0 |     32600 |  5.38 |
 |   LUT as Memory         |    0 |     0 |          0 |      9600 |  0.00 |
-| Slice Registers         | 1161 |     0 |          0 |     65200 |  1.78 |
-|   Register as Flip Flop | 1161 |     0 |          0 |     65200 |  1.78 |
+| Slice Registers         | 1159 |     0 |          0 |     65200 |  1.78 |
+|   Register as Flip Flop | 1159 |     0 |          0 |     65200 |  1.78 |
 |   Register as Latch     |    0 |     0 |          0 |     65200 |  0.00 |
 | F7 Muxes                |  216 |     0 |          0 |     16300 |  1.33 |
 | F8 Muxes                |   42 |     0 |          0 |      8150 |  0.52 |
@@ -57,7 +57,7 @@ Warning! LUT value is adjusted to account for LUT combining.
 | 0     |            _ |       Reset |            - |
 | 0     |          Yes |           - |            - |
 | 2     |          Yes |           - |          Set |
-| 1066  |          Yes |           - |        Reset |
+| 1064  |          Yes |           - |        Reset |
 | 0     |          Yes |         Set |            - |
 | 93    |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
@@ -148,13 +148,13 @@ Warning! LUT value is adjusted to account for LUT combining.
 +----------+------+---------------------+
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
-| FDCE     | 1066 |        Flop & Latch |
-| LUT6     | 1056 |                 LUT |
-| LUT5     |  309 |                 LUT |
+| FDCE     | 1064 |        Flop & Latch |
+| LUT6     | 1057 |                 LUT |
+| LUT5     |  279 |                 LUT |
+| LUT4     |  219 |                 LUT |
 | MUXF7    |  216 |               MuxFx |
-| LUT4     |  204 |                 LUT |
-| LUT3     |  140 |                 LUT |
-| LUT2     |  132 |                 LUT |
+| LUT3     |  169 |                 LUT |
+| LUT2     |  130 |                 LUT |
 | FDRE     |   93 |        Flop & Latch |
 | CARRY4   |   67 |          CarryLogic |
 | MUXF8    |   42 |               MuxFx |

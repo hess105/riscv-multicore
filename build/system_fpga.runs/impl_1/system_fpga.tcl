@@ -122,7 +122,7 @@ start_step init_design
 set ACTIVE_STEP init_design
 set rc [catch {
   create_msg_db init_design.pb
-  set_param chipscope.maxJobs 31
+  set_param chipscope.maxJobs 2
   set_param runs.launchOptions { -jobs 32  }
   reset_param project.defaultXPMLibraries 
   open_checkpoint /home/ecegridfs/a/437mg064/ece437/processors/build/system_fpga.runs/impl_1/system_fpga.dcp

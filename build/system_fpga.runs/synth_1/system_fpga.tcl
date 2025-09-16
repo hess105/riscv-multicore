@@ -121,6 +121,8 @@ read_xdc /home/ecegridfs/a/437mg064/ece437/processors/build/generated_clock.xdc
 set_property used_in_implementation false [get_files /home/ecegridfs/a/437mg064/ece437/processors/build/generated_clock.xdc]
 
 set_param ips.enableIPCacheLiteLoad 1
+
+read_checkpoint -auto_incremental -incremental /home/ecegridfs/a/437mg064/ece437/processors/build/system_fpga.srcs/utils_1/imports/synth_1/system_fpga.dcp
 close [open __synthesis_is_running__ w]
 
 OPTRACE "synth_design" START { }

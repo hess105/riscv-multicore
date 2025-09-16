@@ -3,16 +3,16 @@ quietly WaveActivateNextPane {} 0
 add wave -noupdate -expand -group System /request_unit_tb/CLK
 add wave -noupdate -expand -group System /request_unit_tb/nRST
 add wave -noupdate -expand -group System /request_unit_tb/TEST_ID
+add wave -noupdate -expand -group Inputs /request_unit_tb/ruif/dWEN
+add wave -noupdate -expand -group Inputs /request_unit_tb/ruif/dREN
 add wave -noupdate -expand -group Inputs /request_unit_tb/ruif/dhit
 add wave -noupdate -expand -group Inputs /request_unit_tb/ruif/ihit
-add wave -noupdate -expand -group Inputs /request_unit_tb/ruif/MemToReg
-add wave -noupdate -expand -group Inputs /request_unit_tb/ruif/MemWrite
-add wave -noupdate -expand -group Outputs /request_unit_tb/ruif/dWEN
-add wave -noupdate -expand -group Outputs /request_unit_tb/ruif/dREN
-add wave -noupdate -expand -group Internal /request_unit_tb/DUT/next_dREN
-add wave -noupdate -expand -group Internal /request_unit_tb/DUT/next_dWEN
+add wave -noupdate -expand -group Outputs /request_unit_tb/ruif/dmemREN
+add wave -noupdate -expand -group Outputs /request_unit_tb/ruif/dmemWEN
+add wave -noupdate -expand -group Internal /request_unit_tb/DUT/next_dmemREN
+add wave -noupdate -expand -group Internal /request_unit_tb/DUT/next_dmemWEN
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {35 ns} 0}
+WaveRestoreCursors {{Cursor 1} {64 ns} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
