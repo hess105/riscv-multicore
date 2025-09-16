@@ -9,6 +9,7 @@
 
 // interface
 `include "system_if.vh"
+`include "cpu_tracker_rv32.sv"
 
 // types
 `include "cpu_types_pkg.vh"
@@ -23,6 +24,8 @@ module system_tb;
   // signals
   logic CLK = 1, nRST;
   logic [31:0] dbg_data_out_tb;
+
+  import cpu_types_pkg::*;
 
 
   // clock
@@ -39,52 +42,52 @@ module system_tb;
   system                              DUT (CLK,nRST,syif,14'b0,dbg_data_out_tb);
 
   // CPU Tracker. Uncomment and change signal names to enable.
-  /*
+  // /*
   cpu_tracker_singlecycle cpu_track0 (
     // CLK in datapath
-    .CLK(DUT.CPU.DP0.CLK),
+    .CLK(DUT.CPU.DP.CLK),
     // signal which enables PC to go to next instruction
-    .enable_pc(DUT.CPU.DP0.dpif.ihit),
+    .enable_pc(DUT.CPU.DP.dpif.ihit),
     // dhit from dpif
-    .dhit(DUT.CPU.DP0.dpif.dhit),
+    .dhit(DUT.CPU.DP.dpif.dhit),
     // funct3 bits
-    .funct3(DUT.CPU.DP0.funct3),
+    .funct3(DUT.CPU.DP.dpif.imemload[14:12]),
     // funct7 bits
-    .funct7(DUT.CPU.DP0.funct7),
+    .funct7(DUT.CPU.DP.dpif.imemload[31:25]),
     // opcode bits
-    .opcode(opcode_t'(DUT.CPU.DP0.opcode)),
+    .opcode(opcode_t'(DUT.CPU.DP.dpif.imemload[6:0])),
     // rsel1 bits
-    .rsel1(DUT.CPU.DP0.rs1),
+    .rsel1(DUT.CPU.DP.rfif.rsel1),
     // rsel2 bits
-    .rsel2(DUT.CPU.DP0.rs2),
+    .rsel2(DUT.CPU.DP.rfif.rsel2),
     // wsel bits
-    .wsel(DUT.CPU.DP0.rd),
+    .wsel(DUT.CPU.DP.rfif.wsel),
     // 32-bit instruction
-    .instr(DUT.CPU.DP0.instr),
+    .instr(DUT.CPU.DP.dpif.imemload),
     // PC for this instruction
-    .pc(DUT.CPU.DP0.PC),
+    .pc(DUT.CPU.DP.pc),
     // next PC to go to after this instruction
-    .next_pc(DUT.CPU.DP0.nPC),
+    .next_pc(DUT.CPU.DP.next_pc),
     // target PC for this instruction. Branches and JAL: PC + imm32; JALR: R[rs] + imm32
-    .branch_jump_target_pc(DUT.CPU.DP0.branch_PC),
+    .branch_jump_target_pc(DUT.CPU.DP.next_pc),
     // 32-bit decoded immediate
-    .imm32(DUT.CPU.DP0.imm),
+    .imm32(DUT.CPU.DP.immediate),
     // upper 20 bits as used by U-Type instructions (LUI, AUIPC). Can be the upper 20 bits of your decoded imm32 if your datapath does this already.
-    .utype_upper20(DUT.CPU.DP0.imm[31:12]),
+    .utype_upper20(DUT.CPU.DP.immediate[31:12]),
     // 32-bit wdat to register file
-    .reg_file_wdat(DUT.CPU.DP0.rfif.wdat),
+    .reg_file_wdat(DUT.CPU.DP.rfif.wdat),
     // 1-bit dmemREN from dpif
-    .data_mem_read(DUT.CPU.DP0.dpif.dmemREN),
+    .data_mem_read(DUT.CPU.DP.dpif.dmemREN),
     // 1-bit dmemWEN from dpif
-    .data_mem_write(DUT.CPU.DP0.dpif.dmemWEN),
+    .data_mem_write(DUT.CPU.DP.dpif.dmemWEN),
     // 32-bit dmemaddr from dpif
-    .data_mem_addr(DUT.CPU.DP0.dpif.dmemaddr),
+    .data_mem_addr(DUT.CPU.DP.dpif.dmemaddr),
     // 32-bit dmemload from dpif
-    .data_mem_load(DUT.CPU.DP0.dpif.dmemload),
+    .data_mem_load(DUT.CPU.DP.dpif.dmemload),
     // 32-bit dmemstore from dpif
-    .data_mem_store(DUT.CPU.DP0.dpif.dmemstore)
+    .data_mem_store(DUT.CPU.DP.dpif.dmemstore)
   );
-  */
+  // */
 
 `else
   system                              DUT (,,,,//for altera debug ports

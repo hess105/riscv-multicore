@@ -31,6 +31,7 @@ module system (
   // clock division
   logic CPUCLK;
 
+  // CPU CLK divison
   always_ff @(posedge CLK, negedge nRST) begin
     if (!nRST)
       CPUCLK <= 1'b0;
