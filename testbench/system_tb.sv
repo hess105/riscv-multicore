@@ -46,7 +46,7 @@ module system_tb;
   // to the write back stage and sampled in the WRITEBACK stage.
   // This means more signals that would normally be necessary
   // for correct execution must be passed along to help with debugging.
-  /*
+/*
   cpu_tracker_pipeline cpu_track0 (
     // CLK in datapath
     .CLK(DUT.CPU.DP0.CLK),
@@ -83,7 +83,7 @@ module system_tb;
     // 32-bit data memory store value, brought to WB stage
     .data_mem_store(DUT.CPU.DP0.dmemstore_WB)
   );
-  */
+*/
 `else
   system                              DUT (,,,,//for altera debug ports
     CLK,

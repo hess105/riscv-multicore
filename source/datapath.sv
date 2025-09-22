@@ -175,7 +175,7 @@ module datapath (
   word_t pc_plus_4, br_target, jal_target, jalr_target_temp, jalr_target;
   logic  branch_taken;
 
-  assign pc_plus_4 = idex.pc_out + 32'd4; // pc+4
+  assign pc_plus_4 = pc + 32'd4; // pc+4
   assign br_target = idex.pc_out + idex.imm_out; // pc+imm [b-type]
   assign jal_target = idex.pc_out + idex.imm_out; // pc+umm [jal]
 
@@ -214,17 +214,17 @@ module datapath (
   // Register File Connections
   assign rfif.rsel1 = ifid.instr_out[19:15];
   assign rfif.rsel2 = ifid.instr_out[24:20];
-  assign rfif.wsel = ifid.instr_out[11:7];
+  assign rfif.wsel = mewb.rd_out;
 
   always_comb begin
 
     // WEN
     if (mewb.MemToReg_out) begin
       // Write from memory
-      rfif.WEN = (mewb.RegWrite_out & dpif.dhit);
+      rfif.WEN = mewb.RegWrite_out;
     end else begin
       // Write from ALU
-      rfif.WEN = (mewb.RegWrite_out & dpif.ihit);
+      rfif.WEN = mewb.RegWrite_out;
     end
 
     // WDAT
@@ -233,7 +233,7 @@ module datapath (
     end else if (mewb.MemToReg_out == 1'b1) begin
       rfif.wdat = mewb.dmem_out;
     end else begin
-      rfif.wdat = exme.ALUOut_out;
+      rfif.wdat = mewb.ALUOut_out;
     end
   end
 
@@ -254,7 +254,7 @@ module datapath (
 
   assign dpif.dmemREN = ruif.dmemREN;
   assign dpif.dmemWEN = ruif.dmemWEN;
-  assign dpif.dmemstore = idex.rdat2_out;
+  assign dpif.dmemstore = exme.rdat2_out;
   assign dpif.dmemaddr = exme.ALUOut_out;
 
   // HALT handling
@@ -272,7 +272,7 @@ module datapath (
     next_halt = cuif.halt;
   end
 
-  assign dpif.imemREN  = ~dpif.halt;
-  assign dpif.imemaddr = exme.pc_out;
+  assign dpif.imemREN  = (~dpif.halt);
+  assign dpif.imemaddr = pc;
 
 endmodule
