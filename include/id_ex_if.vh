@@ -12,36 +12,60 @@ interface id_ex_if;
   // import types
   import cpu_types_pkg::*;
 
-  // Register File Related
-  word_t rdat1_in, rdat2_in, next_pc_in, imm_in, instr_in;
+  // ##############
+  // INPUTS
+  // ##############
 
-  word_t rdat1_out, rdat2_out, next_pc_out, imm_out, instr_out;
+  // Generic
+  word_t pc_in, instr_in, imm_in;
 
-  // Instruction Related
   logic [4:0] rd_in, rs1_in, rs2_in;
+
+  // CTRL Signals
+  logic RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in;
+
+  aluop_t ALUOp_in;
+  logic [3:0] FlagSel_in;
+
+  logic [1:0] ALUSrcA_in;
+  logic ALUSrcB_in;
+
+  // ################
+  // OUTPUTS
+  // ################
+
+  word_t pc_out, instr_out, imm_out;
 
   logic [4:0] rd_out, rs1_out, rs2_out;
 
-  // Control Unit Related
-  logic Jump_in, Jalr_in, Branch_in, ALUSrcB_in, MemToReg_in, PcToReg_in, RegWrite_in, MemRead_in, MemWrite_in;
-  aluop_t ALUOp_in;
-  logic [3:0] FlagSel_in;
-  logic [1:0] ALUSrcA_in;
+  // CTRL Signals
+  logic RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out;
 
-  logic Jump_out, Jalr_out, Branch_out, ALUSrcB_out, MemToReg_out, PcToReg_out, RegWrite_out, MemRead_out, MemWrite_out;
   aluop_t ALUOp_out;
   logic [3:0] FlagSel_out;
-  logic [1:0] ALUSrcA_out;
 
-  // alu file ports
+  logic [1:0] ALUSrcA_out;
+  logic ALUSrcB_out;
+
+  // idex file ports
   modport idex (
-    input   instr_in, next_pc_in,
-    output  instr_out, next_pc_out
+    input   pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, 
+            MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
+            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in,
+
+    output  pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, 
+            MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
+            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out
   );
-  // alu file tb
+  // idex file tb
   modport tb (
-    input   instr_out, next_pc_out,
-    output  instr_in, next_pc_in
+    output  pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, 
+            MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
+            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in,
+            
+    input   pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, 
+            MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
+            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out
   );
 endinterface
 
