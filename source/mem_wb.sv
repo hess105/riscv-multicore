@@ -4,7 +4,7 @@
 module mem_wb (
     input logic CLK,
     input logic nRST,
-    mem_wb_if.idex mewb
+    mem_wb_if.mewb mewb
 );
 
     import cpu_types_pkg::*;

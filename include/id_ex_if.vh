@@ -17,14 +17,14 @@ interface id_ex_if;
   // ##############
 
   // Generic
-  word_t pc_in, instr_in, imm_in;
+  word_t pc_in, instr_in, imm_in, rdat1_in, rdat2_in;
 
   logic [4:0] rd_in, rs1_in, rs2_in;
 
   // CTRL Signals
   logic RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in;
 
-  aluop_t ALUOp_in;
+  logic [3:0] ALUOp_in;
   logic [3:0] FlagSel_in;
 
   logic [1:0] ALUSrcA_in;
@@ -34,14 +34,14 @@ interface id_ex_if;
   // OUTPUTS
   // ################
 
-  word_t pc_out, instr_out, imm_out;
+  word_t pc_out, instr_out, imm_out, rdat1_out, rdat2_out;
 
   logic [4:0] rd_out, rs1_out, rs2_out;
 
   // CTRL Signals
   logic RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out;
 
-  aluop_t ALUOp_out;
+  logic [3:0] ALUOp_out;
   logic [3:0] FlagSel_out;
 
   logic [1:0] ALUSrcA_out;
@@ -51,21 +51,21 @@ interface id_ex_if;
   modport idex (
     input   pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, 
             MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
-            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in,
+            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
 
     output  pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, 
             MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
-            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out
+            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out, rdat2_out, rdat1_out
   );
   // idex file tb
   modport tb (
     output  pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, 
             MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
-            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in,
-            
+            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
+
     input   pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, 
             MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
-            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out
+            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out,  rdat2_out, rdat1_out
   );
 endinterface
 

@@ -4,7 +4,7 @@
 module ex_mem (
     input logic CLK,
     input logic nRST,
-    ex_mem_if.idex exme
+    ex_mem_if.exme exme
 );
 
     import cpu_types_pkg::*;

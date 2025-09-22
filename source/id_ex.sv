@@ -30,7 +30,7 @@ module id_ex (
             idex.Jalr_out <= 1'b0;
             idex.Branch_out <= 1'b0;
 
-            idex.ALUOp_out <= 4'b0000;
+            idex.ALUOp_out <= ALU_ADD;
             idex.FlagSel_out <= 4'b0000;
 
             idex.ALUSrcA_out <= 2'b00;

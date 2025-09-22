@@ -26,6 +26,12 @@ typedef enum logic [6:0] {
 `include "register_file_if.vh"
 `include "alu_file_if.vh"
 
+// Pipeline Registers
+`include "if_id_if.vh"
+`include "id_ex_if.vh"
+`include "ex_mem_if.vh"
+`include "mem_wb_if.vh"
+
 // alu op, mips op, and instruction type
 `include "cpu_types_pkg.vh"
 
@@ -35,11 +41,16 @@ module datapath (
 );
   import cpu_types_pkg::*;
 
-  // Interface
+  // Interfaces
   control_unit_if cuif();
   request_unit_if ruif();
   register_file_if rfif();
   alu_file_if auif();
+
+  if_id_if ifid();
+  id_ex_if idex();
+  ex_mem_if exme();
+  mem_wb_if mewb();
   
   // Instantiations
   control_unit  cu (cuif);
@@ -47,40 +58,101 @@ module datapath (
   register_file rf (CLK, nRST, rfif);
   alu_file      af (auif);
 
-  // Immediate Generation
+  if_id FET (CLK, nRST, ifid);
+  id_ex DEC (CLK, nRST, idex);
+  ex_mem EXE (CLK, nRST, exme);
+  mem_wb MEM (CLK, nRST, mewb);
+
+  // Signal Declarations
+  word_t pc, next_pc;
+  logic  pcEnable;
   word_t immediate;
 
+  // PIPELINE REGISTER ASSIGNMENTS
+
+  // IF-ID
+  assign ifid.instr_in = dpif.imemload;
+  assign ifid.pc_in = pc;
+
+  // ID-EX
+  assign idex.pc_in = ifid.pc_out;
+  assign idex.instr_in = ifid.instr_out;
+  assign idex.imm_in = immediate;
+
+  assign idex.rd_in = ifid.instr_in[11:7];
+  assign idex.rs1_in = ifid.instr_in[19:15];
+  assign idex.rs2_in = ifid.instr_in[24:20];
+
+  assign idex.rdat1_in = rfif.rdat1;
+  assign idex.rdat2_in = rfif.rdat2;
+
+  assign idex.RegWrite_in = cuif.RegWrite;
+  assign idex.MemToReg_in = cuif.MemToReg;
+  assign idex.MemRead_in = cuif.MemRead;
+  assign idex.MemWrite_in = cuif.MemWrite;
+  assign idex.PcToReg_in = cuif.PcToReg;
+  assign idex.Jump_in = cuif.Jump;
+  assign idex.Jalr_in = cuif.Jalr;
+  assign idex.Branch_in = cuif.Branch;
+  assign idex.ALUOp_in = cuif.ALUOp;
+  assign idex.FlagSel_in = cuif.FlagSel;
+  assign idex.ALUSrcA_in = cuif.ALUSrcA;
+  assign idex.ALUSrcB_in = cuif.ALUSrcB;
+
+  // EX-MEM
+  assign exme.pc_in = idex.pc_out;
+  assign exme.ALUOut_in = auif.out;
+  assign exme.rdat2_in = idex.rdat2_out;
+  assign exme.rd_in = idex.rd_out;
+
+  assign exme.RegWrite_in = idex.RegWrite_out;
+  assign exme.MemToReg_in = idex.MemToReg_out;
+  assign exme.MemRead_in = idex.MemRead_out;
+  assign exme.MemWrite_in = idex.MemWrite_out;
+  assign exme.PcToReg_in = idex.PcToReg_out;
+
+  // MEM-WB
+  assign mewb.pc_in = exme.pc_out;
+  assign mewb.ALUOut_in = exme.ALUOut_out;
+  assign mewb.dmem_in = dpif.dmemload;
+  assign mewb.RegWrite_in = exme.RegWrite_out;
+  assign mewb.MemToReg_in = exme.MemToReg_out;
+  assign mewb.PcToReg_in = exme.PcToReg_out;
+
+
+
+  // Immediate Generation
   always_comb begin
-    casez (dpif.imemload[6:0])
+    casez (ifid.instr_out[6:0])
       // I-Type
       IType: begin
-        immediate = ((dpif.imemload[14:12] == 3'h1) || (dpif.imemload[14:12] == 3'h5)) ?
-                      {27'd0, dpif.imemload[24:20]} :                      // SLLI/SRLI/SRAI (shamt)
-                      {{20{dpif.imemload[31]}}, dpif.imemload[31:20]};     // ADDI/XORI/ORI/ANDI/SLTI/SLTIU
+        immediate = ((ifid.instr_out[14:12] == 3'h1) || (ifid.instr_out[14:12] == 3'h5)) ?
+                      {27'd0, ifid.instr_out[24:20]} :                      // SLLI/SRLI/SRAI (shamt)
+                      {{20{ifid.instr_out[31]}}, ifid.instr_out[31:20]};     // ADDI/XORI/ORI/ANDI/SLTI/SLTIU
       end
       // S-Type
       SType: begin
-        immediate = {{20{dpif.imemload[31]}}, dpif.imemload[31:25], dpif.imemload[11:7]};
+        immediate = {{20{ifid.instr_out[31]}}, ifid.instr_out[31:25], ifid.instr_out[11:7]};
       end
       // I-Type-LW
       IType_LW: begin
-        immediate = {{20{dpif.imemload[31]}}, dpif.imemload[31:20]};
+        immediate = {{20{ifid.instr_out[31]}}, ifid.instr_out[31:20]};
       end
       // B-Type
       BType: begin
-        immediate = {{19{dpif.imemload[31]}},dpif.imemload[31], dpif.imemload[7], dpif.imemload[30:25], dpif.imemload[11:8], 1'b0};                  
+        immediate = {{19{ifid.instr_out[31]}},ifid.instr_out[31], ifid.instr_out[7], ifid.instr_out[30:25], ifid.instr_out[11:8], 1'b0};                  
       end
       // J-Type-JAL
       JType_JAL: begin
-        immediate = {{11{dpif.imemload[31]}}, dpif.imemload[31], dpif.imemload[19:12], dpif.imemload[20], dpif.imemload[30:21], 1'b0};
+        immediate = {{11{ifid.instr_out[31]}}, ifid.instr_out[31], ifid.instr_out[19:12], ifid.instr_out[20], ifid.instr_out[30:21], 1'b0};
       end
       // J-Type-JALR 
       JType_JALR: begin
-        immediate = {{20{dpif.imemload[31]}}, dpif.imemload[31:20]};
+        immediate = {{20{ifid.instr_out[31]}}, ifid.instr_out[31:20]};
       end
       // U-Type
       UType_LUI, UType_AUIPC: begin
-        immediate = {dpif.imemload[31:12], 12'b0};
+        immediate = {ifid.instr_out[31:12], 12'b0};
       end
       default: immediate = 32'd0;
     endcase
@@ -88,9 +160,6 @@ module datapath (
 
   // PROGRAM COUNTER
   parameter word_t PC_INIT = '0;
-
-  word_t pc, next_pc;
-  logic  pcEnable;
 
   assign pcEnable = dpif.ihit & (~dpif.dhit) & (~dpif.halt);
 
@@ -106,33 +175,33 @@ module datapath (
   word_t pc_plus_4, br_target, jal_target, jalr_target_temp, jalr_target;
   logic  branch_taken;
 
-  assign pc_plus_4 = pc + 32'd4; // pc+4
-  assign br_target = pc + immediate; // pc+imm [b-type]
-  assign jal_target = pc + immediate; // pc+umm [jal]
+  assign pc_plus_4 = idex.pc_out + 32'd4; // pc+4
+  assign br_target = idex.pc_out + idex.imm_out; // pc+imm [b-type]
+  assign jal_target = idex.pc_out + idex.imm_out; // pc+umm [jal]
 
-  assign jalr_target_temp = (rfif.rdat1 + immediate); // (rs1 + imm)
+  assign jalr_target_temp = (idex.rdat1_out + idex.imm_out); // (rs1 + imm)
   assign jalr_target = {jalr_target_temp[31:1], 1'b0};
 
   // BRANCHES
   always_comb begin
-    unique case (cuif.FlagSel)
+    unique case (idex.FlagSel_out)
       3'b000: branch_taken =  auif.is_zero; // BEQ
       3'b001: branch_taken = ~auif.is_zero; // BNE
       3'b010: branch_taken =  (auif.is_neg ^ auif.is_overflow); // BLT
       3'b011: branch_taken = ~(auif.is_neg ^ auif.is_overflow); // BGE
-      3'b100: branch_taken =  (rfif.rdat1 < rfif.rdat2); // BLTU
-      3'b101: branch_taken = ~(rfif.rdat1 < rfif.rdat2); // BGEU
+      3'b100: branch_taken =  (idex.rdat1_out < idex.rdat2_out); // BLTU
+      3'b101: branch_taken = ~(idex.rdat1_out < idex.rdat2_out); // BGEU
       default: branch_taken = 1'b0; // default no takey
     endcase
-    branch_taken = cuif.Branch & branch_taken;
+    branch_taken = idex.Branch_out & branch_taken;
   end
 
   always_comb begin
     if (branch_taken) begin
       next_pc = br_target;
-    end else if (cuif.Jump & cuif.Jalr)begin
+    end else if (idex.Jump_out & idex.Jalr_out)begin
       next_pc = jalr_target;
-    end else if (cuif.Jump) begin 
+    end else if (idex.Jump_out) begin 
       next_pc = jal_target;
     end else begin 
       next_pc = pc_plus_4; 
@@ -140,53 +209,53 @@ module datapath (
   end
 
   // Control Unit Connections
-  assign cuif.instr  = dpif.imemload;
+  assign cuif.instr  = ifid.instr_out;
 
   // Register File Connections
-  assign rfif.rsel1 = dpif.imemload[19:15];
-  assign rfif.rsel2 = dpif.imemload[24:20];
-  assign rfif.wsel = dpif.imemload[11:7];
+  assign rfif.rsel1 = ifid.instr_out[19:15];
+  assign rfif.rsel2 = ifid.instr_out[24:20];
+  assign rfif.wsel = ifid.instr_out[11:7];
 
   always_comb begin
 
     // WEN
-    if (cuif.MemToReg) begin
+    if (mewb.MemToReg_out) begin
       // Write from memory
-      rfif.WEN = (cuif.RegWrite & dpif.dhit);
+      rfif.WEN = (mewb.RegWrite_out & dpif.dhit);
     end else begin
       // Write from ALU
-      rfif.WEN = (cuif.RegWrite & dpif.ihit);
+      rfif.WEN = (mewb.RegWrite_out & dpif.ihit);
     end
 
     // WDAT
-    if ((cuif.PcToReg == 1'b1)) begin
-      rfif.wdat = pc + 4;
-    end else if (cuif.MemToReg == 1'b1) begin
-      rfif.wdat = dpif.dmemload;
+    if ((mewb.PcToReg_out == 1'b1)) begin
+      rfif.wdat = mewb.pc_out + 4;
+    end else if (mewb.MemToReg_out == 1'b1) begin
+      rfif.wdat = mewb.dmem_out;
     end else begin
-      rfif.wdat = auif.out;
+      rfif.wdat = exme.ALUOut_out;
     end
   end
 
   // ALU hookup
-  assign auif.a = (cuif.ALUSrcA == 2'b00) ? rfif.rdat1 :
-                  (cuif.ALUSrcA == 2'b01) ? immediate :
-                  (cuif.ALUSrcA == 2'b10) ? pc : 32'h0000_0000;
+  assign auif.a = (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
+                  (idex.ALUSrcA_out == 2'b01) ? idex.imm_out :
+                  (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 32'h0000_0000;
 
-  assign auif.b = (cuif.ALUSrcB == 1'b0) ? rfif.rdat2 : immediate;
+  assign auif.b = (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
 
-  assign auif.aluop = cuif.ALUOp;
+  assign auif.aluop = idex.ALUOp_out;
 
   // Request Unit
-  assign ruif.dREN = cuif.MemRead;
-  assign ruif.dWEN = cuif.MemWrite;
+  assign ruif.dREN = exme.MemRead_out;
+  assign ruif.dWEN = exme.MemWrite_out;
   assign ruif.dhit = dpif.dhit;
   assign ruif.ihit = dpif.ihit;
 
   assign dpif.dmemREN = ruif.dmemREN;
   assign dpif.dmemWEN = ruif.dmemWEN;
-  assign dpif.dmemstore = rfif.rdat2;
-  assign dpif.dmemaddr = auif.out;
+  assign dpif.dmemstore = idex.rdat2_out;
+  assign dpif.dmemaddr = exme.ALUOut_out;
 
   // HALT handling
   logic next_halt;
@@ -204,6 +273,6 @@ module datapath (
   end
 
   assign dpif.imemREN  = ~dpif.halt;
-  assign dpif.imemaddr = pc;
+  assign dpif.imemaddr = exme.pc_out;
 
 endmodule
