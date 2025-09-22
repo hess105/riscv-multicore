@@ -13,10 +13,10 @@ module if_id (
 
         if (nRST == 1'b0) begin
             ifid.instr_out <= '0;
-            ifid.next_pc_out <= '0;
+            ifid.pc_out <= '0;
         end else begin
             ifid.instr_out <= ifid.instr_in;
-            ifid.next_pc_out <= ifid.next_pc_in;
+            ifid.pc_out <= ifid.pc_in;
         end
 
     end

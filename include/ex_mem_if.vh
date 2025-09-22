@@ -16,7 +16,7 @@ interface ex_mem_if;
   // INPUTS
   // ##############
 
-  word_t pc_in, aluout_in, rdat2_in;
+  word_t pc_in, ALUOut_in, rdat2_in;
 
   logic [4:0] rd_in;
 
@@ -26,7 +26,7 @@ interface ex_mem_if;
   // OUTPUTS
   // ##############
 
-  word_t pc_out, aluout_out, rdat2_out;
+  word_t pc_out, ALUOut_out, rdat2_out;
 
   logic [4:0] rd_out;
 
@@ -34,13 +34,13 @@ interface ex_mem_if;
 
   // exme file ports
   modport exme (
-    input   pc_in, aluout_in, rdat2_in, rd_in, RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in,
-    output  pc_out, aluout_out, rdat2_out, rd_out, RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out
+    input   pc_in, ALUOut_in, rdat2_in, rd_in, RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in,
+    output  pc_out, ALUOut_out, rdat2_out, rd_out, RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out
   );
   // alu file tb
   modport tb (
-    output  pc_in, aluout_in, rdat2_in, rd_in, RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in,
-    input   pc_out, aluout_out, rdat2_out, rd_out, RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out 
+    output  pc_in, ALUOut_in, rdat2_in, rd_in, RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in,
+    input   pc_out, ALUOut_out, rdat2_out, rd_out, RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out 
   );
 endinterface
 
