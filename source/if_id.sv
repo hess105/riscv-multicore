@@ -1,0 +1,24 @@
+`include "if_id_if.vh"
+`include "cpu_types_pkg.vh"
+
+module if_id (
+    input logic CLK,
+    input logic nRST,
+    if_id_if.ifid ifid
+);
+
+    import cpu_types_pkg::*;
+
+    always_ff @(posedge CLK, negedge nRST) begin
+
+        if (nRST == 1'b0) begin
+            ifid.instr_out <= '0;
+            ifid.next_pc_out <= '0;
+        end else begin
+            ifid.instr_out <= ifid.instr_in;
+            ifid.next_pc_out <= ifid.next_pc_in;
+        end
+
+    end
+
+endmodule
