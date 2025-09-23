@@ -22,7 +22,6 @@ typedef enum logic [6:0] {
 // interfaces
 `include "datapath_cache_if.vh"
 `include "control_unit_if.vh"
-`include "request_unit_if.vh"
 `include "register_file_if.vh"
 `include "alu_file_if.vh"
 
@@ -43,7 +42,6 @@ module datapath (
 
   // Interfaces
   control_unit_if cuif();
-  // request_unit_if ruif();
   register_file_if rfif();
   alu_file_if auif();
 
@@ -54,7 +52,6 @@ module datapath (
   
   // Instantiations
   control_unit  cu (cuif);
-  // request_unit  ru (CLK, nRST, ruif);
   register_file rf (CLK, nRST, rfif);
   alu_file      af (auif);
 
@@ -79,9 +76,9 @@ module datapath (
   assign idex.instr_in = ifid.instr_out;
   assign idex.imm_in = immediate;
 
-  assign idex.rd_in = ifid.instr_in[11:7];
-  assign idex.rs1_in = ifid.instr_in[19:15];
-  assign idex.rs2_in = ifid.instr_in[24:20];
+  assign idex.rd_in = ifid.instr_out[11:7];
+  assign idex.rs1_in = ifid.instr_out[19:15];
+  assign idex.rs2_in = ifid.instr_out[24:20];
 
   assign idex.rdat1_in = rfif.rdat1;
   assign idex.rdat2_in = rfif.rdat2;
@@ -105,7 +102,6 @@ module datapath (
   assign exme.rdat2_in = idex.rdat2_out;
   assign exme.rd_in = idex.rd_out;
 
-
   assign exme.RegWrite_in = idex.RegWrite_out;
   assign exme.MemToReg_in = idex.MemToReg_out;
   assign exme.MemRead_in = idex.MemRead_out;
@@ -114,29 +110,12 @@ module datapath (
 
   // MEM-WB
   assign mewb.pc_in = exme.pc_out;
+  assign mewb.rd_in = exme.rd_out;
   assign mewb.ALUOut_in = exme.ALUOut_out;
   assign mewb.dmem_in = dpif.dmemload;
   assign mewb.RegWrite_in = exme.RegWrite_out;
   assign mewb.MemToReg_in = exme.MemToReg_out;
   assign mewb.PcToReg_in = exme.PcToReg_out;
-
-  // DEBUG
-  //assign ifid.next_pc_in = next_pc;
-  //assign idex.next_pc_in = ifid.next_pc_out;
-  //assign exme.next_pc_in = idex.next_pc_out;
-
-  //assign exme.instr_in = idex.instr_out;
-
-  //assign exme.rsel1_in = idex.rsel1_out;
-
-  //assign exme.rsel2_in =
-
-  //assign exme.wsel_in  =
-
-  //assign exme.imm32    = 
-
-
-
 
   // Immediate Generation
   always_comb begin
@@ -178,7 +157,7 @@ module datapath (
   // PROGRAM COUNTER
   parameter word_t PC_INIT = '0;
 
-  assign pcEnable = ifid.enable & ~dpif.halt;
+  assign pcEnable = dpif.ihit & ifid.enable & ~dpif.halt;
 
   // Flipflorinio
   always_ff @(posedge CLK, negedge nRST) begin
@@ -236,13 +215,7 @@ module datapath (
   always_comb begin
 
     // WEN
-    if (mewb.MemToReg_out) begin
-      // Write from memory
-      rfif.WEN = mewb.RegWrite_out;
-    end else begin
-      // Write from ALU
-      rfif.WEN = mewb.RegWrite_out;
-    end
+    rfif.WEN = mewb.RegWrite_out;
 
     // WDAT
     if ((mewb.PcToReg_out == 1'b1)) begin
@@ -263,14 +236,8 @@ module datapath (
 
   assign auif.aluop = idex.ALUOp_out;
 
-  // Request Unit
-  // assign ruif.dREN = exme.MemRead_out;
-  // assign ruif.dWEN = exme.MemWrite_out;
-  // assign ruif.dhit = dpif.dhit;
-  // assign ruif.ihit = dpif.ihit;
-
   // Enable and Flush for Pipelines
-  assign ifid.enable = idex.enable & dpif.ihit;
+  assign ifid.enable = idex.enable || dpif.ihit;
   assign ifid.flush = 1'b0;
   assign idex.enable = exme.enable;
   assign idex.flush = 1'b0;

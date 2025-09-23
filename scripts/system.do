@@ -143,8 +143,31 @@ add wave -noupdate /system_tb/DUT/CPU/DP/mewb/rd_out
 add wave -noupdate /system_tb/DUT/CPU/DP/mewb/RegWrite_out
 add wave -noupdate /system_tb/DUT/CPU/DP/mewb/MemToReg_out
 add wave -noupdate /system_tb/DUT/CPU/DP/mewb/PcToReg_out
+add wave -noupdate -divider CCIF
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/CPUS
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/iwait
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/dwait
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/iREN
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/dREN
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/dWEN
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/iload
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/dload
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/dstore
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/iaddr
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/daddr
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ccwait
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ccinv
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ccwrite
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/cctrans
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ccsnoopaddr
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramWEN
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramREN
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramstate
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramaddr
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramstore
+add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramload
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {67465 ps} 0}
+WaveRestoreCursors {{Cursor 1} {897952 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -160,4 +183,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {0 ps} {1 us}
+WaveRestoreZoom {806963 ps} {1164687 ps}

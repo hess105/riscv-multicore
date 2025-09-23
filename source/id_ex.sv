@@ -21,6 +21,8 @@ module id_ex (
             idex.rd_out <= '0;
             idex.rs1_out <= '0;
             idex.rs2_out <= '0;
+            idex.rdat1_out <= '0;
+            idex.rdat2_out <= '0;
 
             idex.RegWrite_out <= 1'b0;
             idex.MemToReg_out <= 1'b0;
@@ -47,6 +49,8 @@ module id_ex (
             idex.rd_out <= idex.rd_in;
             idex.rs1_out <= idex.rs1_in;
             idex.rs2_out <= idex.rs2_in;
+            idex.rdat1_out <= idex.rdat1_in;
+            idex.rdat2_out <= idex.rdat2_in;
 
             idex.RegWrite_out <= idex.RegWrite_in;
             idex.MemToReg_out <= idex.MemToReg_in;
