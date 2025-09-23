@@ -5,41 +5,42 @@
 `ifndef MEM_WB_VH
 `define MEM_WB_VH
 
-// all types
 `include "cpu_types_pkg.vh"
 
 interface mem_wb_if;
-  // import types
+
   import cpu_types_pkg::*;
 
-  // ##############
-  // INPUTS
-  // ##############
-  word_t pc_in, ALUOut_in, dmem_in;
-
-  logic [4:0] rd_in;
-
-  logic RegWrite_in, MemToReg_in, PcToReg_in;
+  // Write Enable and Flush
   logic enable, flush;
 
-  // ##############
-  // OUTPUTS
-  // ##############
-  word_t pc_out, ALUOut_out, dmem_out;
+  // From EXME Register
+  word_t pc_in, pc_out;
+  word_t ALUOut_in, ALUOut_out;
 
-  logic [4:0] rd_out;
+  logic [4:0] rd_in, rd_out;
 
-  logic RegWrite_out, MemToReg_out, PcToReg_out;
+  logic RegWrite_in, RegWrite_out;
+  logic MemToReg_in, MemToReg_out;
+  logic PcToReg_in, PcToReg_out;
 
-  // exme file ports
+  // From Datapath
+  word_t dmem_in, dmem_out;
+
+  // mewb file ports
   modport mewb (
-    input   pc_in, ALUOut_in, dmem_in, rd_in, RegWrite_in, MemToReg_in, PcToReg_in, enable, flush,
-    output  pc_out, ALUOut_out, dmem_out, rd_out, RegWrite_out, MemToReg_out, PcToReg_out
+    input  enable, flush, pc_in, ALUOut_in, dmem_in, rd_in,
+           RegWrite_in, MemToReg_in, PcToReg_in,
+    output pc_out, ALUOut_out, dmem_out, rd_out,
+           RegWrite_out, MemToReg_out, PcToReg_out
   );
-  // alu file tb
+
+  // mewb file tb
   modport tb (
-    output  pc_in, ALUOut_in, dmem_in, rd_in, RegWrite_in, MemToReg_in, PcToReg_in, enable, flush,
-    input   pc_out, ALUOut_out, dmem_out, rd_out, RegWrite_out, MemToReg_out, PcToReg_out
+    output enable, flush, pc_in, ALUOut_in, dmem_in, rd_in,
+           RegWrite_in, MemToReg_in, PcToReg_in,
+    input  pc_out, ALUOut_out, dmem_out, rd_out,
+           RegWrite_out, MemToReg_out, PcToReg_out
   );
 endinterface
 

@@ -12,13 +12,15 @@ module if_id (
     always_ff @(posedge CLK, negedge nRST) begin
 
         if (nRST == 1'b0 || ifid.flush == 1'b1) begin
+
             ifid.instr_out <= '0;
             ifid.pc_out <= '0;
-            ifid.next_pc_out <= '0;
+
         end else if (ifid.enable == 1'b1) begin
+
             ifid.instr_out <= ifid.instr_in;
             ifid.pc_out <= ifid.pc_in;
-            ifid.next_pc_out <= ifid.next_pc_in;
+            
         end
 
     end
