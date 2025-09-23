@@ -185,8 +185,8 @@ module datapath (
       3'b001: branch_taken = ~auif.is_zero; // BNE
       3'b010: branch_taken =  (auif.is_neg ^ auif.is_overflow); // BLT
       3'b011: branch_taken = ~(auif.is_neg ^ auif.is_overflow); // BGE
-      3'b100: branch_taken =  (idex.rdat1_out < idex.rdat2_out); // BLTU
-      3'b101: branch_taken = ~(idex.rdat1_out < idex.rdat2_out); // BGEU
+      3'b100: branch_taken =  (auif.a < auif.b); // BLTU
+      3'b101: branch_taken = ~(auif.a < auif.b); // BGEU
       default: branch_taken = 1'b0; // default no takey
     endcase
     branch_taken = idex.Branch_out & branch_taken;
