@@ -264,7 +264,7 @@ module datapath (
   end
 
   always_comb begin
-    next_halt = cuif.halt;
+    next_halt = cuif.halt ? 1'b1 : dpif.halt;
   end
 
   assign dpif.imemREN  = (~dpif.halt);

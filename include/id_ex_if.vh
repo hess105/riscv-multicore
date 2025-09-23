@@ -1,75 +1,69 @@
 /*
-  ID/EX Register Interface
+  Instruction Decode / Execution Register Interface
 */
 
 `ifndef ID_EX_VH
 `define ID_EX_VH
 
-// all types
 `include "cpu_types_pkg.vh"
 
 interface id_ex_if;
-  // import types
+
   import cpu_types_pkg::*;
 
-  // ##############
-  // INPUTS
-  // ##############
-
-  // Generic
-  word_t pc_in, instr_in, imm_in, rdat1_in, rdat2_in, next_pc_in;
-
-  logic [4:0] rd_in, rs1_in, rs2_in;
-
-  // CTRL Signals
-  logic RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in;
+  // Write Enable and Flush Control
   logic enable, flush;
 
-  logic [3:0] ALUOp_in;
-  logic [3:0] FlagSel_in;
+  // From IFID Register
+  word_t pc_in, pc_out;
+  word_t instr_in, instr_out;
 
-  logic [1:0] ALUSrcA_in;
-  logic ALUSrcB_in;
+  // From CPU Registers / Instruction Deocde
+  word_t rdat1_in, rdat1_out;
+  word_t rdat2_in, rdat2_out;
+  logic [4:0] rd_in, rd_out;
+  logic [4:0] rs1_in, rs1_out;
+  logic [4:0] rs2_in, rs2_out;
 
-  // ################
-  // OUTPUTS
-  // ################
+  // From IMM Generation
+  word_t imm_in, imm_out;
 
-  word_t pc_out, instr_out, imm_out, rdat1_out, rdat2_out, next_pc_out;
+  // From Control Unit
+  logic RegWrite_in, RegWrite_out;
+  logic MemToReg_in, MemToReg_out;
+  logic MemRead_in, MemRead_out;
+  logic MemWrite_in, MemWrite_out;
+  logic PcToReg_in, PcToReg_out;
+  logic Jump_in, Jump_out;
+  logic Jalr_in, Jalr_out;
+  logic Branch_in, Branch_out;
+  
+  logic [3:0] ALUOp_in, ALUOp_out;
+  logic [3:0] FlagSel_in, FlagSel_out;
 
-  logic [4:0] rd_out, rs1_out, rs2_out;
-
-  // CTRL Signals
-  logic RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out;
-
-  logic [3:0] ALUOp_out;
-  logic [3:0] FlagSel_out;
-
-  logic [1:0] ALUSrcA_out;
-  logic ALUSrcB_out;
+  logic [1:0] ALUSrcA_in, ALUSrcA_out;
+  logic ALUSrcB_in, ALUSrcB_out;
 
   // idex file ports
   modport idex (
-    input   pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, next_pc_in,
-            MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
-            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
-            enable, flush,
-
-    output  pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, next_pc_out,
-            MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
-            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out, rdat2_out, rdat1_out
+    input  enable, flush, pc_in, instr_in, rdat1_in, rdat2_in, rd_in, rs1_in, rs2_in, imm_in,
+           RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in,
+           ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in,
+    output pc_out, instr_out, rdat1_out, rdat2_out, rd_out, rs1_out, rs2_out, imm_out,
+           RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out,
+           ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out
   );
+
   // idex file tb
   modport tb (
-    output  pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, next_pc_in,
-            MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
-            Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
-            enable, flush,
-
-    input   pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, next_pc_out,
-            MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
-            Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out,  rdat2_out, rdat1_out
+    output enable, flush, pc_in, instr_in, rdat1_in, rdat2_in, rd_in, rs1_in, rs2_in, imm_in,
+           RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in,
+           ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in,
+    input  pc_out, instr_out, rdat1_out, rdat2_out, rd_out, rs1_out, rs2_out, imm_out,
+           RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out,
+           ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out
   );
+
 endinterface
 
 `endif
