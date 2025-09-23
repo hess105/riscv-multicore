@@ -23,6 +23,7 @@ interface id_ex_if;
 
   // CTRL Signals
   logic RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in;
+  logic enable, flush;
 
   logic [3:0] ALUOp_in;
   logic [3:0] FlagSel_in;
@@ -52,6 +53,7 @@ interface id_ex_if;
     input   pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, next_pc_in,
             MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
             Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
+            enable, flush,
 
     output  pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, next_pc_out,
             MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
@@ -62,6 +64,7 @@ interface id_ex_if;
     output  pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, next_pc_in,
             MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
             Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
+            enable, flush,
 
     input   pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, next_pc_out,
             MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 

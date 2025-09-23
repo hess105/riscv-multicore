@@ -11,7 +11,7 @@ module id_ex (
 
     always_ff @(posedge CLK, negedge nRST) begin
 
-        if (nRST == 1'b0) begin
+        if (nRST == 1'b0 || idex.flush == 1'b1) begin
 
             idex.next_pc_out <= '0;
             idex.pc_out <= '0;
@@ -37,7 +37,7 @@ module id_ex (
             idex.ALUSrcA_out <= 2'b00;
             idex.ALUSrcB_out <= 1'b0;
 
-        end else begin
+        end else if (idex.enable == 1'b1) begin
 
             idex.next_pc_out <= idex.next_pc_in;
             idex.pc_out <= idex.pc_in;

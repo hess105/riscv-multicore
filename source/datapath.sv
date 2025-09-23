@@ -43,7 +43,7 @@ module datapath (
 
   // Interfaces
   control_unit_if cuif();
-  request_unit_if ruif();
+  // request_unit_if ruif();
   register_file_if rfif();
   alu_file_if auif();
 
@@ -54,7 +54,7 @@ module datapath (
   
   // Instantiations
   control_unit  cu (cuif);
-  request_unit  ru (CLK, nRST, ruif);
+  // request_unit  ru (CLK, nRST, ruif);
   register_file rf (CLK, nRST, rfif);
   alu_file      af (auif);
 
@@ -178,7 +178,7 @@ module datapath (
   // PROGRAM COUNTER
   parameter word_t PC_INIT = '0;
 
-  assign pcEnable = dpif.ihit & (~dpif.dhit) & (~dpif.halt);
+  assign pcEnable = ifid.enable & ~dpif.halt;
 
   // Flipflorinio
   always_ff @(posedge CLK, negedge nRST) begin
@@ -264,13 +264,24 @@ module datapath (
   assign auif.aluop = idex.ALUOp_out;
 
   // Request Unit
-  assign ruif.dREN = exme.MemRead_out;
-  assign ruif.dWEN = exme.MemWrite_out;
-  assign ruif.dhit = dpif.dhit;
-  assign ruif.ihit = dpif.ihit;
+  // assign ruif.dREN = exme.MemRead_out;
+  // assign ruif.dWEN = exme.MemWrite_out;
+  // assign ruif.dhit = dpif.dhit;
+  // assign ruif.ihit = dpif.ihit;
 
-  assign dpif.dmemREN = ruif.dmemREN;
-  assign dpif.dmemWEN = ruif.dmemWEN;
+  // Enable and Flush for Pipelines
+  assign ifid.enable = idex.enable & dpif.ihit;
+  assign ifid.flush = 1'b0;
+  assign idex.enable = exme.enable;
+  assign idex.flush = 1'b0;
+  assign exme.enable = dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out);
+  assign exme.flush = 1'b0;
+  assign mewb.enable = 1'b1;
+  assign mewb.flush = 1'b0;
+
+  // Control Logic for Data Memory
+  assign dpif.dmemREN = exme.MemRead_out;
+  assign dpif.dmemWEN = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;
   assign dpif.dmemaddr = exme.ALUOut_out;
 

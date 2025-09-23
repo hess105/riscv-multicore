@@ -11,7 +11,7 @@ module mem_wb (
 
     always_ff @(posedge CLK, negedge nRST) begin
 
-        if (nRST == 1'b0) begin
+        if (nRST == 1'b0 || mewb.flush == 1'b1) begin
 
             mewb.pc_out <= '0;
             mewb.ALUOut_out <= '0;
@@ -23,7 +23,7 @@ module mem_wb (
             mewb.MemToReg_out <= 1'b0;
             mewb.PcToReg_out <= 1'b0;
 
-        end else begin
+        end else if (mewb.enable == 1'b1) begin
 
             mewb.pc_out <= mewb.pc_in;
             mewb.ALUOut_out <= mewb.ALUOut_in;

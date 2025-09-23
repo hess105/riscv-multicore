@@ -46,9 +46,9 @@ module system_tb;
   // to the write back stage and sampled in the WRITEBACK stage.
   // This means more signals that would normally be necessary
   // for correct execution must be passed along to help with debugging.
-  cpu_tracker_pipeline cpu_track0 (
+  // cpu_tracker_pipeline cpu_track0 (
     // CLK in datapath
-    .CLK(DUT.CPU.DP.CLK),
+    // .CLK(DUT.CPU.DP.CLK),
     // MEMWB latch stall signal (or ~enable)
     //.memwb_latch_stall(~DUT.CPU.DP.enable_MEM_WB),
     // funct3 bits, brought to WB stage
@@ -76,12 +76,12 @@ module system_tb;
     // upper 20 bits as used by U-Type instructions (LUI, AUIPC), brought to WB stage. Can be the upper 20 bits of your decoded imm32 if your pipeline does this already.
     //.utype_upper20(DUT.CPU.DP.imm_WB[31:12]),
     // 32-bit wdat to register file
-    .reg_file_wdat(DUT.CPU.DP.rfif.wdat),
+    // .reg_file_wdat(DUT.CPU.DP.rfif.wdat),
     // 32-bit data memory address, brought to WB stage
-    .data_mem_addr(DUT.CPU.DP.mewb.dmem_out),
+    // .data_mem_addr(DUT.CPU.DP.mewb.dmem_out),
     // 32-bit data memory store value, brought to WB stage
-    .data_mem_store(DUT.CPU.DP.mewb.ALUOut_out)
-  );
+    // .data_mem_store(DUT.CPU.DP.mewb.ALUOut_out)
+  // );
 // */
 `else
   system                              DUT (,,,,//for altera debug ports

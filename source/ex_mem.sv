@@ -11,7 +11,7 @@ module ex_mem (
 
     always_ff @(posedge CLK, negedge nRST) begin
 
-        if (nRST == 1'b0) begin
+        if (nRST == 1'b0 || exme.flush == 1'b1) begin
 
             
             exme.pc_out <= '0;
@@ -30,7 +30,7 @@ module ex_mem (
             // DEBUG
             exme.instr_out <= '0;
 
-        end else begin
+        end else if (exme.enable == 1'b1) begin
 
             
             exme.pc_out <= exme.pc_in;

@@ -20,6 +20,7 @@ interface mem_wb_if;
   logic [4:0] rd_in;
 
   logic RegWrite_in, MemToReg_in, PcToReg_in;
+  logic enable, flush;
 
   // ##############
   // OUTPUTS
@@ -32,12 +33,12 @@ interface mem_wb_if;
 
   // exme file ports
   modport mewb (
-    input   pc_in, ALUOut_in, dmem_in, rd_in, RegWrite_in, MemToReg_in, PcToReg_in,
+    input   pc_in, ALUOut_in, dmem_in, rd_in, RegWrite_in, MemToReg_in, PcToReg_in, enable, flush,
     output  pc_out, ALUOut_out, dmem_out, rd_out, RegWrite_out, MemToReg_out, PcToReg_out
   );
   // alu file tb
   modport tb (
-    output  pc_in, ALUOut_in, dmem_in, rd_in, RegWrite_in, MemToReg_in, PcToReg_in,
+    output  pc_in, ALUOut_in, dmem_in, rd_in, RegWrite_in, MemToReg_in, PcToReg_in, enable, flush,
     input   pc_out, ALUOut_out, dmem_out, rd_out, RegWrite_out, MemToReg_out, PcToReg_out
   );
 endinterface
