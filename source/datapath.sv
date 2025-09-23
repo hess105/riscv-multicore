@@ -69,7 +69,7 @@ module datapath (
   word_t immediate;
 
   // PIPELINE REGISTER ASSIGNMENTS
-
+  
   // IF-ID
   assign ifid.instr_in = dpif.imemload;
   assign ifid.pc_in = pc;
@@ -105,6 +105,7 @@ module datapath (
   assign exme.rdat2_in = idex.rdat2_out;
   assign exme.rd_in = idex.rd_out;
 
+
   assign exme.RegWrite_in = idex.RegWrite_out;
   assign exme.MemToReg_in = idex.MemToReg_out;
   assign exme.MemRead_in = idex.MemRead_out;
@@ -118,6 +119,22 @@ module datapath (
   assign mewb.RegWrite_in = exme.RegWrite_out;
   assign mewb.MemToReg_in = exme.MemToReg_out;
   assign mewb.PcToReg_in = exme.PcToReg_out;
+
+  // DEBUG
+  //assign ifid.next_pc_in = next_pc;
+  //assign idex.next_pc_in = ifid.next_pc_out;
+  //assign exme.next_pc_in = idex.next_pc_out;
+
+  //assign exme.instr_in = idex.instr_out;
+
+  //assign exme.rsel1_in = idex.rsel1_out;
+
+  //assign exme.rsel2_in =
+
+  //assign exme.wsel_in  =
+
+  //assign exme.imm32    = 
+
 
 
 

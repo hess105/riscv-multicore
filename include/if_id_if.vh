@@ -12,17 +12,17 @@ interface if_id_if;
   // import types
   import cpu_types_pkg::*;
 
-  word_t instr_in, instr_out, pc_in, pc_out;
+  word_t instr_in, instr_out, pc_in, pc_out, next_pc_in, next_pc_out;
 
   // ifid file ports
   modport ifid (
-    input   instr_in, pc_in,
-    output  instr_out, pc_out
+    input   instr_in, pc_in, next_pc_in,
+    output  instr_out, pc_out, next_pc_out
   );
   // alu file tb
   modport tb (
-    input   instr_out, pc_out,
-    output  instr_in, pc_in
+    input   instr_out, pc_out, next_pc_out,
+    output  instr_in, pc_in, next_pc_in
   );
 endinterface
 

@@ -17,7 +17,7 @@ interface id_ex_if;
   // ##############
 
   // Generic
-  word_t pc_in, instr_in, imm_in, rdat1_in, rdat2_in;
+  word_t pc_in, instr_in, imm_in, rdat1_in, rdat2_in, next_pc_in;
 
   logic [4:0] rd_in, rs1_in, rs2_in;
 
@@ -34,7 +34,7 @@ interface id_ex_if;
   // OUTPUTS
   // ################
 
-  word_t pc_out, instr_out, imm_out, rdat1_out, rdat2_out;
+  word_t pc_out, instr_out, imm_out, rdat1_out, rdat2_out, next_pc_out;
 
   logic [4:0] rd_out, rs1_out, rs2_out;
 
@@ -49,21 +49,21 @@ interface id_ex_if;
 
   // idex file ports
   modport idex (
-    input   pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, 
+    input   pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, next_pc_in,
             MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
             Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
 
-    output  pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, 
+    output  pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, next_pc_out,
             MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
             Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out, rdat2_out, rdat1_out
   );
   // idex file tb
   modport tb (
-    output  pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, 
+    output  pc_in, instr_in, imm_in, rd_in, rs1_in, rs2_in, RegWrite_in, next_pc_in,
             MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, 
             Branch_in, ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, rdat2_in, rdat1_in,
 
-    input   pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, 
+    input   pc_out, instr_out, imm_out, rd_out, rs1_out, rs2_out, RegWrite_out, next_pc_out,
             MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, 
             Branch_out, ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out,  rdat2_out, rdat1_out
   );

@@ -13,6 +13,7 @@ module id_ex (
 
         if (nRST == 1'b0) begin
 
+            idex.next_pc_out <= '0;
             idex.pc_out <= '0;
             idex.instr_out <= '0;
             idex.imm_out <= '0;
@@ -38,6 +39,7 @@ module id_ex (
 
         end else begin
 
+            idex.next_pc_out <= idex.next_pc_in;
             idex.pc_out <= idex.pc_in;
             idex.instr_out <= idex.instr_in;
             idex.imm_out <= idex.imm_in;
