@@ -4,7 +4,7 @@
 addi x5, x0, 5 #x12 = 5
 addi x12, x5, 10
 
-sw $12,4($10) 
+sw x12, 4(x10) 
 
 nop
 nop

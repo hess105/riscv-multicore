@@ -1,20 +1,15 @@
 ## STRUCTURAL HAZRAD
-## 
+## Using the same part in two different instructions at the same time
 
 org   0x0000
+
+li $4, 0xf00
 lw    x11, 0($4)
-addi x5, x0, 5
-addi x12, x0, 10
-addi x13, x0, 10
+addi x5, x11, 5
+addi x10, x0, 400
 
 
-sw $12,4($10) 
-
-nop
-nop
-nop
-nop
-nop
+sw $5,4($10) 
 
 halt
 
