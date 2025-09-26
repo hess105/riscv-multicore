@@ -1,4 +1,4 @@
-`include "ex_mem_if.vh"
+`include "forward_unit_if.vh"
 `include "cpu_types_pkg.vh"
 
 module ex_mem (
