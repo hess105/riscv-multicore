@@ -21,21 +21,21 @@ interface forward_unit_if;
 
   // MEWB Pipeline Inputs 
   regbits_t rd_wb;
-  logic RegWrite_Wb;
+  logic RegWrite_wb;
 
   // Output Signals
   // ALU Muxes Control Ports
-  logic [1:0] forward_a, forward_b;
+  logic [1:0] ForwardA, ForwardB;
 
-  // ifid file ports
-  modport ifid (
-    input   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_Mem, RegWrite_Wb,
-    output  forward_a, forward_b
+  // fuif file ports
+  modport fu (
+    input   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_Mem, RegWrite_wb,
+    output  ForwardA, ForwardB
   );
   // alu file tb
   modport tb (
-    output   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_Mem, RegWrite_Wb,
-    input  forward_a, forward_b
+    output   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_Mem, RegWrite_wb,
+    input  ForwardA, ForwardB
   );
 endinterface
 
