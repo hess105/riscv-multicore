@@ -14,7 +14,7 @@ module hazard_unit (
         huif.ifidWEN = 1'b1;
 
         if (huif.MemRead == 1'b1) begin
-            if ((huif.rd == huif.instr[19:15]) | (huif.rd == instr[24:20])) begin // RD == RS1 OR RD == RS2
+            if ((huif.rd == huif.instr[19:15]) || (huif.rd == huif.instr[24:20])) begin // RD == RS1 OR RD == RS2
                 huif.NOP = 1'b1;
                 huif.PCWrite = 1'b0;
                 huif.ifidWEN = 1'b0;

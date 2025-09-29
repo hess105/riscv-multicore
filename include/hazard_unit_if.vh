@@ -13,7 +13,7 @@ interface hazard_unit_if;
 
   // Input
   logic [4:0] rd;
-  word_t intr;
+  word_t instr;
   logic MemRead;
 
   // Outputs

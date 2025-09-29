@@ -38,6 +38,10 @@ module id_ex (
             idex.ALUSrcA_out <= 2'b00;
             idex.ALUSrcB_out <= 1'b0;
 
+            idex.br_target_out <= '0;
+            idex.jal_target_out <= '0;
+            idex.jalr_target_out <= '0;
+
         end else if (idex.enable == 1'b1) begin
 
             idex.pc_out <= idex.pc_in;
@@ -64,6 +68,10 @@ module id_ex (
 
             idex.ALUSrcA_out <= idex.ALUSrcA_in;
             idex.ALUSrcB_out <= idex.ALUSrcB_in;
+
+            idex.br_target_out <= idex.br_target_in;
+            idex.jal_target_out <= idex.jal_target_in;
+            idex.jalr_target_out <= idex.jalr_target_in;
             
         end
 

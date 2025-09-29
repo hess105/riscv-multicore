@@ -6,24 +6,13 @@
   muxes, and glue logic for processor
 */
 
-typedef enum logic [6:0] {  
-    RType = 7'b0110011,
-    IType = 7'b0010011,
-    IType_LW = 7'b0000011,
-    SType = 7'b0100011,
-    BType = 7'b1100011,
-    JType_JAL = 7'b1101111,
-    JType_JALR = 7'b1100111,
-    UType_LUI = 7'b0110111,
-    UType_AUIPC = 7'b0010111,
-    HALT = 7'b1111111
-} instr_opcode;
-
 // interfaces
 `include "datapath_cache_if.vh"
 `include "control_unit_if.vh"
 `include "register_file_if.vh"
 `include "alu_file_if.vh"
+`include "program_counter_if.vh"
+`include "immediate_generator_if.vh"
 
 // Pipeline Registers
 `include "if_id_if.vh"
@@ -40,10 +29,15 @@ module datapath (
 );
   import cpu_types_pkg::*;
 
-  // Interfaces
+  // ##################
+  // Define Interfaces
+  // ##################
+
   control_unit_if cuif();
   register_file_if rfif();
   alu_file_if auif();
+  program_counter_if pcif();
+  immgen_if igif();
 
   if_id_if ifid();
   id_ex_if idex();
@@ -52,33 +46,48 @@ module datapath (
 
   hazard_unit_if huif();
   
-  // Instantiations
+  // #############
+  // Setup Modules
+  // ##############
+
   control_unit  cu (cuif);
   register_file rf (CLK, nRST, rfif);
-  alu_file      af (auif);
+  alu_file af (auif);
+  program_counter pc (CLK, nRST, pcif);
+  immediate_generator ig (igif);
 
   if_id FET (CLK, nRST, ifid);
   id_ex DEC (CLK, nRST, idex);
   ex_mem EXE (CLK, nRST, exme);
   mem_wb MEM (CLK, nRST, mewb);
 
-  hazard_unit HAZ (huif);
+  // ####################################
+  // Define Parameters and Logic Signals
+  // ####################################
 
-  // Signal Declarations
-  word_t pc, next_pc;
-  logic  pcEnable;
-  word_t immediate;
+  parameter word_t PC_INIT = '0;
 
+  logic jumping; // this logic signal defines if we need to flush
+
+  // ##############################
+  // ##############################
+  // END SETUP ITEMS
+  // BEGIN LOGIC SECTION
+  // ##############################
+  // ##############################
+
+  // ##############################
   // PIPELINE REGISTER ASSIGNMENTS
+  // ##############################
   
   // IF-ID
   assign ifid.instr_in = dpif.imemload;
-  assign ifid.pc_in = pc;
+  assign ifid.pc_in = pcif.pc;
 
   // ID-EX
   assign idex.pc_in = ifid.pc_out;
   assign idex.instr_in = ifid.instr_out;
-  assign idex.imm_in = immediate;
+  assign idex.imm_in = igif.immediate;
 
   assign idex.rd_in = ifid.instr_out[11:7];
   assign idex.rs1_in = ifid.instr_out[19:15];
@@ -100,6 +109,10 @@ module datapath (
   assign idex.ALUSrcA_in = cuif.ALUSrcA;
   assign idex.ALUSrcB_in = cuif.ALUSrcB;
 
+  assign idex.br_target_in = ifid.pc_out + igif.immediate;
+  assign idex.jal_target_in = ifid.pc_out + igif.immediate;
+  assign idex.jalr_target_in = (rfif.rdat1 + igif.immediate) & (32'b1111_1111_1111_1111_1111_1111_1111_1110);
+
   // EX-MEM
   assign exme.pc_in = idex.pc_out;
   assign exme.ALUOut_in = auif.out;
@@ -116,6 +129,10 @@ module datapath (
   assign exme.Jalr_in = idex.Jalr_out;
   assign exme.Branch_in = idex.Branch_out;
 
+  assign exme.br_target_in = idex.br_target_out;
+  assign exme.jal_target_in = idex.jal_target_out;
+  assign exme.jalr_target_in = idex.jalr_target_out;
+
   // MEM-WB
   assign mewb.pc_in = exme.pc_out;
   assign mewb.rd_in = exme.rd_out;
@@ -125,115 +142,72 @@ module datapath (
   assign mewb.MemToReg_in = exme.MemToReg_out;
   assign mewb.PcToReg_in = exme.PcToReg_out;
 
-  // Hazard Unit
+  // #################################
+  // END PIPELINE REGISTER ASSIGNMENTS
+  // #################################
+
+  // ########################
+  // HAZARD UNIT CONNECTIONS
+  // ########################
+
   assign huif.instr = ifid.instr_out;
   assign huif.rd = idex.rd_out;
   assign huif.MemRead = idex.MemRead_out;
 
-  // Immediate Generation
-  always_comb begin
-    casez (ifid.instr_out[6:0])
-      // I-Type
-      IType: begin
-        immediate = ((ifid.instr_out[14:12] == 3'h1) || (ifid.instr_out[14:12] == 3'h5)) ?
-                      {27'd0, ifid.instr_out[24:20]} :                      // SLLI/SRLI/SRAI (shamt)
-                      {{20{ifid.instr_out[31]}}, ifid.instr_out[31:20]};     // ADDI/XORI/ORI/ANDI/SLTI/SLTIU
-      end
-      // S-Type
-      SType: begin
-        immediate = {{20{ifid.instr_out[31]}}, ifid.instr_out[31:25], ifid.instr_out[11:7]};
-      end
-      // I-Type-LW
-      IType_LW: begin
-        immediate = {{20{ifid.instr_out[31]}}, ifid.instr_out[31:20]};
-      end
-      // B-Type
-      BType: begin
-        immediate = {{19{ifid.instr_out[31]}},ifid.instr_out[31], ifid.instr_out[7], ifid.instr_out[30:25], ifid.instr_out[11:8], 1'b0};                  
-      end
-      // J-Type-JAL
-      JType_JAL: begin
-        immediate = {{11{ifid.instr_out[31]}}, ifid.instr_out[31], ifid.instr_out[19:12], ifid.instr_out[20], ifid.instr_out[30:21], 1'b0};
-      end
-      // J-Type-JALR 
-      JType_JALR: begin
-        immediate = {{20{ifid.instr_out[31]}}, ifid.instr_out[31:20]};
-      end
-      // U-Type
-      UType_LUI, UType_AUIPC: begin
-        immediate = {ifid.instr_out[31:12], 12'b0};
-      end
-      default: immediate = 32'd0;
-    endcase
-  end
-
   logic all_stall;
-  assign all_stall = (exme.MemRead_Out || exme.MemWrite_out) && ~dpif.dhit;
+  assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
 
-  // PROGRAM COUNTER
-  parameter word_t PC_INIT = '0;
+  assign pcif.pcEN = dpif.ihit & ~all_stall & ~dpif.halt;
 
-  assign pcEnable = dpif.ihit & ~all_stall & ~dpif.halt;
-
-  // Flipflorinio
-  always_ff @(posedge CLK, negedge nRST) begin
-    if (nRST == 1'b0) begin
-       pc <= PC_INIT;
-    end else if (pcEnable == 1'b1) begin
-      pc <= next_pc;
-    end
-  end
-
-  word_t pc_plus_4, br_target, jal_target, jalr_target_temp, jalr_target;
-  logic  branch_taken;
-
-  assign pc_plus_4 = pc + 32'd4; // pc+4
-  assign br_target = idex.pc_out + idex.imm_out; // pc+imm [b-type]
-  assign jal_target = idex.pc_out + idex.imm_out; // pc+umm [jal]
-
-  assign jalr_target_temp = (idex.rdat1_out + idex.imm_out); // (rs1 + imm)
-  assign jalr_target = {jalr_target_temp[31:1], 1'b0};
-
-  // BRANCHES
+  // #############################################################
+  // Compute Branch Selection Flag and Next_PC Logic and Flushing
+  // [Performed in Execution Stage and passed along to Mem Stage]
+  // #############################################################
   always_comb begin
     unique case (idex.FlagSel_out)
-      3'b000: branch_taken =  auif.is_zero; // BEQ
-      3'b001: branch_taken = ~auif.is_zero; // BNE
-      3'b010: branch_taken =  (auif.is_neg ^ auif.is_overflow); // BLT
-      3'b011: branch_taken = ~(auif.is_neg ^ auif.is_overflow); // BGE
-      3'b100: branch_taken =  (auif.a < auif.b); // BLTU
-      3'b101: branch_taken = ~(auif.a < auif.b); // BGEU
-      default: branch_taken = 1'b0; // default no takey
+      3'b000: exme.Branch_Taken_in =  auif.is_zero; // BEQ
+      3'b001: exme.Branch_Taken_in = ~auif.is_zero; // BNE
+      3'b010: exme.Branch_Taken_in =  (auif.is_neg ^ auif.is_overflow); // BLT
+      3'b011: exme.Branch_Taken_in = ~(auif.is_neg ^ auif.is_overflow); // BGE
+      3'b100: exme.Branch_Taken_in =  (auif.a < auif.b); // BLTU
+      3'b101: exme.Branch_Taken_in = ~(auif.a < auif.b); // BGEU
+      default: exme.Branch_Taken_in = 1'b0; // default no takey
     endcase
-    branch_taken = exme.Branch_out & branch_taken;
   end
 
+  // We know if any of these occur, we need to flush IFID IDEX and EXME
   always_comb begin
-    if (branch_taken) begin
-      next_pc = br_target;
-    end else if (idex.Jump_out & idex.Jalr_out)begin
-      next_pc = jalr_target;
-    end else if (idex.Jump_out) begin 
-      next_pc = jal_target;
-    end else begin 
-      next_pc = pc_plus_4; 
+    if (exme.Branch_Taken_out & exme.Branch_out) begin
+      pcif.next_pc = exme.br_target_out;
+      jumping = 1'b1;
+    end else if (exme.Jump_out & exme.Jalr_out) begin
+      pcif.next_pc = exme.jalr_target_out;
+      jumping = 1'b1;
+    end else if (exme.Jump_out) begin 
+      pcif.next_pc = exme.jal_target_out;
+      jumping = 1'b1;
+    end else begin
+      pcif.next_pc = pcif.pc + 32'd4;
+      jumping = 1'b0;
     end
   end
 
-  // Control Unit Connections
+  // ########################
+  // Control Unit Connection
+  // ########################
   assign cuif.instr  = ifid.instr_out;
 
-  // Register File Connections
+  // ##########################
+  // Regsiter File Connections
+  // ##########################
+
   assign rfif.rsel1 = ifid.instr_out[19:15];
   assign rfif.rsel2 = ifid.instr_out[24:20];
   assign rfif.wsel = mewb.rd_out;
 
+  assign rfif.WEN = mewb.RegWrite_out;
+
   always_comb begin
-
-    // WEN
-    rfif.WEN = mewb.RegWrite_out;
-
-    // WDAT
     if ((mewb.PcToReg_out == 1'b1)) begin
       rfif.wdat = mewb.pc_out + 4;
     end else if (mewb.MemToReg_out == 1'b1) begin
@@ -243,7 +217,14 @@ module datapath (
     end
   end
 
-  // ALU hookup
+  // ##############################
+  // END Register File Connections
+  // ##############################
+
+  // ################
+  // ALU Connections
+  // ################
+
   assign auif.a = (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
                   (idex.ALUSrcA_out == 2'b01) ? idex.imm_out :
                   (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 32'h0000_0000;
@@ -252,21 +233,22 @@ module datapath (
 
   assign auif.aluop = idex.ALUOp_out;
 
-  // Etc
+  // ####################
+  // END ALU Connections
+  // ####################
 
-  logic redir;
-  assign redir = branch_taken || idex.Jump_out;
-
-  // Enable and Flush for Pipelines
+  // ##########################
+  // FLUSH and ENABLE Controls
+  // ##########################
 
   assign ifid.enable = ~all_stall & ~dpif.halt;
-  assign ifid.flush = redir;
+  assign ifid.flush = jumping;
 
   assign idex.enable = ~all_stall & ~dpif.halt;
-  assign idex.flush = redir;
+  assign idex.flush = jumping;
 
   assign exme.enable = ~dpif.halt & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
-  assign exme.flush = redir;
+  assign exme.flush = jumping;
 
   assign mewb.enable = ~dpif.halt;
   assign mewb.flush = 1'b0;
@@ -280,13 +262,20 @@ module datapath (
   //assign mewb.enable = 1'b1;
   //assign mewb.flush = 1'b0;
 
+  // ##############################
+  // END FLUSH and ENABLE Controls
+  // ##############################
+
   // Control Logic for Data Memory
   assign dpif.dmemREN = exme.MemRead_out;
   assign dpif.dmemWEN = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;
   assign dpif.dmemaddr = exme.ALUOut_out;
 
-  // HALT handling
+  // ##############
+  // HALT Handling
+  // ##############
+
   logic next_halt;
 
   always_ff @(posedge CLK, negedge nRST) begin
@@ -302,7 +291,11 @@ module datapath (
   end
 
   assign dpif.imemREN  = (~dpif.halt);
-  assign dpif.imemaddr = pc;
+  assign dpif.imemaddr = pcif.pc;
+
+  // ##################
+  // END HALT Handling
+  // ##################
 
 
 endmodule

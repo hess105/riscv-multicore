@@ -24,6 +24,15 @@ module ex_mem (
             exme.PcToReg_out <= 1'b0;
             exme.instr_out <= '0;
 
+            exme.Jump_out <= '0;
+            exme.Jalr_out <= '0;
+            exme.Branch_out <= '0;
+            exme.Branch_Taken_out <= '0;
+
+            exme.br_target_out <= '0;
+            exme.jal_target_out <= '0;
+            exme.jalr_target_out <= '0;
+
         end else if (exme.enable == 1'b1) begin
 
             exme.pc_out <= exme.pc_in;
@@ -36,6 +45,15 @@ module ex_mem (
             exme.MemWrite_out <= exme.MemWrite_in;
             exme.PcToReg_out <= exme.PcToReg_in;
             exme.instr_out <= exme.instr_in;
+
+            exme.Jump_out <= exme.Jump_in;
+            exme.Jalr_out <= exme.Jalr_in;
+            exme.Branch_out <= exme.Branch_out;
+            exme.Branch_Taken_out <= exme.Branch_Taken_out;
+
+            exme.br_target_out <= exme.br_target_in;
+            exme.jal_target_out <= exme.jal_target_in;
+            exme.jalr_target_out <= exme.jalr_target_in;
             
         end
 

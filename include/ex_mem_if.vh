@@ -30,24 +30,38 @@ interface ex_mem_if;
   // From ALU
   word_t ALUOut_in, ALUOut_out;
 
+  // For Jump Decisions
+  logic Jump_in, Jump_out;
+  logic Jalr_in, Jalr_out;
+  logic Branch_in, Branch_out;
+  logic Branch_Taken_in, Branch_Taken_out;
+
+  word_t br_target_in, br_target_out;
+  word_t jal_target_in, jal_target_out;
+  word_t jalr_target_in, jalr_target_out;
+
   // exme file ports
   modport exme (
     input  enable, flush, pc_in, rdat2_in, instr_in, rd_in,
            RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in,
-           ALUOut_in,
+           ALUOut_in, Jump_in, Jalr_in, Branch_in, Branch_Taken_in,
+           br_target_in, jal_target_in, jalr_target_in,
     output pc_out, rdat2_out, instr_out, rd_out,
            RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out,
-           ALUOut_out
+           ALUOut_out, Jump_out, Jalr_out, Branch_out, Branch_Taken_out,
+           br_target_out, jal_target_out, jalr_target_out
   );
 
   // alu file tb
   modport tb (
     output enable, flush, pc_in, rdat2_in, instr_in, rd_in,
            RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in,
-           ALUOut_in,
+           ALUOut_in, Jump_in, Jalr_in, Branch_in, Branch_Taken_in,
+           br_target_in, jal_target_in, jalr_target_in,
     input  pc_out, rdat2_out, instr_out, rd_out,
            RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out,
-           ALUOut_out
+           ALUOut_out, Jump_out, Jalr_out, Branch_out, Branch_Taken_out,
+           br_target_out, jal_target_out, jalr_target_out
   );
 
 endinterface
