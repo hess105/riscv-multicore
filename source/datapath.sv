@@ -49,6 +49,8 @@ module datapath (
   id_ex_if idex();
   ex_mem_if exme();
   mem_wb_if mewb();
+
+  hazard_unit_if huif();
   
   // Instantiations
   control_unit  cu (cuif);
@@ -59,6 +61,8 @@ module datapath (
   id_ex DEC (CLK, nRST, idex);
   ex_mem EXE (CLK, nRST, exme);
   mem_wb MEM (CLK, nRST, mewb);
+
+  hazard_unit HAZ (huif);
 
   // Signal Declarations
   word_t pc, next_pc;
@@ -83,10 +87,10 @@ module datapath (
   assign idex.rdat1_in = rfif.rdat1;
   assign idex.rdat2_in = rfif.rdat2;
 
-  assign idex.RegWrite_in = cuif.RegWrite;
+  assign idex.RegWrite_in = (huif.NOP) ? 1'b0 : cuif.RegWrite;
   assign idex.MemToReg_in = cuif.MemToReg;
   assign idex.MemRead_in = cuif.MemRead;
-  assign idex.MemWrite_in = cuif.MemWrite;
+  assign idex.MemWrite_in = (huif.NOP) ? 1'b0 : cuif.MemWrite;
   assign idex.PcToReg_in = cuif.PcToReg;
   assign idex.Jump_in = cuif.Jump;
   assign idex.Jalr_in = cuif.Jalr;
@@ -108,6 +112,10 @@ module datapath (
   assign exme.MemWrite_in = idex.MemWrite_out;
   assign exme.PcToReg_in = idex.PcToReg_out;
 
+  assign exme.Jump_in = idex.Jump_out;
+  assign exme.Jalr_in = idex.Jalr_out;
+  assign exme.Branch_in = idex.Branch_out;
+
   // MEM-WB
   assign mewb.pc_in = exme.pc_out;
   assign mewb.rd_in = exme.rd_out;
@@ -116,6 +124,11 @@ module datapath (
   assign mewb.RegWrite_in = exme.RegWrite_out;
   assign mewb.MemToReg_in = exme.MemToReg_out;
   assign mewb.PcToReg_in = exme.PcToReg_out;
+
+  // Hazard Unit
+  assign huif.instr = ifid.instr_out;
+  assign huif.rd = idex.rd_out;
+  assign huif.MemRead = idex.MemRead_out;
 
   // Immediate Generation
   always_comb begin
@@ -154,10 +167,13 @@ module datapath (
     endcase
   end
 
+  logic all_stall;
+  assign all_stall = (exme.MemRead_Out || exme.MemWrite_out) && ~dpif.dhit;
+
   // PROGRAM COUNTER
   parameter word_t PC_INIT = '0;
 
-  assign pcEnable = dpif.ihit & ifid.enable & ~dpif.halt;
+  assign pcEnable = dpif.ihit & ~all_stall & ~dpif.halt;
 
   // Flipflorinio
   always_ff @(posedge CLK, negedge nRST) begin
@@ -189,7 +205,7 @@ module datapath (
       3'b101: branch_taken = ~(auif.a < auif.b); // BGEU
       default: branch_taken = 1'b0; // default no takey
     endcase
-    branch_taken = idex.Branch_out & branch_taken;
+    branch_taken = exme.Branch_out & branch_taken;
   end
 
   always_comb begin
@@ -236,15 +252,33 @@ module datapath (
 
   assign auif.aluop = idex.ALUOp_out;
 
+  // Etc
+
+  logic redir;
+  assign redir = branch_taken || idex.Jump_out;
+
   // Enable and Flush for Pipelines
-  assign ifid.enable = idex.enable || dpif.ihit;
-  assign ifid.flush = 1'b0;
-  assign idex.enable = exme.enable;
-  assign idex.flush = 1'b0;
-  assign exme.enable = dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out);
-  assign exme.flush = 1'b0;
-  assign mewb.enable = 1'b1;
+
+  assign ifid.enable = ~all_stall & ~dpif.halt;
+  assign ifid.flush = redir;
+
+  assign idex.enable = ~all_stall & ~dpif.halt;
+  assign idex.flush = redir;
+
+  assign exme.enable = ~dpif.halt & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
+  assign exme.flush = redir;
+
+  assign mewb.enable = ~dpif.halt;
   assign mewb.flush = 1'b0;
+
+  //assign ifid.enable = idex.enable || dpif.ihit;
+  //assign ifid.flush = 1'b0;
+  //assign idex.enable = exme.enable;
+  //assign idex.flush = 1'b0;
+  //assign exme.enable = dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out);
+  //assign exme.flush = 1'b0;
+  //assign mewb.enable = 1'b1;
+  //assign mewb.flush = 1'b0;
 
   // Control Logic for Data Memory
   assign dpif.dmemREN = exme.MemRead_out;
@@ -269,5 +303,6 @@ module datapath (
 
   assign dpif.imemREN  = (~dpif.halt);
   assign dpif.imemaddr = pc;
+
 
 endmodule
