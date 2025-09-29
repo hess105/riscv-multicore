@@ -146,13 +146,18 @@ module datapath (
   // END PIPELINE REGISTER ASSIGNMENTS
   // #################################
 
+  // ###############
+  // PC Logic Stuff
+  // ###############
+  assign pcif.PC_INIT = PC_INIT;
+
   // ########################
   // HAZARD UNIT CONNECTIONS
   // ########################
 
   assign huif.instr = ifid.instr_out;
   assign huif.rd = idex.rd_out;
-  assign huif.MemRead = idex.MemRead_out;
+  assign huif.MemRead = cuif.MemRead;
 
   logic all_stall;
   assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
@@ -241,7 +246,7 @@ module datapath (
   // FLUSH and ENABLE Controls
   // ##########################
 
-  assign ifid.enable = ~all_stall & ~dpif.halt;
+  assign ifid.enable = ~all_stall & ~dpif.halt & huif.ifidWEN;
   assign ifid.flush = jumping;
 
   assign idex.enable = ~all_stall & ~dpif.halt;
@@ -266,7 +271,10 @@ module datapath (
   // END FLUSH and ENABLE Controls
   // ##############################
 
-  // Control Logic for Data Memory
+  // ###############################
+  // Memory Control and Assignments
+  // ###############################
+
   assign dpif.dmemREN = exme.MemRead_out;
   assign dpif.dmemWEN = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;

@@ -4,22 +4,21 @@
 module hazard_unit (
     hazard_unit_if.huif huif
 );
+import cpu_types_pkg::*;
 
-    import cpu_types_pkg::*;
+always_comb begin
 
-    always_comb begin
+    huif.NOP = 1'b0;
+    huif.PCWrite = 1'b1;
+    huif.ifidWEN = 1'b1;
 
-        huif.NOP = 1'b0;
-        huif.PCWrite = 1'b1;
-        huif.ifidWEN = 1'b1;
-
-        if (huif.MemRead == 1'b1) begin
-            if ((huif.rd == huif.instr[19:15]) || (huif.rd == huif.instr[24:20])) begin // RD == RS1 OR RD == RS2
-                huif.NOP = 1'b1;
-                huif.PCWrite = 1'b0;
-                huif.ifidWEN = 1'b0;
-            end
-        end
+    // stall only if EX is a load AND ID uses its result
+    if (huif.MemRead && (huif.rd != 5'd0) && ((huif.rd == huif.instr[19:15]) || (huif.rd == huif.instr[24:20]))) begin
+        huif.NOP = 1'b1;
+        huif.PCWrite = 1'b0;
+        huif.ifidWEN = 1'b0;
     end
+end
+
 
 endmodule

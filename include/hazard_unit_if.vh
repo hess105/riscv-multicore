@@ -18,18 +18,18 @@ interface hazard_unit_if;
 
   // Outputs
   logic NOP;
-  logic ifid_wen;
+  logic ifidWEN;
   logic PCWrite;
 
   // huif file ports
   modport huif (
     input   rd, instr, MemRead,
-    output  NOP, ifid_wen, PCWrite
+    output  NOP, ifidWEN, PCWrite
   );
   // huif file tb
   modport tb (
     output   rd, instr, MemRead,
-    input  NOP, ifid_wen, PCWrite
+    input  NOP, ifidWEN, PCWrite
   );
 endinterface
 

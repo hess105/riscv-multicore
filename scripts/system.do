@@ -40,7 +40,7 @@ add wave -noupdate /system_tb/DUT/CPU/DP/rfif/rsel2
 add wave -noupdate /system_tb/DUT/CPU/DP/rfif/wdat
 add wave -noupdate /system_tb/DUT/CPU/DP/rfif/rdat1
 add wave -noupdate /system_tb/DUT/CPU/DP/rfif/rdat2
-add wave -noupdate -expand /system_tb/DUT/CPU/DP/rf/register
+add wave -noupdate /system_tb/DUT/CPU/DP/rf/register
 add wave -noupdate -divider ALU
 add wave -noupdate /system_tb/DUT/CPU/DP/auif/is_zero
 add wave -noupdate /system_tb/DUT/CPU/DP/auif/is_neg
@@ -54,8 +54,6 @@ add wave -noupdate /system_tb/DUT/CPU/DP/ifid/instr_in
 add wave -noupdate /system_tb/DUT/CPU/DP/ifid/instr_out
 add wave -noupdate /system_tb/DUT/CPU/DP/ifid/pc_in
 add wave -noupdate /system_tb/DUT/CPU/DP/ifid/pc_out
-add wave -noupdate /system_tb/DUT/CPU/DP/ifid/next_pc_in
-add wave -noupdate /system_tb/DUT/CPU/DP/ifid/next_pc_out
 add wave -noupdate /system_tb/DUT/CPU/DP/ifid/enable
 add wave -noupdate /system_tb/DUT/CPU/DP/ifid/flush
 add wave -noupdate -divider IDEX
@@ -64,7 +62,6 @@ add wave -noupdate /system_tb/DUT/CPU/DP/idex/instr_in
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/imm_in
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rdat1_in
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rdat2_in
-add wave -noupdate /system_tb/DUT/CPU/DP/idex/next_pc_in
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rd_in
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rs1_in
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rs2_in
@@ -87,7 +84,6 @@ add wave -noupdate /system_tb/DUT/CPU/DP/idex/instr_out
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/imm_out
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rdat1_out
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rdat2_out
-add wave -noupdate /system_tb/DUT/CPU/DP/idex/next_pc_out
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rd_out
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rs1_out
 add wave -noupdate /system_tb/DUT/CPU/DP/idex/rs2_out
@@ -166,8 +162,15 @@ add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramstate
 add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramaddr
 add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramstore
 add wave -noupdate /system_tb/DUT/CPU/CC/ccif/ramload
+add wave -noupdate -divider {Hazard Unit}
+add wave -noupdate /system_tb/DUT/CPU/DP/huif/rd
+add wave -noupdate /system_tb/DUT/CPU/DP/huif/instr
+add wave -noupdate /system_tb/DUT/CPU/DP/huif/MemRead
+add wave -noupdate /system_tb/DUT/CPU/DP/huif/NOP
+add wave -noupdate /system_tb/DUT/CPU/DP/huif/PCWrite
+add wave -noupdate /system_tb/DUT/CPU/DP/huif/ifidWEN
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {897952 ps} 0}
+WaveRestoreCursors {{Cursor 1} {194442 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -183,4 +186,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {806963 ps} {1164687 ps}
+WaveRestoreZoom {0 ps} {715448 ps}
