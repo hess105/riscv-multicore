@@ -9,8 +9,14 @@ add wave -noupdate /hazard_unit_tb/huif/MemRead
 add wave -noupdate /hazard_unit_tb/huif/NOP
 add wave -noupdate /hazard_unit_tb/huif/ifidWEN
 add wave -noupdate /hazard_unit_tb/huif/PCWrite
+add wave -noupdate -expand -group {Jump Stuff} /hazard_unit_tb/huif/Jump
+add wave -noupdate -expand -group {Jump Stuff} /hazard_unit_tb/huif/Jalr
+add wave -noupdate -expand -group {Jump Stuff} /hazard_unit_tb/huif/Branch
+add wave -noupdate -expand -group {Jump Stuff} /hazard_unit_tb/huif/branch_taken
+add wave -noupdate -expand -group {Jump Stuff} /hazard_unit_tb/huif/jumping
+add wave -noupdate -expand -group {Jump Stuff} /hazard_unit_tb/huif/next_pc_mux
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {7 ns} 0}
+WaveRestoreCursors {{Cursor 1} {53 ns} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -26,4 +32,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {0 ns} {68 ns}
+WaveRestoreZoom {41 ns} {109 ns}

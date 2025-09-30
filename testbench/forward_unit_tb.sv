@@ -44,7 +44,7 @@ module forward_unit_tb;
         fuif.rs2_ex = '0;
         fuif.rd_mem = '0;
         fuif.rd_wb = '0;
-        fuif.RegWrite_Mem = '0;
+        fuif.RegWrite_mem = '0;
         fuif.RegWrite_wb = '0;
 
         // reset pulse
@@ -59,7 +59,7 @@ module forward_unit_tb;
         fuif.rs2_ex = 5'd2;
         fuif.rd_mem = 5'd3;
         fuif.rd_wb = 5'd4;
-        fuif.RegWrite_Mem = 1'b0;
+        fuif.RegWrite_mem = 1'b0;
         fuif.RegWrite_wb = 1'b0;
         @(posedge CLK);
 
@@ -69,7 +69,7 @@ module forward_unit_tb;
         fuif.rs2_ex = 5'd0;
         fuif.rd_mem = 5'd10;
         fuif.rd_wb = 5'd0;
-        fuif.RegWrite_Mem = 1'b1;
+        fuif.RegWrite_mem = 1'b1;
         fuif.RegWrite_wb = 1'b0;
         @(posedge CLK);
 
@@ -79,7 +79,7 @@ module forward_unit_tb;
         fuif.rs2_ex = 5'd10;
         fuif.rd_mem = 5'd10;
         fuif.rd_wb = 5'd0;
-        fuif.RegWrite_Mem = 1'b1;
+        fuif.RegWrite_mem = 1'b1;
         fuif.RegWrite_wb = 1'b0;
         @(posedge CLK);
 
@@ -89,7 +89,7 @@ module forward_unit_tb;
         fuif.rs2_ex = 5'd5;
         fuif.rd_mem = 5'd0;
         fuif.rd_wb = 5'd11;
-        fuif.RegWrite_Mem = 1'b0;
+        fuif.RegWrite_mem = 1'b0;
         fuif.RegWrite_wb = 1'b1;
         @(posedge CLK);
 
@@ -99,7 +99,7 @@ module forward_unit_tb;
         fuif.rs2_ex = 5'd12;
         fuif.rd_mem = 5'd0;
         fuif.rd_wb = 5'd12;
-        fuif.RegWrite_Mem = 1'b0;
+        fuif.RegWrite_mem = 1'b0;
         fuif.RegWrite_wb = 1'b1;
         @(posedge CLK);
 
@@ -109,7 +109,7 @@ module forward_unit_tb;
         fuif.rs2_ex = 5'd0;
         fuif.rd_mem = 5'd7;
         fuif.rd_wb = 5'd7;
-        fuif.RegWrite_Mem = 1'b1;
+        fuif.RegWrite_mem = 1'b1;
         fuif.RegWrite_wb = 1'b1;
         @(posedge CLK);
 

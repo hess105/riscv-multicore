@@ -32,6 +32,11 @@ module hazard_unit_tb;
     huif.instr = '0;
     huif.MemRead = 1'b0;
 
+    huif.Jump = '0;
+    huif.Jalr = '0;
+    huif.Branch = '0;
+    huif.branch_taken = '0;
+
     // Reset
     nRST = 0;
     @(negedge CLK);
@@ -89,7 +94,49 @@ module hazard_unit_tb;
     @(posedge CLK);
     assert (huif.NOP == 1'b0 && huif.PCWrite == 1'b1 && huif.ifidWEN == 1'b1) else $fatal("Test %0d Failed", TEST_ID);
 
-    $display("All Hazard Unit Tests Passed!");
+    // JUMPING STUFF
+
+    // NORMAL
+    TEST_ID = 6;
+    $display("Test %0d: Normal Operation", TEST_ID);
+    huif.Jump = 1'b0;
+    huif.Jalr = 1'b0;
+    huif.Branch = 1'b0;
+    huif.branch_taken = 1'b0; 
+    @(posedge CLK);
+    assert (huif.jumping == 1'b0 && huif.next_pc_mux == 2'b00) else $fatal("Test %0d Failed", TEST_ID);
+
+    // BR
+    TEST_ID = 7;
+    $display("Test %0d: Take Branch", TEST_ID);
+    huif.Jump = 1'b0;
+    huif.Jalr = 1'b0;
+    huif.Branch = 1'b1;
+    huif.branch_taken = 1'b1; 
+    @(posedge CLK);
+    assert (huif.jumping == 1'b1 && huif.next_pc_mux == 2'b01) else $fatal("Test %0d Failed", TEST_ID);
+
+    // JAL
+    TEST_ID = 8;
+    $display("Test %0d: Take JAL", TEST_ID);
+    huif.Jump = 1'b1;
+    huif.Jalr = 1'b0;
+    huif.Branch = 1'b0;
+    huif.branch_taken = 1'b0; 
+    @(posedge CLK);
+    assert (huif.jumping == 1'b1 && huif.next_pc_mux == 2'b10) else $fatal("Test %0d Failed", TEST_ID);
+
+    // JALR
+    TEST_ID = 9;
+    $display("Test %0d: Take JALR", TEST_ID);
+    huif.Jump = 1'b1;
+    huif.Jalr = 1'b1;
+    huif.Branch = 1'b0;
+    huif.branch_taken = 1'b0; 
+    @(posedge CLK);
+    assert (huif.jumping == 1'b1 && huif.next_pc_mux == 2'b11) else $fatal("Test %0d Failed", TEST_ID);
+
+
     $finish;
   end
 

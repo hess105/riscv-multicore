@@ -106,7 +106,7 @@ module datapath (
 
   assign idex.RegWrite_in = (huif.NOP) ? 1'b0 : cuif.RegWrite;
   assign idex.MemToReg_in = cuif.MemToReg;
-  assign idex.MemRead_in = cuif.MemRead;
+  assign idex.MemRead_in = (huif.NOP) ? 1'b0 : cuif.MemRead;
   assign idex.MemWrite_in = (huif.NOP) ? 1'b0 : cuif.MemWrite;
   assign idex.PcToReg_in = cuif.PcToReg;
   assign idex.Jump_in = cuif.Jump;
@@ -222,21 +222,21 @@ module datapath (
   end
 
   // We know if any of these occur, we need to flush IFID IDEX and EXME
-  always_comb begin
-    if (exme.Branch_Taken_out && exme.Branch_out) begin
-      pcif.next_pc = exme.br_target_out;
-      jumping = 1'b1;
-    end else if (exme.Jalr_out) begin
-      pcif.next_pc = exme.jalr_target_out;
-      jumping = 1'b1;
-    end else if (exme.Jump_out) begin 
-      pcif.next_pc = exme.jal_target_out;
-      jumping = 1'b1;
-    end else begin
-      pcif.next_pc = pcif.pc + 32'd4;
-      jumping = 1'b0;
-    end
-  end
+  //always_comb begin
+  //  if (exme.Branch_Taken_out && exme.Branch_out) begin
+  //    pcif.next_pc = exme.br_target_out;
+  //    jumping = 1'b1;
+  //  end else if (exme.Jalr_out) begin
+  //    pcif.next_pc = exme.jalr_target_out;
+  //    jumping = 1'b1;
+  //  end else if (exme.Jump_out) begin 
+  //    pcif.next_pc = exme.jal_target_out;
+  //    jumping = 1'b1;
+  //  end else begin
+  //    pcif.next_pc = pcif.pc + 32'd4;
+  //    jumping = 1'b0;
+  //  end
+  //end
 
   // ########################
   // Control Unit Connection
