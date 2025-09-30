@@ -52,8 +52,8 @@ module ex_mem (
 
             exme.Jump_out <= exme.Jump_in;
             exme.Jalr_out <= exme.Jalr_in;
-            exme.Branch_out <= exme.Branch_out;
-            exme.Branch_Taken_out <= exme.Branch_Taken_out;
+            exme.Branch_out <= exme.Branch_in;
+            exme.Branch_Taken_out <= exme.Branch_Taken_in;
 
             exme.br_target_out <= exme.br_target_in;
             exme.jal_target_out <= exme.jal_target_in;

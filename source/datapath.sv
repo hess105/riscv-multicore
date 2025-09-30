@@ -148,6 +148,7 @@ module datapath (
   // MEM-WB
   assign mewb.halt_in = exme.halt_out;
   assign mewb.pc_in = exme.pc_out;
+  assign mewb.instr_in = exme.instr_out;
   assign mewb.rd_in = exme.rd_out;
   assign mewb.ALUOut_in = exme.ALUOut_out;
   assign mewb.dmem_in = dpif.dmemload;
@@ -209,16 +210,16 @@ module datapath (
       3'b011: exme.Branch_Taken_in = ~(auif.is_neg ^ auif.is_overflow); // BGE
       3'b100: exme.Branch_Taken_in =  (auif.a < auif.b); // BLTU
       3'b101: exme.Branch_Taken_in = ~(auif.a < auif.b); // BGEU
-      default: exme.Branch_Taken_in = 1'b0; // default no takey
+      default: exme.Branch_Taken_in = 1'b0; // default no take
     endcase
   end
 
   // We know if any of these occur, we need to flush IFID IDEX and EXME
   always_comb begin
-    if (exme.Branch_Taken_out & exme.Branch_out) begin
+    if (exme.Branch_Taken_out && exme.Branch_out) begin
       pcif.next_pc = exme.br_target_out;
       jumping = 1'b1;
-    end else if (exme.Jump_out & exme.Jalr_out) begin
+    end else if (exme.Jump_out && exme.Jalr_out) begin
       pcif.next_pc = exme.jalr_target_out;
       jumping = 1'b1;
     end else if (exme.Jump_out) begin 
@@ -271,7 +272,7 @@ module datapath (
                   32'h0000_0000;
 
   always_comb begin
-    if (idex.instr_out[6:0] == 7'b0110011) begin
+    if ((idex.instr_out[6:0] == 7'b0110011) || (idex.instr_out[6:0] == 7'b1100011)) begin
       auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
                   (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
                   (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;

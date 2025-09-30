@@ -16,6 +16,7 @@ module mem_wb (
             mewb.halt_out <= '0;
 
             mewb.pc_out <= '0;
+            mewb.instr_out <= '0;
             mewb.ALUOut_out <= '0;
             mewb.dmem_out <= '0;
 
@@ -30,6 +31,7 @@ module mem_wb (
             mewb.halt_out <= mewb.halt_in;
 
             mewb.pc_out <= mewb.pc_in;
+            mewb.instr_out <= mewb.instr_in;
             mewb.ALUOut_out <= mewb.ALUOut_in;
             mewb.dmem_out <= mewb.dmem_in;
             

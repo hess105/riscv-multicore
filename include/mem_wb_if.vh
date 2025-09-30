@@ -19,6 +19,7 @@ interface mem_wb_if;
   // From EXME Register
   word_t pc_in, pc_out;
   word_t ALUOut_in, ALUOut_out;
+  word_t instr_in, instr_out;
 
   logic [4:0] rd_in, rd_out;
 
@@ -32,17 +33,17 @@ interface mem_wb_if;
   // mewb file ports
   modport mewb (
     input  enable, flush, halt_in, pc_in, ALUOut_in, dmem_in, rd_in,
-           RegWrite_in, MemToReg_in, PcToReg_in,
+           RegWrite_in, MemToReg_in, PcToReg_in, instr_in,
     output halt_out, pc_out, ALUOut_out, dmem_out, rd_out,
-           RegWrite_out, MemToReg_out, PcToReg_out
+           RegWrite_out, MemToReg_out, PcToReg_out, instr_out
   );
 
   // mewb file tb
   modport tb (
     output enable, flush, halt_in, pc_in, ALUOut_in, dmem_in, rd_in,
-           RegWrite_in, MemToReg_in, PcToReg_in,
+           RegWrite_in, MemToReg_in, PcToReg_in, instr_in,
     input  halt_out, pc_out, ALUOut_out, dmem_out, rd_out,
-           RegWrite_out, MemToReg_out, PcToReg_out
+           RegWrite_out, MemToReg_out, PcToReg_out, instr_out
   );
 endinterface
 
