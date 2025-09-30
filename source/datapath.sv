@@ -178,12 +178,12 @@ module datapath (
 
   assign huif.instr = ifid.instr_out;
   assign huif.rd = idex.rd_out;
-  assign huif.MemRead = cuif.MemRead;
+  assign huif.MemRead = idex.MemRead_out;
 
   logic all_stall;
   assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
 
-  assign pcif.pcEN = dpif.ihit & ~all_stall & ~dpif.halt;
+  assign pcif.pcEN = huif.PCWrite & dpif.ihit & ~all_stall & ~dpif.halt;
 
   // ############################
   // FORWARDING UNIT CONNECTIONS
