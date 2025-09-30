@@ -13,6 +13,7 @@ interface if_id_if;
 
   // Write Enable and Flush control
   logic enable, flush;
+  logic halt_in, halt_out;
 
   // Main Logic
   word_t instr_in, instr_out;
@@ -20,13 +21,13 @@ interface if_id_if;
 
   // ifid file ports
   modport ifid (
-    input   instr_in, pc_in, enable, flush,
-    output  instr_out, pc_out
+    input   instr_in, pc_in, enable, flush, halt_in,
+    output  instr_out, pc_out, halt_out
   );
   // alu file tb
   modport tb (
-    input   instr_out, pc_out, enable, flush,
-    output  instr_in, pc_in
+    input   instr_out, pc_out, enable, flush, halt_out,
+    output  instr_in, pc_in, halt_in
   );
 endinterface
 

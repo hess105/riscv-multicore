@@ -13,6 +13,8 @@ module id_ex (
 
         if (nRST == 1'b0 || idex.flush == 1'b1) begin
 
+            idex.halt_out <= '0;
+
             idex.pc_out <= '0;
             idex.instr_out <= '0;
             idex.imm_out <= '0;
@@ -43,6 +45,8 @@ module id_ex (
             idex.jalr_target_out <= '0;
 
         end else if (idex.enable == 1'b1) begin
+
+            idex.halt_out <= idex.halt_in;
 
             idex.pc_out <= idex.pc_in;
             idex.instr_out <= idex.instr_in;

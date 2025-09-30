@@ -13,6 +13,8 @@ module mem_wb (
 
         if (nRST == 1'b0 || mewb.flush == 1'b1) begin
 
+            mewb.halt_out <= '0;
+
             mewb.pc_out <= '0;
             mewb.ALUOut_out <= '0;
             mewb.dmem_out <= '0;
@@ -24,6 +26,8 @@ module mem_wb (
             mewb.PcToReg_out <= 1'b0;
 
         end else if (mewb.enable == 1'b1) begin
+
+            mewb.halt_out <= mewb.halt_in;
 
             mewb.pc_out <= mewb.pc_in;
             mewb.ALUOut_out <= mewb.ALUOut_in;

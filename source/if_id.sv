@@ -15,11 +15,13 @@ module if_id (
 
             ifid.instr_out <= '0;
             ifid.pc_out <= '0;
+            ifid.halt_out <= '0;
 
         end else if (ifid.enable == 1'b1) begin
 
             ifid.instr_out <= ifid.instr_in;
             ifid.pc_out <= ifid.pc_in;
+            ifid.halt_out <= ifid.halt_in;
             
         end
 

@@ -45,6 +45,7 @@ module datapath (
   mem_wb_if mewb();
 
   hazard_unit_if huif();
+  forward_unit_if fuif();
   
   // #############
   // Setup Modules
@@ -60,6 +61,9 @@ module datapath (
   id_ex DEC (CLK, nRST, idex);
   ex_mem EXE (CLK, nRST, exme);
   mem_wb MEM (CLK, nRST, mewb);
+
+  hazard_unit HAZ (huif);
+  forward_unit FOR (fuif);
 
   // ####################################
   // Define Parameters and Logic Signals
@@ -83,8 +87,10 @@ module datapath (
   // IF-ID
   assign ifid.instr_in = dpif.imemload;
   assign ifid.pc_in = pcif.pc;
+  assign ifid.halt_in = dpif.halt;
 
   // ID-EX
+  assign idex.halt_in = ifid.halt_out;
   assign idex.pc_in = ifid.pc_out;
   assign idex.instr_in = ifid.instr_out;
   assign idex.imm_in = igif.immediate;
@@ -114,9 +120,13 @@ module datapath (
   assign idex.jalr_target_in = (rfif.rdat1 + igif.immediate) & (32'b1111_1111_1111_1111_1111_1111_1111_1110);
 
   // EX-MEM
+  assign exme.halt_in = idex.halt_out;
   assign exme.pc_in = idex.pc_out;
+  assign exme.instr_in = idex.instr_out;
   assign exme.ALUOut_in = auif.out;
-  assign exme.rdat2_in = idex.rdat2_out;
+  assign exme.rdat2_in = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out :
+                         (fuif.ForwardB == 2'b10) ? rfif.wdat :
+                         idex.rdat2_out;
   assign exme.rd_in = idex.rd_out;
 
   assign exme.RegWrite_in = idex.RegWrite_out;
@@ -134,6 +144,7 @@ module datapath (
   assign exme.jalr_target_in = idex.jalr_target_out;
 
   // MEM-WB
+  assign mewb.halt_in = exme.halt_out;
   assign mewb.pc_in = exme.pc_out;
   assign mewb.rd_in = exme.rd_out;
   assign mewb.ALUOut_in = exme.ALUOut_out;
@@ -146,9 +157,16 @@ module datapath (
   // END PIPELINE REGISTER ASSIGNMENTS
   // #################################
 
+  // ####################
+  // Immediate Generator
+  // ####################
+
+  assign igif.instr = ifid.instr_out;
+
   // ###############
   // PC Logic Stuff
   // ###############
+
   assign pcif.PC_INIT = PC_INIT;
 
   // ########################
@@ -163,6 +181,19 @@ module datapath (
   assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
 
   assign pcif.pcEN = dpif.ihit & ~all_stall & ~dpif.halt;
+
+  // ############################
+  // FORWARDING UNIT CONNECTIONS
+  // ############################
+
+  assign fuif.rs1_ex = idex.rs1_out;
+  assign fuif.rs2_ex = idex.rs2_out;
+  
+  assign fuif.rd_mem = exme.rd_out;
+  assign fuif.rd_wb = mewb.rd_out;
+
+  assign fuif.RegWrite_mem = exme.RegWrite_out;
+  assign fuif.RegWrite_wb = mewb.RegWrite_out;
 
   // #############################################################
   // Compute Branch Selection Flag and Next_PC Logic and Flushing
@@ -230,11 +261,27 @@ module datapath (
   // ALU Connections
   // ################
 
-  assign auif.a = (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
+  assign auif.a = (fuif.ForwardA == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
+                  (fuif.ForwardA == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
+                  (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
                   (idex.ALUSrcA_out == 2'b01) ? idex.imm_out :
-                  (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 32'h0000_0000;
+                  (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 
+                  32'h0000_0000;
 
-  assign auif.b = (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
+  always_comb begin
+    if (idex.instr_out[6:0] == 7'b0110011) begin
+      auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
+                  (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
+                  (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
+    end else begin
+      auif.b = (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
+    end
+  end
+
+  //assign auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
+  //                (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
+  //                (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : 
+  //                idex.imm_out;
 
   assign auif.aluop = idex.ALUOp_out;
 
@@ -246,16 +293,16 @@ module datapath (
   // FLUSH and ENABLE Controls
   // ##########################
 
-  assign ifid.enable = ~all_stall & ~dpif.halt & huif.ifidWEN;
+  assign ifid.enable = ~all_stall & ~(ifid.halt_out) & huif.ifidWEN;
   assign ifid.flush = jumping;
 
-  assign idex.enable = ~all_stall & ~dpif.halt;
+  assign idex.enable = ~all_stall & ~(idex.halt_out);
   assign idex.flush = jumping;
 
-  assign exme.enable = ~dpif.halt & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
+  assign exme.enable = ~(exme.halt_out) & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
   assign exme.flush = jumping;
 
-  assign mewb.enable = ~dpif.halt;
+  assign mewb.enable = ~(mewb.halt_out);
   assign mewb.flush = 1'b0;
 
   //assign ifid.enable = idex.enable || dpif.ihit;

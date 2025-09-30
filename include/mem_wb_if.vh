@@ -14,6 +14,8 @@ interface mem_wb_if;
   // Write Enable and Flush
   logic enable, flush;
 
+  logic halt_in, halt_out;
+
   // From EXME Register
   word_t pc_in, pc_out;
   word_t ALUOut_in, ALUOut_out;
@@ -29,17 +31,17 @@ interface mem_wb_if;
 
   // mewb file ports
   modport mewb (
-    input  enable, flush, pc_in, ALUOut_in, dmem_in, rd_in,
+    input  enable, flush, halt_in, pc_in, ALUOut_in, dmem_in, rd_in,
            RegWrite_in, MemToReg_in, PcToReg_in,
-    output pc_out, ALUOut_out, dmem_out, rd_out,
+    output halt_out, pc_out, ALUOut_out, dmem_out, rd_out,
            RegWrite_out, MemToReg_out, PcToReg_out
   );
 
   // mewb file tb
   modport tb (
-    output enable, flush, pc_in, ALUOut_in, dmem_in, rd_in,
+    output enable, flush, halt_in, pc_in, ALUOut_in, dmem_in, rd_in,
            RegWrite_in, MemToReg_in, PcToReg_in,
-    input  pc_out, ALUOut_out, dmem_out, rd_out,
+    input  halt_out, pc_out, ALUOut_out, dmem_out, rd_out,
            RegWrite_out, MemToReg_out, PcToReg_out
   );
 endinterface

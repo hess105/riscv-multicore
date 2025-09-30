@@ -17,7 +17,7 @@ interface forward_unit_if;
 
   // EXME Pipeline Inputs 
   regbits_t rd_mem;
-  logic RegWrite_Mem;
+  logic RegWrite_mem;
 
   // MEWB Pipeline Inputs 
   regbits_t rd_wb;
@@ -29,12 +29,12 @@ interface forward_unit_if;
 
   // fuif file ports
   modport fu (
-    input   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_Mem, RegWrite_wb,
+    input   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_mem, RegWrite_wb,
     output  ForwardA, ForwardB
   );
   // alu file tb
   modport tb (
-    output   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_Mem, RegWrite_wb,
+    output   rs1_ex, rs2_ex, rd_mem, rd_wb, RegWrite_mem, RegWrite_wb,
     input  ForwardA, ForwardB
   );
 endinterface

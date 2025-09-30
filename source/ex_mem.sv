@@ -13,6 +13,8 @@ module ex_mem (
 
         if (nRST == 1'b0 || exme.flush == 1'b1) begin
 
+            exme.halt_out <= '0;
+
             exme.pc_out <= '0;
             exme.ALUOut_out <= '0;
             exme.rdat2_out <= '0;
@@ -34,6 +36,8 @@ module ex_mem (
             exme.jalr_target_out <= '0;
 
         end else if (exme.enable == 1'b1) begin
+
+            exme.halt_out <= exme.halt_in;
 
             exme.pc_out <= exme.pc_in;
             exme.ALUOut_out <= exme.ALUOut_in;

@@ -6,24 +6,14 @@
   lui   $7, 0xFEEDB
 
   lui $9, 0xFFFFF
-  nop
-  nop
   ori   $4, $0, 0xF00
-  nop
-  nop  
   sub $4, $4, $9
 
   ori   $10, $0, 0x0800
-  nop
-  nop
   sub $10, $10, $9
 
   lui $8, 0xEEF
-  nop
-  nop
   srli $8, $8, 12
-  nop
-  nop
   add   $7, $8, $7
   lw    $11,0($4)
    lw    $12,4($4)
