@@ -74,6 +74,8 @@ module datapath (
   parameter word_t PC_INIT = '0;
 
   logic jumping; // this logic signal defines if we need to flush
+  word_t rdat1_forward; // intermediate signal for forwarding muxes
+  word_t rdat2_forward; // intermediate signal for forwarding muxes
 
   // ##############################
   // ##############################
@@ -130,9 +132,7 @@ module datapath (
   assign exme.pc_in = idex.pc_out;
   assign exme.instr_in = idex.instr_out;
   assign exme.ALUOut_in = auif.out;
-  assign exme.rdat2_in = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out :
-                         (fuif.ForwardB == 2'b10) ? rfif.wdat :
-                         idex.rdat2_out;
+  assign exme.rdat2_in = rdat2_forward;
   assign exme.rd_in = idex.rd_out;
 
   assign exme.RegWrite_in = idex.RegWrite_out;
@@ -275,21 +275,46 @@ module datapath (
   // ALU Connections
   // ################
 
-  assign auif.a = (fuif.ForwardA == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
-                  (fuif.ForwardA == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
-                  (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
-                  (idex.ALUSrcA_out == 2'b01) ? idex.imm_out :
-                  (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 
-                  32'h0000_0000;
+  // assign auif.a = (fuif.ForwardA == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
+  //                 (fuif.ForwardA == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
+  //                 (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
+  //                 (idex.ALUSrcA_out == 2'b01) ? idex.imm_out :
+  //                 (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 
+  //                 32'h0000_0000;
 
   always_comb begin
-    if ((idex.instr_out[6:0] == 7'b0110011) || (idex.instr_out[6:0] == 7'b1100011)) begin
-      auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
-                  (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
-                  (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
-    end else begin
-      auif.b = (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
-    end
+    case (fuif.ForwardA)
+      2'b01: rdat1_forward = exme.ALUOut_out;
+      2'b10: rdat1_forward = rfif.wdat;
+      default: rdat1_forward = idex.rdat1_out;
+    endcase
+
+    case (idex.ALUSrcA_out)
+      2'b00: auif.a = rdat1_forward;
+      2'b01: auif.a = idex.imm_out;
+      2'b10: auif.a = idex.pc_out;
+      default: auif.a = 32'h0000_0000;
+    endcase
+  end
+  
+  always_comb begin
+    // if ((idex.instr_out[6:0] == 7'b0110011) || (idex.instr_out[6:0] == 7'b1100011)) begin
+    //   auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
+    //               (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
+    //               (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
+    // end else begin
+    //   auif.b = (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
+    // end
+    case (fuif.ForwardB)
+      2'b01: rdat2_forward = exme.ALUOut_out;
+      2'b10: rdat2_forward = rfif.wdat;
+      default: rdat2_forward = idex.rdat2_out;
+    endcase
+
+    case (idex.ALUSrcB_out)
+      1'b0: auif.b = rdat2_forward;
+      1'b1: auif.b = idex.imm_out;
+    endcase
   end
 
   //assign auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
