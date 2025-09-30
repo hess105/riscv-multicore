@@ -13,6 +13,8 @@
 `include "alu_file_if.vh"
 `include "program_counter_if.vh"
 `include "immediate_generator_if.vh"
+`include "forward_unit_if.vh"
+`include "hazard_unit_if.vh"
 
 // Pipeline Registers
 `include "if_id_if.vh"
