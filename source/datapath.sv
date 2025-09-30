@@ -120,9 +120,10 @@ module datapath (
   assign idex.br_target_in = ifid.pc_out + igif.immediate;
   assign idex.jal_target_in = ifid.pc_out + igif.immediate;
 
-  word_t jalr_target_temp;
-  assign jalr_target_temp = (rfif.rdat1 + idex.imm_out); // (rs1 + imm)
-  assign idex.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
+  // Moved calculation to EX Stage
+  //word_t jalr_target_temp;
+  //assign jalr_target_temp = (rfif.rdat1 + idex.imm_out); // (rs1 + imm)
+  //assign idex.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
 
   // EX-MEM
   assign exme.halt_in = idex.halt_out;
@@ -146,7 +147,10 @@ module datapath (
 
   assign exme.br_target_in = idex.br_target_out;
   assign exme.jal_target_in = idex.jal_target_out;
-  assign exme.jalr_target_in = idex.jalr_target_out;
+
+  word_t jalr_target_temp;
+  assign jalr_target_temp = (idex.rdat1_out + idex.imm_out); // (rs1 + imm)
+  assign exme.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
 
   // MEM-WB
   assign mewb.halt_in = exme.halt_out;
@@ -222,7 +226,7 @@ module datapath (
     if (exme.Branch_Taken_out && exme.Branch_out) begin
       pcif.next_pc = exme.br_target_out;
       jumping = 1'b1;
-    end else if (exme.Jump_out && exme.Jalr_out) begin
+    end else if (exme.Jalr_out) begin
       pcif.next_pc = exme.jalr_target_out;
       jumping = 1'b1;
     end else if (exme.Jump_out) begin 
@@ -249,15 +253,19 @@ module datapath (
 
   assign rfif.WEN = mewb.RegWrite_out;
 
-  always_comb begin
-    if ((mewb.PcToReg_out == 1'b1)) begin
-      rfif.wdat = mewb.pc_out + 4;
-    end else if (mewb.MemToReg_out == 1'b1) begin
-      rfif.wdat = mewb.dmem_out;
-    end else begin
-      rfif.wdat = mewb.ALUOut_out;
-    end
-  end
+  assign rfif.wdat = ((mewb.PcToReg_out == 1'b1) & (mewb.MemToReg_out == 1'b0)) ? mewb.pc_out + 4:
+                     (mewb.MemToReg_out == 1'b1) ? mewb.dmem_out:
+                     mewb.ALUOut_out;
+
+  //always_comb begin
+  //  if ((mewb.PcToReg_out == 1'b1)) begin
+  //    rfif.wdat = mewb.pc_out + 4;
+  //  end else if (mewb.MemToReg_out == 1'b1) begin
+  //    rfif.wdat = mewb.dmem_out;
+  //  end else begin
+  //    rfif.wdat = mewb.ALUOut_out;
+  //  end
+  //end
 
   // ##############################
   // END Register File Connections
