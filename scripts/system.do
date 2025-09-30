@@ -2,6 +2,10 @@ onerror {resume}
 quietly WaveActivateNextPane {} 0
 add wave -noupdate /system_tb/CLK
 add wave -noupdate /system_tb/nRST
+add wave -noupdate -expand -group {Program Counter} /system_tb/DUT/CPU/DP/pcif/next_pc
+add wave -noupdate -expand -group {Program Counter} /system_tb/DUT/CPU/DP/pcif/pcEN
+add wave -noupdate -expand -group {Program Counter} /system_tb/DUT/CPU/DP/pcif/PC_INIT
+add wave -noupdate -expand -group {Program Counter} /system_tb/DUT/CPU/DP/pcif/pc
 add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/halt
 add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/ihit
 add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/imemREN
@@ -121,6 +125,13 @@ add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/MemToReg_out
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/MemRead_out
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/MemWrite_out
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/PcToReg_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/Jump_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/Jalr_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/Branch_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/Branch_Taken_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/br_target_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/jal_target_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/jalr_target_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/enable
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/flush
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/pc_out
@@ -131,7 +142,7 @@ add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/RegWrite_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/MemToReg_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/PcToReg_out
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {1310793688 ps} 0}
+WaveRestoreCursors {{Cursor 1} {283238 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -147,4 +158,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {1310765020 ps} {1310943882 ps}
+WaveRestoreZoom {268281 ps} {447143 ps}
