@@ -119,7 +119,10 @@ module datapath (
 
   assign idex.br_target_in = ifid.pc_out + igif.immediate;
   assign idex.jal_target_in = ifid.pc_out + igif.immediate;
-  assign idex.jalr_target_in = (rfif.rdat1 + igif.immediate) & (32'b1111_1111_1111_1111_1111_1111_1111_1110);
+
+  word_t jalr_target_temp;
+  assign jalr_target_temp = (rfif.rdat1 + idex.imm_out); // (rs1 + imm)
+  assign idex.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
 
   // EX-MEM
   assign exme.halt_in = idex.halt_out;

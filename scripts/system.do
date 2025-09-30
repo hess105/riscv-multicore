@@ -87,10 +87,12 @@ add wave -noupdate -expand -group {Forward Unit} /system_tb/DUT/CPU/DP/fuif/RegW
 add wave -noupdate -expand -group {Forward Unit} /system_tb/DUT/CPU/DP/fuif/ForwardA
 add wave -noupdate -expand -group {Forward Unit} /system_tb/DUT/CPU/DP/fuif/ForwardB
 add wave -noupdate -divider {Pipeline Registers}
+add wave -noupdate -expand -group IFID /system_tb/DUT/CPU/DP/ifid/halt_out
 add wave -noupdate -expand -group IFID /system_tb/DUT/CPU/DP/ifid/instr_out
 add wave -noupdate -expand -group IFID /system_tb/DUT/CPU/DP/ifid/pc_out
 add wave -noupdate -expand -group IFID /system_tb/DUT/CPU/DP/ifid/enable
 add wave -noupdate -expand -group IFID /system_tb/DUT/CPU/DP/ifid/flush
+add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/halt_out
 add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/enable
 add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/flush
 add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/pc_out
@@ -113,6 +115,10 @@ add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/ALUOp_out
 add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/FlagSel_out
 add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/ALUSrcA_out
 add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/ALUSrcB_out
+add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/br_target_out
+add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/jal_target_out
+add wave -noupdate -expand -group IDEX /system_tb/DUT/CPU/DP/idex/jalr_target_out
+add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/halt_out
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/enable
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/flush
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/pc_out
@@ -132,6 +138,7 @@ add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/Branch_Taken_o
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/br_target_out
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/jal_target_out
 add wave -noupdate -expand -group EXME /system_tb/DUT/CPU/DP/exme/jalr_target_out
+add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/halt_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/enable
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/flush
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/pc_out
@@ -142,7 +149,7 @@ add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/RegWrite_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/MemToReg_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/PcToReg_out
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {283238 ps} 0}
+WaveRestoreCursors {{Cursor 1} {403422 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -158,4 +165,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {268281 ps} {447143 ps}
+WaveRestoreZoom {357720 ps} {715444 ps}
