@@ -9,7 +9,6 @@
 
 // interface
 `include "system_if.vh"
-`include "cpu_tracker_rv32.sv"
 
 // types
 `include "cpu_types_pkg.vh"
@@ -24,9 +23,7 @@ module system_tb;
   // signals
   logic CLK = 1, nRST;
   logic [31:0] dbg_data_out_tb;
-
-  import cpu_types_pkg::*;
-
+  logic [13:0] dbg_addr_tb;
 
   // clock
   always #(PERIOD/2) CLK++;
@@ -35,59 +32,24 @@ module system_tb;
   system_if syif();
 
   // test program
-  test                                PROG (CLK,nRST,syif);
+  test                                PROG (CLK,nRST,syif,dbg_addr_tb,dbg_data_out_tb);
 
   // dut
-`ifndef MAPPED
-  system                              DUT (CLK,nRST,syif,14'b0,dbg_data_out_tb);
-
-  // CPU Tracker. Uncomment and change signal names to enable.
-  // NOTE: All of these signals MUST be passed all the way through
-  // to the write back stage and sampled in the WRITEBACK stage.
-  // This means more signals that would normally be necessary
-  // for correct execution must be passed along to help with debugging.
-
-  /*
-
-  cpu_tracker_pipeline cpu_track0 (
-    // CLK in datapath
-    .CLK(DUT.CPU.DP.CLK),
-    // MEMWB latch stall signal (or ~enable)
-    .memwb_latch_stall(~DUT.CPU.DP.mewb.halt_out),
-    // funct3 bits, brought to WB stage
-    .funct3(DUT.CPU.DP.mewb.instr_out[14:12]),
-    // funct7 bits, brought to WB stage
-    .funct7(DUT.CPU.DP.mewb.instr_out[31:25]),
-    // opcode bits, brought to WB stage
-    .opcode(opcode_t'(DUT.CPU.DP.mewb.instr_out[6:0])),
-    // rsel1 bits, brought to WB stage
-    .rsel1(DUT.CPU.DP.mewb.instr_out[19:15]),
-    // rsel2 bits, brought to WB stage
-    .rsel2(DUT.CPU.DP.mewb.instr_out[24:20]),
-    // wsel bits, brought to WB stage
-    .wsel(DUT.CPU.DP.mewb.rd_out),
-    // 32-bit instruction, brought to WB stage
-    .instr(DUT.CPU.DP.mewb.instr_out),
-    // PC for this instruction, brought to WB stage
-    .pc(DUT.CPU.DP.mewb.pc_out),
-    // next PC to go to after this instruction, brought to WB stage
-    .next_pc(DUT.CPU.DP.mewb.pc_out),
-    // target PC for this instruction. Branches and JAL: PC + imm32; JALR: R[rs] + imm32, brought to WB stage
-    .branch_jump_target_pc(DUT.CPU.DP.exme.br_target_out),
-    // 32-bit decoded immediate, brought to WB stage
-    .imm32(DUT.CPU.DP.igif.immediate),
-    // upper 20 bits as used by U-Type instructions (LUI, AUIPC), brought to WB stage. Can be the upper 20 bits of your decoded imm32 if your pipeline does this already.
-    .utype_upper20(DUT.CPU.DP.igif.immediate[31:12]),
-    // 32-bit wdat to register file
-     .reg_file_wdat(DUT.CPU.DP.rfif.wdat),
-    // 32-bit data memory address, brought to WB stage
-    .data_mem_addr(DUT.CPU.DP.mewb.dmem_out),
-    // 32-bit data memory store value, brought to WB stage
-    .data_mem_store(DUT.CPU.DP.mewb.ALUOut_out)
+`ifdef VIVADO_MAPPED
+  system DUT (
+    .CLK(CLK),
+    .nRST(nRST),
+    .\syif\.halt (syif.halt),
+    .\syif\.addr (syif.addr),
+    .\syif\.store (syif.store),
+    .\syif\.REN (syif.REN),
+    .\syif\.WEN (syif.WEN),
+    .\syif\.tbCTRL (syif.tbCTRL),
+    .\syif\.load (syif.load),
+    .dbg_addr(dbg_addr_tb),
+    .dbg_data_out(dbg_data_out_tb)
   );
-
-  // */
-`else
+`elsif MAPPED
   system                              DUT (,,,,//for altera debug ports
     CLK,
     nRST,
@@ -98,13 +60,63 @@ module system_tb;
     syif.REN,
     syif.WEN,
     syif.tbCTRL,
-    14'b0,
+    dbg_addr_tb,
     dbg_data_out_tb
   );
+`else
+  system DUT (CLK,nRST,syif,dbg_addr_tb,dbg_data_out_tb);
+  // CPU Tracker. Uncomment and change signal names to enable.
+  /*
+  cpu_tracker_singlecycle cpu_track0 (
+    // CLK in datapath
+    .CLK(DUT.CPU.DP0.CLK),
+    // signal which enables PC to go to next instruction
+    .enable_pc(DUT.CPU.DP0.dpif.ihit),
+    // dhit from dpif
+    .dhit(DUT.CPU.DP0.dpif.dhit),
+    // funct3 bits
+    .funct3(DUT.CPU.DP0.funct3),
+    // funct7 bits
+    .funct7(DUT.CPU.DP0.funct7),
+    // opcode bits
+    .opcode(opcode_t'(DUT.CPU.DP0.opcode)),
+    // rsel1 bits
+    .rsel1(DUT.CPU.DP0.rs1),
+    // rsel2 bits
+    .rsel2(DUT.CPU.DP0.rs2),
+    // wsel bits
+    .wsel(DUT.CPU.DP0.rd),
+    // 32-bit instruction
+    .instr(DUT.CPU.DP0.instr),
+    // PC for this instruction
+    .pc(DUT.CPU.DP0.PC),
+    // next PC to go to after this instruction
+    .next_pc(DUT.CPU.DP0.nPC),
+    // target PC for this instruction. Branches and JAL: PC + imm32; JALR: R[rs] + imm32
+    .branch_jump_target_pc(DUT.CPU.DP0.branch_PC),
+    // 32-bit decoded immediate
+    .imm32(DUT.CPU.DP0.imm),
+    // upper 20 bits as used by U-Type instructions (LUI, AUIPC). Can be the upper 20 bits of your decoded imm32 if your datapath does this already.
+    .utype_upper20(DUT.CPU.DP0.imm[31:12]),
+    // 32-bit wdat to register file
+    .reg_file_wdat(DUT.CPU.DP0.rfif.wdat),
+    // 1-bit dmemREN from dpif
+    .data_mem_read(DUT.CPU.DP0.dpif.dmemREN),
+    // 1-bit dmemWEN from dpif
+    .data_mem_write(DUT.CPU.DP0.dpif.dmemWEN),
+    // 32-bit dmemaddr from dpif
+    .data_mem_addr(DUT.CPU.DP0.dpif.dmemaddr),
+    // 32-bit dmemload from dpif
+    .data_mem_load(DUT.CPU.DP0.dpif.dmemload),
+    // 32-bit dmemstore from dpif
+    .data_mem_store(DUT.CPU.DP0.dpif.dmemstore)
+  );
+  */
 `endif
+
 endmodule
 
-program test(input logic CLK, output logic nRST, system_if.tb syif);
+program test(input logic CLK, output logic nRST, system_if.tb syif, output logic [13:0] dbg_addr_tb, input logic [31:0] dbg_data_out_tb);
   // import word type
   import cpu_types_pkg::word_t;
 
@@ -141,6 +153,29 @@ program test(input logic CLK, output logic nRST, system_if.tb syif);
     $finish;
   end
 
+`ifdef USE_VIVADO
+  task automatic dump_memory();
+    string filename = "memcpu.mem";
+    int memfd = $fopen(filename,"w");
+    if (memfd)
+      $display("Starting memory dump via debug port.");
+    else
+      begin $display("Failed to open %s.",filename); $finish; end
+    for (int unsigned i = 0; i < 16384; i++) begin
+      dbg_addr_tb = i;
+      repeat (2) @(posedge CLK);
+      if ((dbg_data_out_tb | ~dbg_data_out_tb) !== 32'hffffffff) begin
+        $fdisplay(memfd, "%h", 32'h00000000);
+      end else begin
+        $fdisplay(memfd, "%h", dbg_data_out_tb);
+      end
+    end
+
+    $fclose(memfd);
+    dbg_addr_tb = 0;
+    $display("Finished memory dump via debug port.");
+  endtask
+`else
   task automatic dump_memory();
     string filename = "memcpu.hex";
     int memfd;
@@ -183,4 +218,5 @@ program test(input logic CLK, output logic nRST, system_if.tb syif);
       $display("Finished memory dump.");
     end
   endtask
+`endif
 endprogram

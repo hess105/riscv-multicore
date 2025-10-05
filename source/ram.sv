@@ -28,7 +28,7 @@ module ram (
 
   logic [3:0]   count;
   ramstate_t    rstate;
-  word_t        q, addr = 0;
+  word_t        q, addr;
   logic         wren;
   logic [1:0]   en;
 
@@ -139,7 +139,13 @@ module ram (
       3'b101:   rstate = BUSY;
       default:  rstate = ERROR;
     endcase
-    if (!nRST || ((addr == ramif.ramaddr) && ((ramif.ramREN || ramif.ramWEN) && (count >= LAT))))
+    if (!nRST || (
+          (addr == ramif.ramaddr) && 
+          ((ramif.ramREN || ramif.ramWEN) && 
+          (count >= LAT) &&
+          (en == {ramif.ramREN, ramif.ramWEN}))
+      )
+    )
     begin
       rstate = ACCESS;
     end
