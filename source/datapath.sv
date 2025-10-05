@@ -73,7 +73,7 @@ module datapath (
 
   parameter word_t PC_INIT = '0;
 
-  logic jumping; // this logic signal defines if we need to flush
+  //logic jumping; // this logic signal defines if we need to flush
   word_t rdat1_forward; // intermediate signal for forwarding muxes
   word_t rdat2_forward; // intermediate signal for forwarding muxes
 
@@ -186,6 +186,10 @@ module datapath (
   assign huif.instr = ifid.instr_out;
   assign huif.rd = idex.rd_out;
   assign huif.MemRead = idex.MemRead_out;
+  assign huif.Jump = exme.Jump_out;
+  assign huif.Jalr = exme.Jalr_out;
+  assign huif.Branch = exme.Branch_out;
+  assign huif.branch_taken = exme.Branch_Taken_out;
 
   logic all_stall;
   assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
@@ -237,6 +241,11 @@ module datapath (
   //    jumping = 1'b0;
   //  end
   //end
+
+  assign pcif.next_pc = (huif.next_pc_mux == 2'b00) ? pcif.pc + 32'd4:
+                        (huif.next_pc_mux == 2'b01) ? exme.br_target_out:
+                        (huif.next_pc_mux == 2'b10) ? exme.jal_target_out:
+                                                      exme.jalr_target_out;
 
   // ########################
   // Control Unit Connection
@@ -333,13 +342,13 @@ module datapath (
   // ##########################
 
   assign ifid.enable = ~all_stall & ~(ifid.halt_out) & huif.ifidWEN;
-  assign ifid.flush = jumping;
+  assign ifid.flush = huif.jumping;
 
   assign idex.enable = ~all_stall & ~(idex.halt_out);
-  assign idex.flush = jumping;
+  assign idex.flush = huif.jumping;
 
   assign exme.enable = ~(exme.halt_out) & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
-  assign exme.flush = jumping;
+  assign exme.flush = huif.jumping;
 
   assign mewb.enable = ~(mewb.halt_out);
   assign mewb.flush = 1'b0;

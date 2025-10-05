@@ -78,6 +78,12 @@ add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/MemRe
 add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/NOP
 add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/PCWrite
 add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/ifidWEN
+add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/Jump
+add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/Jalr
+add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/Branch
+add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/branch_taken
+add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/jumping
+add wave -noupdate -expand -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/next_pc_mux
 add wave -noupdate -expand -group {Forward Unit} /system_tb/DUT/CPU/DP/fuif/rs1_ex
 add wave -noupdate -expand -group {Forward Unit} /system_tb/DUT/CPU/DP/fuif/rs2_ex
 add wave -noupdate -expand -group {Forward Unit} /system_tb/DUT/CPU/DP/fuif/rd_mem
@@ -149,7 +155,7 @@ add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/RegWrite_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/MemToReg_out
 add wave -noupdate -expand -group MEWB /system_tb/DUT/CPU/DP/mewb/PcToReg_out
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {403422 ps} 0}
+WaveRestoreCursors {{Cursor 1} {26175 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -165,4 +171,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {357720 ps} {715444 ps}
+WaveRestoreZoom {0 ps} {357724 ps}

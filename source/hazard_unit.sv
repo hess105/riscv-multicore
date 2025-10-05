@@ -28,7 +28,7 @@ always_comb begin
       //pcif.next_pc = huif.br_target_out;
       huif.next_pc_mux = 2'b01;
       huif.jumping = 1'b1;
-    end else if (huif.Jalr & huif.Jump) begin
+    end else if (huif.Jalr && huif.Jump) begin
       //pcif.next_pc = huif.jalr_target_out;
       huif.next_pc_mux = 2'b11;
       huif.jumping = 1'b1;
