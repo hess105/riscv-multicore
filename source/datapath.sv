@@ -94,7 +94,7 @@ module datapath (
   assign ifid.halt_in = dpif.halt;
 
   // ID-EX
-  assign idex.halt_in = ifid.halt_out;
+  assign idex.halt_in = ifid.halt_out | cuif.halt;
   assign idex.pc_in = ifid.pc_out;
   assign idex.instr_in = ifid.instr_out;
   assign idex.imm_in = igif.immediate;
@@ -129,6 +129,7 @@ module datapath (
 
   // EX-MEM
   assign exme.halt_in = idex.halt_out;
+
   assign exme.pc_in = idex.pc_out;
   assign exme.instr_in = idex.instr_out;
   assign exme.ALUOut_in = auif.out;
@@ -149,7 +150,7 @@ module datapath (
   assign exme.jal_target_in = idex.jal_target_out;
 
   word_t jalr_target_temp;
-  assign jalr_target_temp = (idex.rdat1_out + idex.imm_out); // (rs1 + imm)
+  assign jalr_target_temp = (rdat1_forward + idex.imm_out); // (rs1 + imm)
   assign exme.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
 
   // MEM-WB
@@ -390,7 +391,7 @@ module datapath (
   end
 
   always_comb begin
-    next_halt = cuif.halt ? 1'b1 : dpif.halt;
+    next_halt = mewb.halt_out | dpif.halt;
   end
 
   assign dpif.imemREN  = (~dpif.halt);
