@@ -180,6 +180,9 @@ module datapath (
 
   assign pcif.PC_INIT = PC_INIT;
 
+  // We need to create a new buffer so that when ram latency is increased, it does
+  // not forget the branched area
+
   // ########################
   // HAZARD UNIT CONNECTIONS
   // ########################
@@ -225,23 +228,6 @@ module datapath (
       default: exme.Branch_Taken_in = 1'b0; // default no take
     endcase
   end
-
-  // We know if any of these occur, we need to flush IFID IDEX and EXME
-  //always_comb begin
-  //  if (exme.Branch_Taken_out && exme.Branch_out) begin
-  //    pcif.next_pc = exme.br_target_out;
-  //    jumping = 1'b1;
-  //  end else if (exme.Jalr_out) begin
-  //    pcif.next_pc = exme.jalr_target_out;
-  //    jumping = 1'b1;
-  //  end else if (exme.Jump_out) begin 
-  //    pcif.next_pc = exme.jal_target_out;
-  //    jumping = 1'b1;
-  //  end else begin
-  //    pcif.next_pc = pcif.pc + 32'd4;
-  //    jumping = 1'b0;
-  //  end
-  //end
 
   assign pcif.next_pc = (huif.next_pc_mux == 2'b00) ? pcif.pc + 32'd4:
                         (huif.next_pc_mux == 2'b01) ? exme.br_target_out:
