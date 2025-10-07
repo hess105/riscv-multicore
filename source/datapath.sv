@@ -53,7 +53,7 @@ module datapath (
   // Setup Modules
   // ##############
 
-  control_unit  cu (cuif);
+  control_unit cu (cuif);
   register_file rf (CLK, nRST, rfif);
   alu_file af (auif);
   program_counter pc (CLK, nRST, pcif);
@@ -73,16 +73,12 @@ module datapath (
 
   parameter word_t PC_INIT = '0;
 
-  //logic jumping; // this logic signal defines if we need to flush
-  word_t rdat1_forward; // intermediate signal for forwarding muxes
-  word_t rdat2_forward; // intermediate signal for forwarding muxes
+  word_t rdat1_forward; // forwarding mux intermediates
+  word_t rdat2_forward;
 
-  // ##############################
-  // ##############################
-  // END SETUP ITEMS
-  // BEGIN LOGIC SECTION
-  // ##############################
-  // ##############################
+  // Redirect buffer (holds redirect until PC actually updates)
+  logic redirect_raw, redirect_valid;
+  word_t redirect_target, target_raw;
 
   // ##############################
   // PIPELINE REGISTER ASSIGNMENTS
@@ -122,11 +118,6 @@ module datapath (
   assign idex.br_target_in = ifid.pc_out + igif.immediate;
   assign idex.jal_target_in = ifid.pc_out + igif.immediate;
 
-  // Moved calculation to EX Stage
-  //word_t jalr_target_temp;
-  //assign jalr_target_temp = (rfif.rdat1 + idex.imm_out); // (rs1 + imm)
-  //assign idex.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
-
   // EX-MEM
   assign exme.halt_in = idex.halt_out;
 
@@ -164,29 +155,19 @@ module datapath (
   assign mewb.MemToReg_in = exme.MemToReg_out;
   assign mewb.PcToReg_in = exme.PcToReg_out;
 
-  // #################################
-  // END PIPELINE REGISTER ASSIGNMENTS
-  // #################################
-
   // ####################
   // Immediate Generator
   // ####################
-
   assign igif.instr = ifid.instr_out;
 
   // ###############
   // PC Logic Stuff
   // ###############
-
   assign pcif.PC_INIT = PC_INIT;
-
-  // We need to create a new buffer so that when ram latency is increased, it does
-  // not forget the branched area
 
   // ########################
   // HAZARD UNIT CONNECTIONS
   // ########################
-
   assign huif.instr = ifid.instr_out;
   assign huif.rd = idex.rd_out;
   assign huif.MemRead = idex.MemRead_out;
@@ -203,80 +184,83 @@ module datapath (
   // ############################
   // FORWARDING UNIT CONNECTIONS
   // ############################
-
   assign fuif.rs1_ex = idex.rs1_out;
   assign fuif.rs2_ex = idex.rs2_out;
-  
   assign fuif.rd_mem = exme.rd_out;
   assign fuif.rd_wb = mewb.rd_out;
-
   assign fuif.RegWrite_mem = exme.RegWrite_out;
   assign fuif.RegWrite_wb = mewb.RegWrite_out;
 
   // #############################################################
-  // Compute Branch Selection Flag and Next_PC Logic and Flushing
-  // [Performed in Execution Stage and passed along to Mem Stage]
+  // Branch flag
   // #############################################################
   always_comb begin
     unique case (idex.FlagSel_out)
-      3'b000: exme.Branch_Taken_in =  auif.is_zero; // BEQ
-      3'b001: exme.Branch_Taken_in = ~auif.is_zero; // BNE
-      3'b010: exme.Branch_Taken_in =  (auif.is_neg ^ auif.is_overflow); // BLT
-      3'b011: exme.Branch_Taken_in = ~(auif.is_neg ^ auif.is_overflow); // BGE
-      3'b100: exme.Branch_Taken_in =  (auif.a < auif.b); // BLTU
-      3'b101: exme.Branch_Taken_in = ~(auif.a < auif.b); // BGEU
-      default: exme.Branch_Taken_in = 1'b0; // default no take
+      3'b000: exme.Branch_Taken_in =  auif.is_zero;                      // BEQ
+      3'b001: exme.Branch_Taken_in = ~auif.is_zero;                      // BNE
+      3'b010: exme.Branch_Taken_in =  (auif.is_neg ^ auif.is_overflow);  // BLT
+      3'b011: exme.Branch_Taken_in = ~(auif.is_neg ^ auif.is_overflow);  // BGE
+      3'b100: exme.Branch_Taken_in =  (auif.a < auif.b);                 // BLTU
+      3'b101: exme.Branch_Taken_in = ~(auif.a < auif.b);                 // BGEU
+      default: exme.Branch_Taken_in = 1'b0;
     endcase
   end
 
-  assign pcif.next_pc = (huif.next_pc_mux == 2'b00) ? pcif.pc + 32'd4:
-                        (huif.next_pc_mux == 2'b01) ? exme.br_target_out:
-                        (huif.next_pc_mux == 2'b10) ? exme.jal_target_out:
-                                                      exme.jalr_target_out;
+  // ###############################
+  // Next PC Forwarding Unit System
+  // ###############################
 
-  // ########################
+  // check if we are going to jump
+  assign redirect_raw = (exme.Jalr_out) | (exme.Jump_out) | (exme.Branch_out & exme.Branch_Taken_out);
+
+  // Determine jump/branch/... next target
+  assign target_raw = exme.Jalr_out ? exme.jalr_target_out :
+                      exme.Jump_out ? exme.jal_target_out :
+                      (exme.Branch_out & exme.Branch_Taken_out) ? exme.br_target_out :
+                      (pcif.pc + 32'd4);
+
+  // NextPc Latch
+  always_ff @(posedge CLK, negedge nRST) begin
+    if (nRST == 1'b0) begin
+      redirect_valid  <= 1'b0;
+      redirect_target <= '0;
+    end else begin
+      if (redirect_raw) begin
+        redirect_target <= target_raw;
+        redirect_valid  <= 1'b1;
+      end
+      if (pcif.pcEN) begin
+        redirect_valid <= 1'b0;
+      end
+    end
+  end
+
+  // Assign next PC
+  assign pcif.next_pc = redirect_valid ? redirect_target : 
+                        (redirect_raw ? target_raw : 
+                        (pcif.pc + 32'd4));
+
+  // ##########################
   // Control Unit Connection
-  // ########################
+  // ##########################
   assign cuif.instr  = ifid.instr_out;
 
   // ##########################
-  // Regsiter File Connections
+  // Register File Connections
   // ##########################
-
   assign rfif.rsel1 = ifid.instr_out[19:15];
   assign rfif.rsel2 = ifid.instr_out[24:20];
   assign rfif.wsel = mewb.rd_out;
 
   assign rfif.WEN = mewb.RegWrite_out;
 
-  assign rfif.wdat = ((mewb.PcToReg_out == 1'b1) & (mewb.MemToReg_out == 1'b0)) ? mewb.pc_out + 4:
-                     (mewb.MemToReg_out == 1'b1) ? mewb.dmem_out:
+  assign rfif.wdat = ((mewb.PcToReg_out == 1'b1) & (mewb.MemToReg_out == 1'b0)) ? (mewb.pc_out + 32'd4) :
+                     (mewb.MemToReg_out == 1'b1) ? mewb.dmem_out :
                      mewb.ALUOut_out;
-
-  //always_comb begin
-  //  if ((mewb.PcToReg_out == 1'b1)) begin
-  //    rfif.wdat = mewb.pc_out + 4;
-  //  end else if (mewb.MemToReg_out == 1'b1) begin
-  //    rfif.wdat = mewb.dmem_out;
-  //  end else begin
-  //    rfif.wdat = mewb.ALUOut_out;
-  //  end
-  //end
-
-  // ##############################
-  // END Register File Connections
-  // ##############################
 
   // ################
   // ALU Connections
   // ################
-
-  // assign auif.a = (fuif.ForwardA == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
-  //                 (fuif.ForwardA == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
-  //                 (idex.ALUSrcA_out == 2'b00) ? idex.rdat1_out :
-  //                 (idex.ALUSrcA_out == 2'b01) ? idex.imm_out :
-  //                 (idex.ALUSrcA_out == 2'b10) ? idex.pc_out : 
-  //                 32'h0000_0000;
 
   always_comb begin
     case (fuif.ForwardA)
@@ -294,13 +278,6 @@ module datapath (
   end
   
   always_comb begin
-    // if ((idex.instr_out[6:0] == 7'b0110011) || (idex.instr_out[6:0] == 7'b1100011)) begin
-    //   auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
-    //               (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
-    //               (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
-    // end else begin
-    //   auif.b = (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : idex.imm_out;
-    // end
     case (fuif.ForwardB)
       2'b01: rdat2_forward = exme.ALUOut_out;
       2'b10: rdat2_forward = rfif.wdat;
@@ -313,50 +290,29 @@ module datapath (
     endcase
   end
 
-  //assign auif.b = (fuif.ForwardB == 2'b01) ? exme.ALUOut_out : // Fowarding ALU
-  //                (fuif.ForwardB == 2'b10) ? rfif.wdat : // Forwarding Memory ELSE Normal Operation
-  //                (idex.ALUSrcB_out == 1'b0) ? idex.rdat2_out : 
-  //                idex.imm_out;
-
   assign auif.aluop = idex.ALUOp_out;
-
-  // ####################
-  // END ALU Connections
-  // ####################
 
   // ##########################
   // FLUSH and ENABLE Controls
   // ##########################
 
-  assign ifid.enable = ~all_stall & ~(ifid.halt_out) & huif.ifidWEN;
-  assign ifid.flush = huif.jumping;
+  logic jump_or_flush = huif.jumping | redirect_raw | redirect_valid;
 
-  assign idex.enable = ~all_stall & ~(idex.halt_out);
-  assign idex.flush = huif.jumping;
+  assign ifid.enable = ~all_stall & ~ifid.halt_out & huif.ifidWEN;
+  assign ifid.flush = jump_or_flush;
 
-  assign exme.enable = ~(exme.halt_out) & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
-  assign exme.flush = huif.jumping;
+  assign idex.enable = ~all_stall & ~idex.halt_out;
+  assign idex.flush = jump_or_flush;
 
-  assign mewb.enable = ~(mewb.halt_out);
+  assign exme.enable = ~exme.halt_out & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
+  assign exme.flush = jump_or_flush;
+
+  assign mewb.enable = ~mewb.halt_out;
   assign mewb.flush = 1'b0;
-
-  //assign ifid.enable = idex.enable || dpif.ihit;
-  //assign ifid.flush = 1'b0;
-  //assign idex.enable = exme.enable;
-  //assign idex.flush = 1'b0;
-  //assign exme.enable = dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out);
-  //assign exme.flush = 1'b0;
-  //assign mewb.enable = 1'b1;
-  //assign mewb.flush = 1'b0;
-
-  // ##############################
-  // END FLUSH and ENABLE Controls
-  // ##############################
 
   // ###############################
   // Memory Control and Assignments
   // ###############################
-
   assign dpif.dmemREN = exme.MemRead_out;
   assign dpif.dmemWEN = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;
@@ -365,7 +321,6 @@ module datapath (
   // ##############
   // HALT Handling
   // ##############
-
   logic next_halt;
 
   always_ff @(posedge CLK, negedge nRST) begin
@@ -380,12 +335,7 @@ module datapath (
     next_halt = mewb.halt_out | dpif.halt;
   end
 
-  assign dpif.imemREN  = (~dpif.halt);
+  assign dpif.imemREN  = ~dpif.halt;
   assign dpif.imemaddr = pcif.pc;
-
-  // ##################
-  // END HALT Handling
-  // ##################
-
 
 endmodule

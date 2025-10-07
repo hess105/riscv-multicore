@@ -24,7 +24,7 @@ module ram (
   // import types
   import cpu_types_pkg::*;
 
-  parameter BAD = 32'hBAD1BAD1, LAT = 0;
+  parameter BAD = 32'hBAD1BAD1, LAT = 6;
 
   logic [3:0]   count;
   ramstate_t    rstate;
