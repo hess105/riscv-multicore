@@ -16,13 +16,13 @@ module forward_unit (
 
         // EX MEM Hazard
         // Ex needs value from Mem stage
-        if (fuif.RegWrite_mem && (fuif.rd_mem == fuif.rs1_ex)) begin
+        if (fuif.RegWrite_mem && (fuif.rd_mem == fuif.rs1_ex) && (fuif.rd_mem != 5'd0)) begin
             fuif.ForwardA = 2'b01; // Forward Port A to be ALU result from MEM stage
         end 
 
         // EX WB Hazard
         // Ex needs value from WB stage
-        else if (fuif.RegWrite_wb && (fuif.rd_wb == fuif.rs1_ex)) begin
+        else if (fuif.RegWrite_wb && (fuif.rd_wb == fuif.rs1_ex) && (fuif.rd_wb != 5'd0)) begin
             fuif.ForwardA = 2'b10; // Forward Port A to be result from WB stage
         end
 
@@ -34,13 +34,13 @@ module forward_unit (
 
         // EX MEM Hazard
         // Ex needs value from Mem stage
-        if (fuif.RegWrite_mem && (fuif.rd_mem == fuif.rs2_ex)) begin
+        if (fuif.RegWrite_mem && (fuif.rd_mem == fuif.rs2_ex) && (fuif.rd_mem != 5'd0)) begin
             fuif.ForwardB = 2'b01; // Forward Port B to be ALU result from MEM stage
         end 
 
         // EX WB Hazard
         // Ex needs value from WB stage
-        else if (fuif.RegWrite_wb && (fuif.rd_wb == fuif.rs2_ex)) begin
+        else if (fuif.RegWrite_wb && (fuif.rd_wb == fuif.rs2_ex) && (fuif.rd_wb != 5'd0)) begin
             fuif.ForwardB = 2'b10; // Forward Port B to be result from WB stage
         end
 
