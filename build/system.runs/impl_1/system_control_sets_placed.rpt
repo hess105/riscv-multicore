@@ -1,0 +1,118 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.2 (lin64) Build 4029153 Fri Oct 13 20:13:54 MDT 2023
+| Date         : Tue Oct  7 12:47:03 2025
+| Host         : ececomp4.ecn.purdue.edu running 64-bit Oracle Linux Server release 8.10
+| Command      : report_control_sets -verbose -file system_control_sets_placed.rpt
+| Design       : system
+| Device       : xc7s50
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    40 |
+|    Minimum number of control sets                        |    40 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |    40 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    40 |
+| >= 0 to < 4        |     2 |
+| >= 4 to < 6        |     0 |
+| >= 6 to < 8        |     0 |
+| >= 8 to < 10       |     0 |
+| >= 10 to < 12      |     0 |
+| >= 12 to < 14      |     0 |
+| >= 14 to < 16      |     0 |
+| >= 16              |    38 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |               0 |            0 |
+| No           | No                    | Yes                    |               5 |            4 |
+| No           | Yes                   | No                     |               0 |            0 |
+| Yes          | No                    | No                     |               0 |            0 |
+| Yes          | No                    | Yes                    |            1627 |         1036 |
+| Yes          | Yes                   | No                     |               0 |            0 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++----------------+------------------------------------------+------------------+------------------+----------------+--------------+
+|  Clock Signal  |               Enable Signal              | Set/Reset Signal | Slice Load Count | Bel Load Count | Bels / Slice |
++----------------+------------------------------------------+------------------+------------------+----------------+--------------+
+|  CPUCLK_BUFG   |                                          | CPU/DP/rf/nRST   |                2 |              2 |         1.00 |
+|  CLK_IBUF_BUFG |                                          | CPU/DP/rf/nRST   |                2 |              3 |         1.50 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_12[0] | CPU/DP/rf/nRST   |               21 |             32 |         1.52 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_21[0] | CPU/DP/rf/nRST   |               29 |             32 |         1.10 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_13[0] | CPU/DP/rf/nRST   |               28 |             32 |         1.14 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_17[0] | CPU/DP/rf/nRST   |               26 |             32 |         1.23 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_22[0] | CPU/DP/rf/nRST   |               20 |             32 |         1.60 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_23[0] | CPU/DP/rf/nRST   |               25 |             32 |         1.28 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_24[0] | CPU/DP/rf/nRST   |               21 |             32 |         1.52 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_25[0] | CPU/DP/rf/nRST   |               30 |             32 |         1.07 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_26[0] | CPU/DP/rf/nRST   |               19 |             32 |         1.68 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_27[0] | CPU/DP/rf/nRST   |               22 |             32 |         1.45 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_29[0] | CPU/DP/rf/nRST   |               20 |             32 |         1.60 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_3[0]  | CPU/DP/rf/nRST   |               28 |             32 |         1.14 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_4[0]  | CPU/DP/rf/nRST   |               18 |             32 |         1.78 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_8[0]  | CPU/DP/rf/nRST   |               19 |             32 |         1.68 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_14[0] | CPU/DP/rf/nRST   |               18 |             32 |         1.78 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_19[0] | CPU/DP/rf/nRST   |               25 |             32 |         1.28 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_20[0] | CPU/DP/rf/nRST   |               22 |             32 |         1.45 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_10[0] | CPU/DP/rf/nRST   |               19 |             32 |         1.68 |
+|  CPUCLK_BUFG   | CPU/DP/EXE/exme\\.Jump_out_reg_0[0]      | CPU/DP/rf/nRST   |               12 |             32 |         2.67 |
+|  CPUCLK_BUFG   | CPU/DP/EXE/pcif\\.pcEN                   | CPU/DP/rf/nRST   |               16 |             32 |         2.00 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/E[0]                          | CPU/DP/rf/nRST   |               28 |             32 |         1.14 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_5[0]  | CPU/DP/rf/nRST   |               29 |             32 |         1.10 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_15[0] | CPU/DP/rf/nRST   |               26 |             32 |         1.23 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_16[0] | CPU/DP/rf/nRST   |               20 |             32 |         1.60 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_18[0] | CPU/DP/rf/nRST   |               20 |             32 |         1.60 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_2[0]  | CPU/DP/rf/nRST   |               21 |             32 |         1.52 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_28[0] | CPU/DP/rf/nRST   |               27 |             32 |         1.19 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_6[0]  | CPU/DP/rf/nRST   |               18 |             32 |         1.78 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_7[0]  | CPU/DP/rf/nRST   |               27 |             32 |         1.19 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_9[0]  | CPU/DP/rf/nRST   |               27 |             32 |         1.19 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_0[0]  | CPU/DP/rf/nRST   |               21 |             32 |         1.52 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_1[0]  | CPU/DP/rf/nRST   |               28 |             32 |         1.14 |
+| ~CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.RegWrite_out_reg_11[0] | CPU/DP/rf/nRST   |               26 |             32 |         1.23 |
+|  CLK_IBUF_BUFG | RAM/addr[31]_i_1_n_0                     | CPU/DP/rf/nRST   |                8 |             34 |         4.25 |
+|  CPUCLK_BUFG   | CPU/DP/EXE/E[0]                          | CPU/DP/rf/nRST   |               34 |             66 |         1.94 |
+|  CPUCLK_BUFG   | CPU/DP/MEM/mewb\\.enable                 | CPU/DP/rf/nRST   |               46 |            105 |         2.28 |
+|  CPUCLK_BUFG   | CPU/DP/EXE/exme\\.Branch_Taken_out0      | CPU/DP/rf/nRST   |               94 |            173 |         1.84 |
+|  CPUCLK_BUFG   | CPU/DP/EXE/idex\\.halt_out_reg[0]        | CPU/DP/rf/nRST   |               98 |            193 |         1.97 |
++----------------+------------------------------------------+------------------+------------------+----------------+--------------+
+
+

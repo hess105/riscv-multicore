@@ -76,7 +76,6 @@ module datapath (
   word_t rdat1_forward; // forwarding mux intermediates
   word_t rdat2_forward;
 
-  // Redirect buffer (holds redirect until PC actually updates)
   logic redirect_raw, redirect_valid;
   word_t redirect_target, target_raw;
 
@@ -206,20 +205,15 @@ module datapath (
     endcase
   end
 
-  // ###############################
-  // Next PC Forwarding Unit System
-  // ###############################
-
-  // check if we are going to jump
+  // Redirection
   assign redirect_raw = (exme.Jalr_out) | (exme.Jump_out) | (exme.Branch_out & exme.Branch_Taken_out);
 
-  // Determine jump/branch/... next target
+  // Jump Target Generation
   assign target_raw = exme.Jalr_out ? exme.jalr_target_out :
                       exme.Jump_out ? exme.jal_target_out :
                       (exme.Branch_out & exme.Branch_Taken_out) ? exme.br_target_out :
                       (pcif.pc + 32'd4);
 
-  // NextPc Latch
   always_ff @(posedge CLK, negedge nRST) begin
     if (nRST == 1'b0) begin
       redirect_valid  <= 1'b0;
@@ -235,7 +229,6 @@ module datapath (
     end
   end
 
-  // Assign next PC
   assign pcif.next_pc = redirect_valid ? redirect_target : 
                         (redirect_raw ? target_raw : 
                         (pcif.pc + 32'd4));
@@ -261,7 +254,6 @@ module datapath (
   // ################
   // ALU Connections
   // ################
-
   always_comb begin
     case (fuif.ForwardA)
       2'b01: rdat1_forward = exme.ALUOut_out;
@@ -295,28 +287,28 @@ module datapath (
   // ##########################
   // FLUSH and ENABLE Controls
   // ##########################
-
-  logic jump_or_flush = huif.jumping | redirect_raw | redirect_valid;
+  // Persist flush through stalls by OR-ing in redirect_valid as well as raw redirect
+  wire jump_or_flush = huif.jumping | redirect_raw | redirect_valid;
 
   assign ifid.enable = ~all_stall & ~ifid.halt_out & huif.ifidWEN;
-  assign ifid.flush = jump_or_flush;
+  assign ifid.flush  = jump_or_flush;
 
   assign idex.enable = ~all_stall & ~idex.halt_out;
-  assign idex.flush = jump_or_flush;
+  assign idex.flush  = jump_or_flush;
 
   assign exme.enable = ~exme.halt_out & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
-  assign exme.flush = jump_or_flush;
+  assign exme.flush  = jump_or_flush;
 
   assign mewb.enable = ~mewb.halt_out;
-  assign mewb.flush = 1'b0;
+  assign mewb.flush  = 1'b0;
 
   // ###############################
   // Memory Control and Assignments
   // ###############################
-  assign dpif.dmemREN = exme.MemRead_out;
-  assign dpif.dmemWEN = exme.MemWrite_out;
+  assign dpif.dmemREN   = exme.MemRead_out;
+  assign dpif.dmemWEN   = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;
-  assign dpif.dmemaddr = exme.ALUOut_out;
+  assign dpif.dmemaddr  = exme.ALUOut_out;
 
   // ##############
   // HALT Handling
