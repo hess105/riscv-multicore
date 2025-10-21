@@ -110,6 +110,7 @@ module icache_tb;
 
     dcif.imemaddr = {TAG, INDEX, BYTE}; 
     @(posedge CLK);
+
     $display("Test 3:After A fill: ihit=%0b (expect 1)  load=0x%08h", dcif.ihit, dcif.imemload);
 
     TAG = 26'h000BBBB; 
@@ -127,11 +128,13 @@ module icache_tb;
 
     dcif.imemaddr = {26'h000AAAA, 4'h2, 2'b00}; 
     @(posedge CLK);
+
     $display("Test 3: A after B: ihit=%0b (expect 0)", dcif.ihit);
 
     dcif.imemaddr = {26'h000BBBB, 4'h2, 2'b00}; 
     @(posedge CLK);
-    $display("Test 4: B: ihit=%0b (expect 1)  load=0x%08h", dcif.ihit, dcif.imemload);
+
+    $display("Test 3: B: ihit=%0b (expect 1)  load=0x%08h", dcif.ihit, dcif.imemload);
 
     // ##########################
     // Test 4: Reset during WAIT
