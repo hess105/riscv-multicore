@@ -19,7 +19,7 @@
 # ** Note: Multiple occurrences of ini variable ToggleWidthLimit are found, only first occurence will be considered.
 # ** Note: Multiple occurrences of ini variable ToggleWidthLimit are found, only first occurence will be considered.
 # vsim -coverage -suppress 12110 -do "view objects; do scripts/dcache.do; run -all;" -onfinish stop "+define+USE_VIVADO" -L unisim -wlf dcache_tb.wlf work.dcache_tb glbl 
-# Start time: 14:40:01 on Oct 21,2025
+# Start time: 15:23:05 on Oct 21,2025
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # Loading sv_std.std
 # Loading work.dcache_tb(fast)
@@ -35,14 +35,142 @@
 #  run -all
 # Test 1: Write-Miss and Read-Hit
 # [               25000] Write Task: Request Write to address 0x00001000 with data 0xaaaaaaaa
-# [               45000] Mem Sim: Read from address 0x00001004 with data 0xxxxxxxxx
-# [               75000] Write Task: Write to address 0x00001000 was complete. dhit was 1
-# [               85000] Read Task: Request Read from address 0x00001000
-# [               85000] Read Task: Read from address 0x00001000 with correct data 0xaaaaaaaa
-# [              125000] Mem Sim: Wrote to address 0x00001004 with data 0xxxxxxxxx
-# [              155000] Mem Sim: Wrote to address 0x00001000 with data 0xaaaaaaaa
-# [              185000] Mem Sim: Wrote to address 0x00001004 with data 0xxxxxxxxx
-# Break in Module dcache_tb at testbench/dcache_tb.sv line 157
+# [               45000] Mem Sim: Read from address 0x00001004 with data 0x00000000
+# [               65000] Write Task: Write to address 0x00001000 was complete. dhit was 1
+# [               75000] Read Task: Request Read from address 0x00001000
+# [               75000] Read Task: Read from address 0x00001000 with correct data 0xaaaaaaaa
+# [               85000] Read Task: Request Read from address 0x00001004
+# [               85000] Read Task: Read from address 0x00001004 with correct data 0x00000000
+# Test 2: Write-Back on Dirty Eviction
+# [               95000] Write Task: Request Write to address 0x00000008 with data 0x11111111
+# [              135000] Mem Sim: Read from address 0x0000000c with data 0x00000000
+# [              155000] Write Task: Write to address 0x00000008 was complete. dhit was 1
+# [              165000] Write Task: Request Write to address 0x00002008 with data 0x22222222
+# [              205000] Mem Sim: Wrote to address 0x0000000c with data 0x00000000
+# [              235000] Mem Sim: Read from address 0x00002008 with data 0x00000000
+# [              265000] Mem Sim: Read from address 0x0000200c with data 0x00000000
+# [              285000] Write Task: Write to address 0x00002008 was complete. dhit was 1
+# [              295000] Write Task: Request Write to address 0x00000008 with data 0xbbbbbbbb
+# [              305000] Write Task: Write to address 0x00000008 was complete. dhit was 1
+# [              315000] Read Task: Request Read from address 0x00004008
+# [              355000] Mem Sim: Wrote to address 0x0000200c with data 0x00000000
+# [              385000] Mem Sim: Read from address 0x00004008 with data 0xxxxxxxxx
+# [              415000] Mem Sim: Read from address 0x0000400c with data 0xxxxxxxxx
+# [              425000] Read Task: Read from address 0x00004008 and hit but with incorrect data 0xxxxxxxxx (expected 0x00000000)
+# Triggering dirty eviction. Expect a WRITE to memory from the cache.
+# [              435000] Read Task: Request Read from address 0x00006008
+# [              475000] Mem Sim: Wrote to address 0x0000400c with data 0xxxxxxxxx
+# [              505000] Mem Sim: Read from address 0x00006008 with data 0xxxxxxxxx
+# [              535000] Mem Sim: Read from address 0x0000600c with data 0xxxxxxxxx
+# [              545000] Read Task: Read from address 0x00006008 and hit but with incorrect data 0xxxxxxxxx (expected 0x00000000)
+# [              635000] Mem Sim: Wrote to address 0x00001004 with data 0x00000000
+# [              665000] Mem Sim: Wrote to address 0x00001000 with data 0xaaaaaaaa
+# Break in Module dcache_tb at testbench/dcache_tb.sv line 161
 # 
-# End time: 14:48:48 on Oct 21,2025, Elapsed time: 0:08:47
+# A time value could not be extracted from the current line
+# A time value could not be extracted from the current line
+add wave -position 6  sim:/dcache_tb/DUT/hit_way0
+add wave -position 7  sim:/dcache_tb/DUT/hit_way1
+restart
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.dcache_tb(fast)
+# Loading work.cpu_types_pkg(fast)
+# Loading work.caches_if(fast__1)
+# Loading work.datapath_cache_if(fast__1)
+# Loading work.dcache_sv_unit(fast)
+# Loading work.dcache(fast)
+# Loading work.glbl(fast)
+run -all
+# Test 1: Write-Miss and Read-Hit
+# [               25000] Write Task: Request Write to address 0x00001000 with data 0xaaaaaaaa
+# [               45000] Mem Sim: Read from address 0x00001004 with data 0x00000000
+# [               65000] Write Task: Write to address 0x00001000 was complete. dhit was 1
+# [               75000] Read Task: Request Read from address 0x00001000
+# [               75000] Read Task: Read from address 0x00001000 with correct data 0xaaaaaaaa
+# [               85000] Read Task: Request Read from address 0x00001004
+# [               85000] Read Task: Read from address 0x00001004 with correct data 0x00000000
+# Test 2: Write-Back on Dirty Eviction
+# [               95000] Write Task: Request Write to address 0x00000008 with data 0x11111111
+# [              135000] Mem Sim: Read from address 0x0000000c with data 0x00000000
+# [              155000] Write Task: Write to address 0x00000008 was complete. dhit was 1
+# [              165000] Write Task: Request Write to address 0x00002008 with data 0x22222222
+# [              205000] Mem Sim: Wrote to address 0x0000000c with data 0x00000000
+# [              235000] Mem Sim: Read from address 0x00002008 with data 0x00000000
+# [              265000] Mem Sim: Read from address 0x0000200c with data 0x00000000
+# [              285000] Write Task: Write to address 0x00002008 was complete. dhit was 1
+# [              295000] Write Task: Request Write to address 0x00000008 with data 0xbbbbbbbb
+# [              305000] Write Task: Write to address 0x00000008 was complete. dhit was 1
+# [              315000] Read Task: Request Read from address 0x00004008
+# [              355000] Mem Sim: Wrote to address 0x0000200c with data 0x00000000
+# [              385000] Mem Sim: Read from address 0x00004008 with data 0xxxxxxxxx
+# [              415000] Mem Sim: Read from address 0x0000400c with data 0xxxxxxxxx
+# [              425000] Read Task: Read from address 0x00004008 and hit but with incorrect data 0xxxxxxxxx (expected 0x00000000)
+# Triggering dirty eviction. Expect a WRITE to memory from the cache.
+# [              435000] Read Task: Request Read from address 0x00006008
+# [              475000] Mem Sim: Wrote to address 0x0000400c with data 0xxxxxxxxx
+# [              505000] Mem Sim: Read from address 0x00006008 with data 0xxxxxxxxx
+# [              535000] Mem Sim: Read from address 0x0000600c with data 0xxxxxxxxx
+# [              545000] Read Task: Read from address 0x00006008 and hit but with incorrect data 0xxxxxxxxx (expected 0x00000000)
+# [              635000] Mem Sim: Wrote to address 0x00001004 with data 0x00000000
+# [              665000] Mem Sim: Wrote to address 0x00001000 with data 0xaaaaaaaa
+# Break in Module dcache_tb at testbench/dcache_tb.sv line 161
+# Causality operation skipped due to absence of debug database file
+add wave -position insertpoint  \
+sim:/dcache_tb/mem
+restart
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.dcache_tb(fast)
+# Loading work.cpu_types_pkg(fast)
+# Loading work.caches_if(fast__1)
+# Loading work.datapath_cache_if(fast__1)
+# Loading work.dcache_sv_unit(fast)
+# Loading work.dcache(fast)
+# Loading work.glbl(fast)
+run -all
+# Test 1: Write-Miss and Read-Hit
+# [               25000] Write Task: Request Write to address 0x00001000 with data 0xaaaaaaaa
+# [               45000] Mem Sim: Read from address 0x00001004 with data 0x00000000
+# [               65000] Write Task: Write to address 0x00001000 was complete. dhit was 1
+# [               75000] Read Task: Request Read from address 0x00001000
+# [               75000] Read Task: Read from address 0x00001000 with correct data 0xaaaaaaaa
+# [               85000] Read Task: Request Read from address 0x00001004
+# [               85000] Read Task: Read from address 0x00001004 with correct data 0x00000000
+# Test 2: Write-Back on Dirty Eviction
+# [               95000] Write Task: Request Write to address 0x00000008 with data 0x11111111
+# [              135000] Mem Sim: Read from address 0x0000000c with data 0x00000000
+# [              155000] Write Task: Write to address 0x00000008 was complete. dhit was 1
+# [              165000] Write Task: Request Write to address 0x00002008 with data 0x22222222
+# [              205000] Mem Sim: Wrote to address 0x0000000c with data 0x00000000
+# [              235000] Mem Sim: Read from address 0x00002008 with data 0x00000000
+# [              265000] Mem Sim: Read from address 0x0000200c with data 0x00000000
+# [              285000] Write Task: Write to address 0x00002008 was complete. dhit was 1
+# [              295000] Write Task: Request Write to address 0x00000008 with data 0xbbbbbbbb
+# [              305000] Write Task: Write to address 0x00000008 was complete. dhit was 1
+# [              315000] Read Task: Request Read from address 0x00004008
+# [              355000] Mem Sim: Wrote to address 0x0000200c with data 0x00000000
+# [              385000] Mem Sim: Read from address 0x00004008 with data 0xxxxxxxxx
+# [              415000] Mem Sim: Read from address 0x0000400c with data 0xxxxxxxxx
+# [              425000] Read Task: Read from address 0x00004008 and hit but with incorrect data 0xxxxxxxxx (expected 0x00000000)
+# Triggering dirty eviction. Expect a WRITE to memory from the cache.
+# [              435000] Read Task: Request Read from address 0x00006008
+# [              475000] Mem Sim: Wrote to address 0x0000400c with data 0xxxxxxxxx
+# [              505000] Mem Sim: Read from address 0x00006008 with data 0xxxxxxxxx
+# [              535000] Mem Sim: Read from address 0x0000600c with data 0xxxxxxxxx
+# [              545000] Read Task: Read from address 0x00006008 and hit but with incorrect data 0xxxxxxxxx (expected 0x00000000)
+# [              635000] Mem Sim: Wrote to address 0x00001004 with data 0x00000000
+# [              665000] Mem Sim: Wrote to address 0x00001000 with data 0xaaaaaaaa
+# Break in Module dcache_tb at testbench/dcache_tb.sv line 161
+# UndoStart or Redo start was not called Delete {.main_pane.dataflow.interior.cs.body.pw.wf.top.tree.tree1 undo delete 1}
+#  Trace back: 
+#    <7:eval:1: ::Wave::UndoRedoCaptureTransform Delete {.main_pane.dataflow.interior.cs.body.pw.wf.top.tree.tree1 undo delete 1}
+#    >6:eval:1: ::.main_pane.dataflow.interior.cs.body.pw.wf.top.tree insert end sim:/dcache_tb/DUT/way0_write
+#    <5:proc:4: ::vsimwidgets::dfAddDataflowFromWave .main_pane.wave.interior.cs.body.pw.wf.tree {282.442 ns} sim:/dcache_tb/DUT/way0_write 1
+#    <4:/mtitcl/vsim/dataflow.tc_:-1: ::Wave::_showDFReadersDrivers drivers .main_pane.wave.interior.cs.body.pw.wf 1
+#    <3:/mtitcl/vsim/wave.tc_:3477: ::Wave::ShowDFDrivers .main_pane.wave.interior.cs.body.pw.wf 1
+#    <2:eval:1: ::Wave::1Up .main_pane.wave.interior.cs.body.pw.wf.grid.row0,wave.data 265 87
+#    <1:/mtitcl/vsim/wave.tc_:3432: ::Wave::SelectUp .main_pane.wave.interior.cs.body.pw.wf.grid.row0,wave.data 265 87 3153 292
+# A time value could not be extracted from the current line
+# End time: 15:33:55 on Oct 21,2025, Elapsed time: 0:10:50
 # Errors: 0, Warnings: 0

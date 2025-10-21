@@ -11,8 +11,8 @@ module dcache_tb;
   always #(PERIOD/2) CLK = ~CLK;
 
   // Memory array (4096 Words)
-  logic [31:0] [4095:0]mem;
-  assign mem[31:0] = '0;
+  logic [31:0] mem [4095:0];
+  // assign mem[31:0] = '0;
 
   // Interfaces
   caches_if cif();
@@ -56,8 +56,9 @@ module dcache_tb;
     dcif.dmemWEN <= 1;
     $display("[%t] Write Task: Request Write to address 0x%h with data 0x%h", $time, addr, data);
 
-    // wait(dcif.dhit);
-    repeat (5) @(posedge CLK);
+    wait(dcif.dhit);
+    // repeat (5) @(posedge CLK);
+    @(posedge CLK);
 
     dcif.dmemWEN <= 0;
     $display("[%t] Write Task: Write to address 0x%h was complete. dhit was %b", $time, addr, dcif.dhit);
@@ -87,6 +88,7 @@ module dcache_tb;
 
   initial begin
     // Defaults
+    mem = '{default: '0};
     nRST = 0;
     dcif.halt = 0;
     dcif.imemREN = 0;
@@ -110,8 +112,8 @@ module dcache_tb;
     $display("Test 1: Write-Miss and Read-Hit");
     write_word(32'h0000_1000, 32'hAAAAAAAA);
     read_word(32'h0000_1000, 32'hAAAAAAAA);
-    /*
     read_word(32'h0000_1004, 32'h0);
+
 
     // Test 2
     $display("Test 2: Write-Back on Dirty Eviction");
@@ -122,6 +124,7 @@ module dcache_tb;
     $display("Triggering dirty eviction. Expect a WRITE to memory from the cache.");
     read_word(32'h0000_6008, 32'h0); // miss evicts dirty way 0
     repeat(5) @(posedge CLK);
+    /*
 
     // Test 3
     $display("Test 3: Testing LRU Policy");
