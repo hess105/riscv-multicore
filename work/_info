@@ -3,6 +3,13 @@ K4
 z2
 Z0 !s99 nomlopt
 R0
+R0
+R0
+R0
+R0
+R0
+R0
+R0
 !s11f vlog 2021.4 2021.10, Oct 13 2021
 !s112 1.1
 !i10d 8192
@@ -11,20 +18,21 @@ R0
 cModel Technology
 Z1 d/home/ecegridfs/a/437mg077/ece437/partner_labs/ECE437
 T_opt
-!s110 1761066560
-VUC:A]SKe7hJf6=98AHMkE1
+!s110 1761072001
+VKO16io`F]Nb@8Q6QDkBHG0
 04 9 4 work dcache_tb fast 0
 04 4 4 work glbl fast 0
-=1-b49691d916b5-68f7be40-66a0e-17714f
+=1-509a4c0c591e-68f7d381-ada60-ff721
 !s124 OEM100
 o-quiet -auto_acc_if_foreign -work work -L unisim -suppress 12110
 tCvgOpt 0
 n@_opt
 OL;O;2021.4;73
+R1
 Ycaches_if
 Z2 DXx6 sv_std 3 std 0 22 9oUSJO;AeEaW`l:M@^WG92
 Z3 DXx4 work 13 cpu_types_pkg 0 22 87m2i__UzPoZnj:Va_A]b3
-Z4 !s110 1761066558
+Z4 !s110 1761072647
 !i10b 1
 !s100 HW^P]9A@F3Q;M[b3SmoK_0
 I]8jnGG9jQj33F[N0Vm4gn1
@@ -33,14 +41,14 @@ R1
 Z5 w1758577855
 8include/caches_if.vh
 Z6 Finclude/caches_if.vh
-!i122 11
+!i122 33
 L0 18 0
 Z7 VDg1SIo80bB@j0V0VzS_@n1
 Z8 OL;L;2021.4;73
 r1
 !s85 0
 31
-Z9 !s108 1761066557.000000
+Z9 !s108 1761072647.000000
 Z10 !s107 include/datapath_cache_if.vh|include/cpu_types_pkg.vh|include/caches_if.vh|testbench/dcache_tb.sv|
 Z11 !s90 +acc|-sv12compat|-mfcu|-lint|+incdir+include|-suppress|12110|+define+USE_VIVADO|-L|unisim|testbench/dcache_tb.sv|
 !i113 0
@@ -58,7 +66,7 @@ R1
 R5
 8include/cpu_types_pkg.vh
 Z15 Finclude/cpu_types_pkg.vh
-!i122 11
+!i122 33
 L0 19 0
 V87m2i__UzPoZnj:Va_A]b3
 R8
@@ -84,7 +92,7 @@ R1
 R5
 8include/datapath_cache_if.vh
 Finclude/datapath_cache_if.vh
-!i122 11
+!i122 33
 L0 13 0
 R7
 R8
@@ -156,23 +164,23 @@ R13
 R14
 vdcache_tb
 R2
-R4
+Z23 !s110 1761071998
 !i10b 1
-!s100 Y;zT:IL7SUdEnMhF;AA3;2
-ITf72UY8naQ0eR49YcJCn:3
+!s100 JG;lYzIR30M5^MKa6m3=X0
+IJ:ZL9UzgjG@>?HBjFCQoz2
 S1
 R1
-w1761066553
+w1761071992
 8testbench/dcache_tb.sv
 Ftestbench/dcache_tb.sv
-!i122 11
-L0 7 151
+!i122 27
+L0 7 154
 R7
 R8
 r1
 !s85 0
 31
-R9
+Z24 !s108 1761071998.000000
 R10
 R11
 !i113 0
@@ -181,7 +189,7 @@ R13
 R14
 vglbl
 R2
-R4
+R23
 !i10b 1
 !s100 <eX8oadM8Q<6gKgjKmG3m1
 IThKkHkfU_V8H1jMjbY^LR0
@@ -190,14 +198,14 @@ R1
 w1697210495
 8/package/eda/xilinx/Vivado/2023.2/data/verilog/src/glbl.v
 F/package/eda/xilinx/Vivado/2023.2/data/verilog/src/glbl.v
-!i122 12
+!i122 28
 L0 6 78
 R7
 R8
 r1
 !s85 0
 31
-!s108 1761066558.000000
+R24
 !s107 /package/eda/xilinx/Vivado/2023.2/data/verilog/src/glbl.v|
 !s90 -work|work|+acc|-sv12compat|-mfcu|-lint|+incdir+include|-suppress|12110|+define+USE_VIVADO|-L|unisim|/package/eda/xilinx/Vivado/2023.2/data/verilog/src/glbl.v|
 !i113 0

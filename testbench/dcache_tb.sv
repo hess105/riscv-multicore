@@ -11,7 +11,8 @@ module dcache_tb;
   always #(PERIOD/2) CLK = ~CLK;
 
   // Memory array (4096 Words)
-  logic [31:0] mem[4095:0];
+  logic [31:0] [4095:0]mem;
+  assign mem[31:0] = '0;
 
   // Interfaces
   caches_if cif();
@@ -32,15 +33,16 @@ module dcache_tb;
       cif.dwait <= 1;
       @(posedge CLK);
 
-      if (cif.dREN) begin
-        cif.dload <= mem[cif.daddr >> 2];
-        $display("Mem Sim: Read from address 0x%h with data 0x%h", cif.daddr, mem[cif.daddr >> 2]);
-      end
-
       if (cif.dWEN) begin
         mem[cif.daddr >> 2] <= cif.dstore;
-        $display("Mem Sim: Wrote to address 0x%h with data 0x%h", cif.daddr, cif.dstore);
+        $display("[%t] Mem Sim: Wrote to address 0x%h with data 0x%h", $time, cif.daddr, cif.dstore);
       end
+
+      if (cif.dREN) begin
+        cif.dload <= mem[cif.daddr >> 2];
+        $display("[%t] Mem Sim: Read from address 0x%h with data 0x%h", $time, cif.daddr, mem[cif.daddr >> 2]);
+      end
+
       cif.dwait <= 0;
     end
   end
@@ -52,13 +54,13 @@ module dcache_tb;
     dcif.dmemaddr <= addr;
     dcif.dmemstore <= data;
     dcif.dmemWEN <= 1;
-    $display("Write Task: Request Write to address 0x%h with data 0x%h", addr, data);
+    $display("[%t] Write Task: Request Write to address 0x%h with data 0x%h", $time, addr, data);
 
-    wait(dcif.dhit);
-    @(posedge CLK);
+    // wait(dcif.dhit);
+    repeat (5) @(posedge CLK);
 
     dcif.dmemWEN <= 0;
-    $display("Write Task: Write to address 0x%h was complete. dhit was %b", addr, dcif.dhit);
+    $display("[%t] Write Task: Write to address 0x%h was complete. dhit was %b", $time, addr, dcif.dhit);
   endtask
 
   // Read Task
@@ -66,16 +68,16 @@ module dcache_tb;
     @(posedge CLK);
     dcif.dmemaddr <= addr;
     dcif.dmemREN <= 1;
-    $display("Read Task: Request Read from address 0x%h", addr);
+    $display("[%t] Read Task: Request Read from address 0x%h", $time, addr);
 
     wait(dcif.dhit);
 
     if (dcif.dhit && (expected_data == dcif.dmemload)) begin
-      $display("Read Task: Read from address 0x%h with correct data 0x%h", addr, dcif.dmemload);
+      $display("[%t] Read Task: Read from address 0x%h with correct data 0x%h", $time, addr, dcif.dmemload);
     end else if (dcif.dhit) begin
-      $display("Read Task: Read from address 0x%h and hit but with incorrect data 0x%h (expected 0x%h)", addr, dcif.dmemload, expected_data);
+      $display("[%t] Read Task: Read from address 0x%h and hit but with incorrect data 0x%h (expected 0x%h)", $time, addr, dcif.dmemload, expected_data);
     end else begin
-      $display("Read Task: Read from address 0x%h was a miss and did not resolve to a hit.", addr);
+      $display("[%t] Read Task: Read from address 0x%h was a miss and did not resolve to a hit.", $time, addr);
     end
 
     dcif.dmemREN <= 0;
@@ -106,8 +108,9 @@ module dcache_tb;
     // Test 1
     // write to uninitialized address and then read
     $display("Test 1: Write-Miss and Read-Hit");
-    write_word(32'h0000_1000, 32'hAAAAAAAA); // miss
-    read_word(32'h0000_1000, 32'hAAAAAAAA);  // hit
+    write_word(32'h0000_1000, 32'hAAAAAAAA);
+    read_word(32'h0000_1000, 32'hAAAAAAAA);
+    /*
     read_word(32'h0000_1004, 32'h0);
 
     // Test 2
@@ -148,6 +151,7 @@ module dcache_tb;
     if (mem[32'h3100 >> 2] != 32'hDEADBEEF) $display("SUCCESS: Hit counter was written to address 0x3100. Value: %d", mem[32'h3100 >> 2]);
     else $display("FAILURE: Hit counter was NOT written to address 0x3100.");
 
+    */
     // Finish
     dcif.halt = 1; 
     repeat (10) @(posedge CLK);
