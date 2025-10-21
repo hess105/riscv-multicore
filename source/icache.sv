@@ -20,7 +20,7 @@ module icache (
     // #################
 
     // Initialize FSM
-    typedef enum logic { 
+    typedef enum logic [1:0]{ 
         IDLE,
         FETCH,
         WAIT,
@@ -29,19 +29,26 @@ module icache (
 
     state_t current_state, next_state;
 
-    // 16 Frames of the Cache
+    // 16 Frames
     icache_frame cache_mem [15:0];
 
-    // Output Frame of the cache
+    // Output Frame
     icache_frame cache_output;
 
     // ###############
     // Decode Address
     // ###############
 
-    icachef_t addr = icachef_t'(dcif.imemaddr);
-    logic [IIDX_W-1:0] index = addr.idx;
-    logic [ITAG_W-1:0] tag = addr.tag;
+    icachef_t addr;
+    logic [IIDX_W-1:0] index;
+    logic [ITAG_W-1:0] tag;
+    logic [IBYT_W-1:0] bytoff;
+    always_comb begin
+         addr = icachef_t'(dcif.imemaddr);
+         index = addr.idx;
+         tag = addr.tag;
+         bytoff = addr.bytoff;
+    end
 
     // ####################
     // Combinational Logic
@@ -58,7 +65,7 @@ module icache (
 
     // Imemload logic
     // load data, if no hit then controller will disregard
-    assign dcif.imemlaod = cache_output.data;
+    assign dcif.imemload = cache_output.data;
 
     // Controller iaddr
     // iaddr is the same from datapath (current)
@@ -77,7 +84,7 @@ module icache (
         case (current_state)
             IDLE: begin
                 // check if there is read and no hit
-                if (dcif.imemREN && !dcif.ihit) begin
+                if (dcif.imemREN && (!dcif.ihit)) begin
                     next_state = FETCH;
                 end
             end
@@ -94,7 +101,7 @@ module icache (
             end
             UPDATE: begin
                 //reset back to IDLE
-                next_state = IDLE:
+                next_state = IDLE;
             end
         endcase
     end
@@ -105,6 +112,8 @@ module icache (
             
             // if reset then invalidate all frames
             for (int i = 0; i < 16; i++) begin
+                cache_mem[i].tag <= '0;
+                cache_mem[i].data <= '0;
                 cache_mem[i].valid <= 1'b0;
             end
         end else begin
