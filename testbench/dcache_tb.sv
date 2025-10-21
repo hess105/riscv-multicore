@@ -4,10 +4,8 @@
 
 `timescale 1 ns / 1 ns
 
-// Barebones testbench: fills one cache line, then performs a single WRITE (store-hit)
 module dcache_tb;
 
-  // ---- Clock/Reset ----
   parameter PERIOD = 10;
   logic CLK = 0, nRST;
   always #(PERIOD/2) CLK = ~CLK;
