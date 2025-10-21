@@ -117,9 +117,9 @@ always_comb begin
         COMPARE: begin
             if (dcif.halt) begin
                 next_state = FLUSH0;
-            end else if (~dhit && (way0[daddr.idx].dirty || way1[daddr.idx].dirty)) begin
+            end else if (~dhit && (way0_write.dirty || way1_write.dirty)) begin
                 next_state = WB0;
-            end else if (~dhit && ~(way0[daddr.idx].dirty || way1[daddr.idx].dirty)) begin
+            end else if (~dhit && ~(way0_write.dirty || way1_write.dirty)) begin
                 next_state = ALL0;
             end
         end
@@ -169,7 +169,6 @@ always_comb begin
     way0_write.data[0] = way0[daddr.idx].data[0];
     way0_write.data[1] = way0[daddr.idx].data[1];
 
-
     // Way 1 Initial Write Definitions
     way1_write.valid = way1[daddr.idx].valid;
     way1_write.dirty = way1[daddr.idx].dirty;
@@ -209,21 +208,13 @@ always_comb begin
                     way0_write.dirty = 1'b1;
                     next_last_recently_used[daddr.idx] = 1'b0;
                     next_hit_count = hit_count + 1;
-                    if (daddr.blkoff == 0) begin
-                        way0_write.data[0] = dcif.dmemstore;
-                    end else begin
-                        way0_write.data[1] = dcif.dmemstore;
-                    end
+                    way0_write.data[daddr.blkoff] = dcif.dmemstore;
                 end else if (hit_way1) begin
                     dcif.dhit = 1'b1;
                     way1_write.dirty = 1'b1;
                     next_last_recently_used[daddr.idx] = 1'b1;
                     next_hit_count = hit_count + 1;
-                    if (daddr.blkoff == 0) begin
-                        way1_write.data[0] = dcif.dmemstore;
-                    end else begin
-                        way1_write.data[1] = dcif.dmemstore;
-                    end
+                    way1_write.data[daddr.blkoff] = dcif.dmemstore;
                 end
             end
         end

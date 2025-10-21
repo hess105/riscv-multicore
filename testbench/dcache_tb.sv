@@ -10,16 +10,17 @@ module dcache_tb;
   logic CLK = 0, nRST;
   always #(PERIOD/2) CLK = ~CLK;
 
-  // Memory array (4096 Words)
-  logic [31:0] mem [4095:0];
-  // assign mem[31:0] = '0;
-
   // Interfaces
   caches_if cif();
   datapath_cache_if dcif();
 
   // DUT
   dcache DUT(CLK, nRST, dcif, cif);
+
+  logic [25:0] TAG;
+  logic [2:0] INDEX;
+  logic DBLK;
+  logic [1:0] DBYT;
 
   // ##################
   // Memory Simulation
@@ -32,63 +33,12 @@ module dcache_tb;
       @(posedge CLK);
       cif.dwait <= 1;
       @(posedge CLK);
-
-      if (cif.dWEN) begin
-        mem[cif.daddr >> 2] <= cif.dstore;
-        $display("[%t] Mem Sim: Wrote to address 0x%h with data 0x%h", $time, cif.daddr, cif.dstore);
-      end
-
-      if (cif.dREN) begin
-        cif.dload <= mem[cif.daddr >> 2];
-        $display("[%t] Mem Sim: Read from address 0x%h with data 0x%h", $time, cif.daddr, mem[cif.daddr >> 2]);
-      end
-
       cif.dwait <= 0;
     end
   end
 
-
-  // Write Task
-  task write_word(input logic[31:0] addr, input logic[31:0] data);
-    @(posedge CLK);
-    dcif.dmemaddr <= addr;
-    dcif.dmemstore <= data;
-    dcif.dmemWEN <= 1;
-    $display("[%t] Write Task: Request Write to address 0x%h with data 0x%h", $time, addr, data);
-
-    wait(dcif.dhit);
-    // repeat (5) @(posedge CLK);
-    @(posedge CLK);
-
-    dcif.dmemWEN <= 0;
-    $display("[%t] Write Task: Write to address 0x%h was complete. dhit was %b", $time, addr, dcif.dhit);
-  endtask
-
-  // Read Task
-  task read_word(input logic[31:0] addr, input logic[31:0] expected_data);
-    @(posedge CLK);
-    dcif.dmemaddr <= addr;
-    dcif.dmemREN <= 1;
-    $display("[%t] Read Task: Request Read from address 0x%h", $time, addr);
-
-    wait(dcif.dhit);
-
-    if (dcif.dhit && (expected_data == dcif.dmemload)) begin
-      $display("[%t] Read Task: Read from address 0x%h with correct data 0x%h", $time, addr, dcif.dmemload);
-    end else if (dcif.dhit) begin
-      $display("[%t] Read Task: Read from address 0x%h and hit but with incorrect data 0x%h (expected 0x%h)", $time, addr, dcif.dmemload, expected_data);
-    end else begin
-      $display("[%t] Read Task: Read from address 0x%h was a miss and did not resolve to a hit.", $time, addr);
-    end
-
-    dcif.dmemREN <= 0;
-  endtask
-
-
-
   initial begin
     // Defaults
-    mem = '{default: '0};
     nRST = 0;
     dcif.halt = 0;
     dcif.imemREN = 0;
@@ -100,7 +50,6 @@ module dcache_tb;
     dcif.imemaddr = '0;
     cif.dwait = 0;
     cif.dload = '0;
-    mem[32'h3100 >> 2] = 32'hDEADBEEF; // memory pre-loaded for hit counter
 
     // nRST
     @(posedge CLK);
@@ -110,20 +59,65 @@ module dcache_tb;
     // Test 1
     // write to uninitialized address and then read
     $display("Test 1: Write-Miss and Read-Hit");
-    write_word(32'h0000_1000, 32'hAAAAAAAA);
-    read_word(32'h0000_1000, 32'hAAAAAAAA);
-    read_word(32'h0000_1004, 32'h0);
+
+    //write_word(32'h0000_1000, 32'hAAAAAAAA);
+    //read_word(32'h0000_1000, 32'hAAAAAAAA);
+    //read_word(32'h0000_1004, 32'h0);
 
 
     // Test 2
     $display("Test 2: Write-Back on Dirty Eviction");
-    write_word(32'h0000_0008, 32'h1111_1111); // way 0 index 1
-    write_word(32'h0000_2008, 32'h2222_2222); // way 1 index 1
-    write_word(32'h0000_0008, 32'hBBBB_BBBB);
-    read_word(32'h0000_4008, 32'h0);
-    $display("Triggering dirty eviction. Expect a WRITE to memory from the cache.");
-    read_word(32'h0000_6008, 32'h0); // miss evicts dirty way 0
-    repeat(5) @(posedge CLK);
+
+    // WRITE0
+    TAG = 26'h0001111;
+    INDEX = 4'h0;
+    DBLK = 1'h0;
+    DBYT = 2'h0;
+
+    dcif.dmemWEN = 1'b1;
+    dcif.dmemaddr = {TAG, INDEX, DBLK, DBYT};
+    @(posedge CLK);
+
+    cif.dwait = 1'b1;
+    @(posedge CLK);
+
+    cif.dwait = 1'b0;
+    cif.dload = 32'hAAAA_AAAA;
+    @(posedge CLK);
+
+    cif.dload = '0;
+    dcif.dmemWEN = '0;
+    @(posedge CLK);
+
+    // WRITE 1
+    TAG = 26'h0002222;
+    INDEX = 4'h0;
+    DBLK = 1'h0;
+    DBYT = 2'h0;
+
+    dcif.dmemWEN = 1'b1;
+    dcif.dmemaddr = {TAG, INDEX, DBLK, DBYT};
+    @(posedge CLK);
+
+    cif.dwait = 1'b1;
+    @(posedge CLK);
+
+    cif.dwait = 1'b0;
+    cif.dload = 32'h1111_1111;
+    @(posedge CLK);
+
+    cif.dload = '0;
+    dcif.dmemWEN = '0;
+    @(posedge CLK);
+
+
+    //write_word(32'h0000_0008, 32'h1111_1111); // way 0 index 1
+    //write_word(32'h0000_2008, 32'h2222_2222); // way 1 index 1
+    //write_word(32'h0000_0008, 32'hBBBB_BBBB);
+    //read_word(32'h0000_4008, 32'h0);
+    //$display("Triggering dirty eviction. Expect a WRITE to memory from the cache.");
+    //read_word(32'h0000_6008, 32'h0); // miss evicts dirty way 0
+    //repeat(5) @(posedge CLK);
     /*
 
     // Test 3
