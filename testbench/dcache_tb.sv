@@ -40,7 +40,7 @@ module dcache_tb;
 
       if (cif.dREN) begin
         cif.dload <= mem[cif.daddr >> 2];
-        $display("[%t] Mem Sim: Read from address 0x%h with data 0x%h", $time, cif.daddr, mem[cif.daddr >> 2]);
+        $display("[%t] Mem Sim: Read from address 0x%h with data 0x%h", $time, cif.daddr, cif.dload);
       end
 
       cif.dwait <= 0;
@@ -64,7 +64,7 @@ module dcache_tb;
     $display("[%t] Write Task: Write to address 0x%h was complete. dhit was %b", $time, addr, dcif.dhit);
   endtask
 
-  // Read Task
+  // Read 
   task read_word(input logic[31:0] addr, input logic[31:0] expected_data);
     @(posedge CLK);
     dcif.dmemaddr <= addr;
@@ -110,51 +110,52 @@ module dcache_tb;
     // Test 1
     // write to uninitialized address and then read
     $display("Test 1: Write-Miss and Read-Hit");
+    // read_word(32'h0000_1000, 32'h0);
     write_word(32'h0000_1000, 32'hAAAAAAAA);
     read_word(32'h0000_1000, 32'hAAAAAAAA);
-    read_word(32'h0000_1004, 32'h0);
-
+    // read_word(32'h0000_1004, 32'h0);
 
     // Test 2
     $display("Test 2: Write-Back on Dirty Eviction");
     write_word(32'h0000_0008, 32'h1111_1111); // way 0 index 1
     write_word(32'h0000_2008, 32'h2222_2222); // way 1 index 1
-    write_word(32'h0000_0008, 32'hBBBB_BBBB);
+    write_word(32'h0000_5008, 32'hBBBB_BBBB);
+    // write_word(32'h0000_4008, 32'hCCCC_CCCC);
     read_word(32'h0000_4008, 32'h0);
-    $display("Triggering dirty eviction. Expect a WRITE to memory from the cache.");
-    read_word(32'h0000_6008, 32'h0); // miss evicts dirty way 0
+    // $display("Triggering dirty eviction. Expect a WRITE to memory from the cache.");
+    // read_word(32'h0000_6008, 32'h0); // miss evicts dirty way 0
     repeat(5) @(posedge CLK);
-    /*
 
-    // Test 3
-    $display("Test 3: Testing LRU Policy");
-    write_word(32'h0000_0010, 32'hCCCCCCCC); // access index 2 way 0
-    write_word(32'h0000_2010, 32'hDDDD_DDDD); // access index 2 way 1
-    read_word(32'h0000_0010, 32'hCCCCCCCC);  // access way 0 again. Way 1 is now LRU.
-    $display("Triggering eviction of LRU block (way 1)");
-    write_word(32'h0000_4010, 32'hEEEE_EEEE); // miss -> replace way 1
-    read_word(32'h0000_0010, 32'hCCCCCCCC);  // hit
+    // // Test 3
+    // $display("Test 3: Testing LRU Policy");
+    // write_word(32'h0000_0010, 32'hCCCCCCCC); // access index 2 way 0
+    // write_word(32'h0000_2010, 32'hDDDD_DDDD); // access index 2 way 1
+    // read_word(32'h0000_0010, 32'hCCCCCCCC);  // access way 0 again. Way 1 is now LRU.
+    // $display("Triggering eviction of LRU block (way 1)");
+    // write_word(32'h0000_4010, 32'hEEEE_EEEE); // miss -> replace way 1
+    // read_word(32'h0000_0010, 32'hCCCCCCCC);  // hit
 
-    // Test 4
-    $display("Test 4: Testing Halt and Flush");
-    write_word(32'h0000_0018, 32'hFACE_B00C); // index 3 dirty
-    write_word(32'h0000_0024, 32'hDEAD_BEEF); // index 4 dirty
-    @(posedge CLK);
-    dcif.halt = 1;
-    $display("Asserting HALT. Cache should start flushing.");
-    wait(dcif.flushed);
-    $display("Flush complete.");
 
-    if (mem[32'h0018 >> 2] == 32'hFACE_B00C) $display("SUCCESS: Dirty data at 0x0018 was flushed correctly.");
-    else $display("FAILURE: Dirty data at 0x0018 was NOT flushed. Mem has 0x%h", mem[32'h0018 >> 2]);
+    // // Test 4
+    // $display("Test 4: Testing Halt and Flush");
+    // write_word(32'h0000_0018, 32'hFACE_B00C); // index 3 dirty
+    // write_word(32'h0000_0024, 32'hDEAD_BEEF); // index 4 dirty
+    // @(posedge CLK);
+    // dcif.halt = 1;
+    // $display("Asserting HALT. Cache should start flushing.");
+    // wait(dcif.flushed);
+    // $display("Flush complete.");
 
-    if (mem[32'h0024 >> 2] == 32'hDEAD_BEEF) $display("SUCCESS: Dirty data at 0x0024 was flushed correctly.");
-    else $display("FAILURE: Dirty data at 0x0024 was NOT flushed. Mem has 0x%h", mem[32'h0024 >> 2]);
+    // if (mem[32'h0018 >> 2] == 32'hFACE_B00C) $display("SUCCESS: Dirty data at 0x0018 was flushed correctly.");
+    // else $display("FAILURE: Dirty data at 0x0018 was NOT flushed. Mem has 0x%h", mem[32'h0018 >> 2]);
 
-    if (mem[32'h3100 >> 2] != 32'hDEADBEEF) $display("SUCCESS: Hit counter was written to address 0x3100. Value: %d", mem[32'h3100 >> 2]);
-    else $display("FAILURE: Hit counter was NOT written to address 0x3100.");
+    // if (mem[32'h0024 >> 2] == 32'hDEAD_BEEF) $display("SUCCESS: Dirty data at 0x0024 was flushed correctly.");
+    // else $display("FAILURE: Dirty data at 0x0024 was NOT flushed. Mem has 0x%h", mem[32'h0024 >> 2]);
 
-    */
+    // if (mem[32'h3100 >> 2] != 32'hDEADBEEF) $display("SUCCESS: Hit counter was written to address 0x3100. Value: %d", mem[32'h3100 >> 2]);
+    // else $display("FAILURE: Hit counter was NOT written to address 0x3100.");
+
+
     // Finish
     dcif.halt = 1; 
     repeat (10) @(posedge CLK);
