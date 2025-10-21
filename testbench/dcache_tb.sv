@@ -88,7 +88,7 @@ module dcache_tb;
 
   initial begin
     // Defaults
-    mem = '{default: '0};
+    mem = '0;
     nRST = 0;
     dcif.halt = 0;
     dcif.imemREN = 0;
