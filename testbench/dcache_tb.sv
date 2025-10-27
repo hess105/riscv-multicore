@@ -1,5 +1,9 @@
+`define USE_VIVADO
+
 `include "caches_if.vh"
 `include "datapath_cache_if.vh"
+`include "cpu_ram_if.vh"
+`include "cache_control_if.vh"
 `include "cpu_types_pkg.vh"
 
 `timescale 1 ns / 1 ns
@@ -11,40 +15,45 @@ module dcache_tb;
   always #(PERIOD/2) CLK = ~CLK;
 
   // Memory array (4096 Words)
-  logic [31:0] mem [4095:0];
+  // logic [31:0] mem [4095:0];
   // assign mem[31:0] = '0;
 
   // Interfaces
   caches_if cif();
+  caches_if cif1();
   datapath_cache_if dcif();
+  cpu_ram_if ramif();
+  cache_control_if ccif (
+    .cif0(cif),
+    .cif1(cif1)
+  );
+
+  logic [13:0] dbg_addr;
+  logic [31:0] dbg_data_out;
 
   // DUT
-  dcache DUT(CLK, nRST, dcif, cif);
+  dcache DUT(CLK, nRST, dcif, cif.dcache);
+  memory_control MEM_CTRL(CLK, nRST, ccif.cc);
+  ram RAM(CLK, nRST, dcif.halt, ramif.ram, dbg_addr, dbg_data_out);
 
-  // ##################
-  // Memory Simulation
-  // ##################
 
-  always @(posedge CLK) begin
-    if (cif.dREN || cif.dWEN ) begin
-      // simulate latency
-      cif.dwait <= 1;
-      @(posedge CLK);
-      cif.dwait <= 1;
-      @(posedge CLK);
+  always_comb begin
+    ramif.memREN = ccif.ramREN;
+    ramif.memWEN = ccif.ramWEN;
+    ramif.memaddr = ccif.ramaddr;
+    ramif.memstore = ccif.ramstore;
 
-      if (cif.dWEN) begin
-        mem[cif.daddr >> 2] <= cif.dstore;
-        $display("[%t] Mem Sim: Wrote to address 0x%h with data 0x%h", $time, cif.daddr, cif.dstore);
-      end
+    ccif.ramload  = ramif.ramload;
+    ccif.ramstate = ramif.ramstate;
 
-      if (cif.dREN) begin
-        cif.dload <= mem[cif.daddr >> 2];
-        $display("[%t] Mem Sim: Read from address 0x%h with data 0x%h", $time, cif.daddr, cif.dload);
-      end
-
-      cif.dwait <= 0;
-    end
+    cif1.iREN = 1'b0;
+    cif1.dREN = 1'b0;
+    cif1.dWEN = 1'b0;
+    cif1.dstore = '0;
+    cif1.iaddr = '0;
+    cif1.daddr = '0;
+    cif1.ccwrite = 1'b0;
+    cif1.cctrans = 1'b0;
   end
 
 
@@ -73,13 +82,12 @@ module dcache_tb;
 
     wait(dcif.dhit);
 
-    if (dcif.dhit && (expected_data == dcif.dmemload)) begin
+    if (expected_data == dcif.dmemload) begin
       $display("[%t] Read Task: Read from address 0x%h with correct data 0x%h", $time, addr, dcif.dmemload);
-    end else if (dcif.dhit) begin
-      $display("[%t] Read Task: Read from address 0x%h and hit but with incorrect data 0x%h (expected 0x%h)", $time, addr, dcif.dmemload, expected_data);
     end else begin
-      $display("[%t] Read Task: Read from address 0x%h was a miss and did not resolve to a hit.", $time, addr);
+      $display("[%t] Read Task: Read from address 0x%h but with wrong data 0x%h (expected: 0x%h).", $time, addr, dcif.dmemload, expected_data);
     end
+    @(posedge CLK);
 
     dcif.dmemREN <= 0;
   endtask
@@ -88,7 +96,6 @@ module dcache_tb;
 
   initial begin
     // Defaults
-    mem = '0;
     nRST = 0;
     dcif.halt = 0;
     dcif.imemREN = 0;
@@ -98,9 +105,7 @@ module dcache_tb;
     dcif.dmemstore = '0;
     dcif.dmemaddr = '0;
     dcif.imemaddr = '0;
-    cif.dwait = 0;
-    cif.dload = '0;
-    mem[32'h3100 >> 2] = 32'hDEADBEEF; // memory pre-loaded for hit counter
+    dbg_addr = '0;
 
     // nRST
     @(posedge CLK);
