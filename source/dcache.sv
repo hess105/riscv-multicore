@@ -55,7 +55,7 @@ import cpu_types_pkg::*;
 // Initalization
 // ##############
 
-state_t state, next_state;
+state_t state, next_state, old_state;
 
 dcache_frame [7:0] way0;
 dcache_frame [7:0] way1;
@@ -99,6 +99,7 @@ always_ff @(posedge CLK, negedge nRST) begin
         way1 <= '0;
         hit_count <= '0;
         state <= COMPARE;
+        old_state <= COMPARE;
         last_recently_used <= '0;
         idx <= '0;
     end else begin
@@ -108,6 +109,7 @@ always_ff @(posedge CLK, negedge nRST) begin
         state <= next_state;
         last_recently_used <= next_last_recently_used;
         idx <= next_idx;
+        old_state <= state;
 
         // Handle Write-Hits
         if (state == COMPARE && dcif.dmemWEN && dhit) begin
@@ -175,7 +177,7 @@ always_comb begin
                 end
             
             // Handle hit counting and LRU update on a hit
-            end else if (dhit) begin
+            end else if (dhit && (old_state != ALL0) && (dcif.dmemREN || dcif.dmemWEN)) begin
                 next_hit_count = hit_count + 1;
                 if (hit_way0) next_last_recently_used[daddr.idx] = 1'b1; // Way 1 is now LRU
                 if (hit_way1) next_last_recently_used[daddr.idx] = 1'b0; // Way 0 is now LRU
@@ -241,8 +243,11 @@ always_comb begin
 
     // Handle read-hits (Write-hits handled in always_ff block)
     if (state == COMPARE && dcif.dmemREN && dhit) begin
-        if (hit_way0) dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
-        else          dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
+        if (hit_way0) begin
+            dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
+        end else begin 
+            dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
+        end
     end
 
     case (state)
