@@ -91,7 +91,10 @@ module icache (
             FETCH: begin
                 // prompt memory controller for read
                 cif.iREN = 1'b1;
-                next_state = WAIT;
+                next_state = FETCH;
+                if (!cif.iwait) begin
+                    next_state = IDLE;
+                end
             end
             WAIT: begin
                 // memory controller has data 
@@ -121,7 +124,7 @@ module icache (
             current_state <= next_state;
             
             // write correct data into cache from ram when valid
-            if ((current_state == WAIT) && !cif.iwait) begin
+            if ((current_state == FETCH) && !cif.iwait) begin
                 cache_mem[index].valid <= 1'b1;
                 cache_mem[index].tag <= tag;
                 cache_mem[index].data <= cif.iload;

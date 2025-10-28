@@ -19,6 +19,8 @@ add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/flushed
 add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/dmemload
 add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/dmemstore
 add wave -noupdate -expand -group Datapath /system_tb/DUT/CPU/DP/dpif/dmemaddr
+add wave -noupdate /system_tb/DUT/CPU/DP/icache_stall
+add wave -noupdate /system_tb/DUT/CPU/DP/dcache_stall
 add wave -noupdate -group {Control Unit} /system_tb/DUT/CPU/DP/cuif/instr
 add wave -noupdate -group {Control Unit} /system_tb/DUT/CPU/DP/cuif/Jump
 add wave -noupdate -group {Control Unit} /system_tb/DUT/CPU/DP/cuif/Jalr
@@ -50,47 +52,47 @@ add wave -noupdate -group ALU /system_tb/DUT/CPU/DP/auif/aluop
 add wave -noupdate -group ALU /system_tb/DUT/CPU/DP/auif/a
 add wave -noupdate -group ALU /system_tb/DUT/CPU/DP/auif/b
 add wave -noupdate -group ALU /system_tb/DUT/CPU/DP/auif/out
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/CPUS
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/iwait
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/dwait
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/iREN
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/dREN
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/dWEN
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/iload
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/dload
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/dstore
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/iaddr
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/daddr
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/ramWEN
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/ramREN
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/ramstate
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/ramaddr
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/ramstore
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/CC/ccif/ramload
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/state
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_state
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/way0
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/way1
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/last_recently_used
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_last_recently_used
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/daddr
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/hit_way0
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/hit_way1
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/dhit
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/hit_count
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_hit_count
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/idx
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_idx
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/evict_way1
-add wave -noupdate -expand -group Dcache /system_tb/DUT/CPU/CM/DCACHE/victim_dirty
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/current_state
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/next_state
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/cache_mem
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/cache_output
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/addr
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/index
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/tag
-add wave -noupdate -expand -group Icache /system_tb/DUT/CPU/CM/ICACHE/bytoff
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/CPUS
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/iwait
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/dwait
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/iREN
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/dREN
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/dWEN
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/iload
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/dload
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/dstore
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/iaddr
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/daddr
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/ramWEN
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/ramREN
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/ramstate
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/ramaddr
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/ramstore
+add wave -noupdate -group CCIF /system_tb/DUT/CPU/CC/ccif/ramload
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/state
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_state
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/way0
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/way1
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/last_recently_used
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_last_recently_used
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/daddr
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/hit_way0
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/hit_way1
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/dhit
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/hit_count
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_hit_count
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/idx
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/next_idx
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/evict_way1
+add wave -noupdate -group Dcache /system_tb/DUT/CPU/CM/DCACHE/victim_dirty
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/current_state
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/next_state
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/cache_mem
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/cache_output
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/addr
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/index
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/tag
+add wave -noupdate -group Icache /system_tb/DUT/CPU/CM/ICACHE/bytoff
 add wave -noupdate -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/rd
 add wave -noupdate -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/instr
 add wave -noupdate -group {Hazard Unit} /system_tb/DUT/CPU/DP/huif/MemRead
@@ -173,8 +175,13 @@ add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP/mewb/rd_out
 add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP/mewb/RegWrite_out
 add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP/mewb/MemToReg_out
 add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP/mewb/PcToReg_out
+add wave -noupdate -group RAM /system_tb/DUT/RAM/halt
+add wave -noupdate -group RAM /system_tb/DUT/RAM/dbg_addr
+add wave -noupdate -group RAM /system_tb/DUT/RAM/dbg_data_out
+add wave -noupdate -group RAM /system_tb/DUT/RAM/rstate
+add wave -noupdate -group RAM /system_tb/DUT/RAM/mem
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {0 ps} 0}
+WaveRestoreCursors {{Cursor 1} {1635963 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -190,4 +197,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {0 ps} {357724 ps}
+WaveRestoreZoom {1573968 ps} {1931692 ps}

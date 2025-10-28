@@ -181,7 +181,7 @@ module datapath (
   // logic all_stall;
   // assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
   assign dcache_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
-  assign icache_stall = dpif.halt || !dpif.ihit;
+  assign icache_stall = dpif.halt || (!dpif.ihit && dpif.imemREN);
 
   assign pcif.pcEN = huif.PCWrite && ~icache_stall && ~dcache_stall && ~dpif.halt;
 
@@ -315,7 +315,7 @@ module datapath (
   assign dpif.dmemstore = exme.rdat2_out;
   assign dpif.dmemaddr  = exme.ALUOut_out;
 
-  assign dpif.imemREN = ~dpif.halt && ~icache_stall;
+  assign dpif.imemREN = ~dpif.halt; // && ~icache_stall;
   assign dpif.imemaddr = pcif.pc;
 
   // ##############
