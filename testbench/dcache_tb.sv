@@ -38,10 +38,10 @@ module dcache_tb;
 
 
   always_comb begin
-    ramif.memREN = ccif.ramREN;
-    ramif.memWEN = ccif.ramWEN;
-    ramif.memaddr = ccif.ramaddr;
-    ramif.memstore = ccif.ramstore;
+    ramif.ramREN = ccif.ramREN;
+    ramif.ramWEN = ccif.ramWEN;
+    ramif.ramaddr = ccif.ramaddr;
+    ramif.ramstore = ccif.ramstore;
 
     ccif.ramload  = ramif.ramload;
     ccif.ramstate = ramif.ramstate;
@@ -115,7 +115,7 @@ module dcache_tb;
     // Test 1
     // write to uninitialized address and then read
     $display("Test 1: Write-Miss and Read-Hit");
-    // read_word(32'h0000_1000, 32'h0);
+    read_word(32'h0000_1000, 32'h0);
     write_word(32'h0000_1000, 32'hAAAAAAAA);
     read_word(32'h0000_1000, 32'hAAAAAAAA);
     // read_word(32'h0000_1004, 32'h0);
