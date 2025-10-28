@@ -10,7 +10,8 @@ typedef enum logic [3:0]{
     FLUSH0,
     FLUSH1,
     HITCNT,
-    FULLSTOP
+    FULLSTOP,
+    FLUSH2
 } state_t;
 
 module dcache (
@@ -58,8 +59,8 @@ state_t state, next_state;
 
 dcache_frame [7:0] way0;
 dcache_frame [7:0] way1;
-dcache_frame way0_write;
-dcache_frame way1_write;
+// dcache_frame way0_write;
+// dcache_frame way1_write;
 
 // Last recently used way to determine which one to get rid of if we need too
 // 0 is way0 used last
@@ -82,7 +83,12 @@ logic [3:0] idx, next_idx;
 
 assign hit_way0 = ((daddr.tag == way0[daddr.idx].tag) && (way0[daddr.idx].valid));
 assign hit_way1 = ((daddr.tag == way1[daddr.idx].tag) && (way1[daddr.idx].valid));
-assign dhit = hit_way0 || hit_way1;
+assign dhit = (hit_way0 || hit_way1) && (dcif.dmemREN || dcif.dmemWEN);
+
+logic evict_way1;
+assign evict_way1 = last_recently_used[daddr.idx]; // 0=evict way0, 1=evict way1
+logic victim_dirty;
+assign victim_dirty = evict_way1 ? way1[daddr.idx].dirty : way0[daddr.idx].dirty;
 
 // #######################
 // Primary Register Block
@@ -93,15 +99,56 @@ always_ff @(posedge CLK, negedge nRST) begin
         way1 <= '0;
         hit_count <= '0;
         state <= COMPARE;
-        last_recently_used <= '1;
+        last_recently_used <= '0;
         idx <= '0;
     end else begin
-        way0[daddr.idx] <= way0_write;
-        way1[daddr.idx] <= way1_write;
+        // way0[daddr.idx] <= way0_write;
+        // way1[daddr.idx] <= way1_write;
         hit_count <= next_hit_count;
         state <= next_state;
         last_recently_used <= next_last_recently_used;
         idx <= next_idx;
+
+        // Handle Write-Hits
+        if (state == COMPARE && dcif.dmemWEN && dhit) begin
+            if (hit_way0) begin
+                way0[daddr.idx].data[daddr.blkoff] <= dcif.dmemstore;
+                way0[daddr.idx].dirty <= 1'b1;
+            end else if (hit_way1) begin
+                way1[daddr.idx].data[daddr.blkoff] <= dcif.dmemstore;
+                way1[daddr.idx].dirty <= 1'b1;
+            end
+        end
+
+        // Handle allocation
+        if (state == ALL0 && ~cif.dwait) begin
+            if (evict_way1) way1[daddr.idx].data[0] <= cif.dload;
+            else            way0[daddr.idx].data[0] <= cif.dload;
+        end
+        
+        // Handle allocation 
+        if (state == ALL1 && ~cif.dwait) begin
+            if (evict_way1) begin
+                way1[daddr.idx].data[1] <= cif.dload;
+                way1[daddr.idx].tag <= daddr.tag;
+                way1[daddr.idx].valid <= 1'b1;
+                way1[daddr.idx].dirty <= 1'b0; 
+            end else begin
+                way0[daddr.idx].data[1] <= cif.dload;
+                way0[daddr.idx].tag <= daddr.tag;
+                way0[daddr.idx].valid <= 1'b1;
+                way0[daddr.idx].dirty <= 1'b0;
+            end
+        end
+        
+        // Handle Flush
+        if (state == FLUSH2 && ~cif.dwait) begin
+            if(way0[idx].dirty) begin 
+                 way0[idx].dirty <= 1'b0; 
+            end else if (way1[idx].dirty) begin 
+                 way1[idx].dirty <= 1'b0;
+            end
+        end
     end
 end
 
@@ -110,6 +157,8 @@ always_comb begin
     // Default Values
     next_state = state;
     next_idx = idx;
+    next_last_recently_used = last_recently_used;
+    next_hit_count = hit_count;
 
     // Start actual transition decisions
     unique casez (state)
@@ -117,10 +166,19 @@ always_comb begin
         COMPARE: begin
             if (dcif.halt) begin
                 next_state = FLUSH0;
-            end else if (~dhit && (way0_write.dirty || way1_write.dirty)) begin
-                next_state = WB0;
-            end else if (~dhit && ~(way0_write.dirty || way1_write.dirty)) begin
-                next_state = ALL0;
+                next_idx = '0; // Start flush from index 0
+            end else if ((dcif.dmemREN || dcif.dmemWEN) && !dhit) begin
+                if (victim_dirty) begin
+                    next_state = WB0;
+                end else begin
+                    next_state = ALL0;
+                end
+            
+            // Handle hit counting and LRU update on a hit
+            end else if (dhit) begin
+                next_hit_count = hit_count + 1;
+                if (hit_way0) next_last_recently_used[daddr.idx] = 1'b1; // Way 1 is now LRU
+                if (hit_way1) next_last_recently_used[daddr.idx] = 1'b0; // Way 0 is now LRU
             end
         end
 
@@ -135,17 +193,22 @@ always_comb begin
         FLUSH0: begin
             if (idx == 8) begin
                 next_state = HITCNT;
-            end else if (idx < 8) begin
-                if (way0[idx[2:0]].dirty || way1[idx[2:0]].dirty) begin
-                    next_state = cif.dwait ? FLUSH0: FLUSH1;
-                end else begin
-                    next_idx = idx + 1;
-                end
+            end else if (way0[idx].dirty || way1[idx].dirty) begin
+                next_state = FLUSH1;
+            end else begin
+                next_idx = idx + 1;
             end
         end
         
         FLUSH1: begin
-            if (~cif.dwait) next_state = FLUSH0;
+            if (~cif.dwait) next_state = FLUSH2;
+        end
+
+        FLUSH2: begin 
+            if (~cif.dwait) begin
+                next_idx = idx + 1; 
+                next_state = FLUSH0;
+            end
         end
         
         HITCNT: if (~cif.dwait) next_state = FULLSTOP;
@@ -162,138 +225,82 @@ end
 
 always_comb begin
 
-    // Way 0 Initial Write Definitions
-    way0_write.valid = way0[daddr.idx].valid;
-    way0_write.dirty = way0[daddr.idx].dirty;
-    way0_write.tag = way0[daddr.idx].tag;
-    way0_write.data[0] = way0[daddr.idx].data[0];
-    way0_write.data[1] = way0[daddr.idx].data[1];
-
-    // Way 1 Initial Write Definitions
-    way1_write.valid = way1[daddr.idx].valid;
-    way1_write.dirty = way1[daddr.idx].dirty;
-    way1_write.tag = way1[daddr.idx].tag;
-    way1_write.data[0] = way1[daddr.idx].data[0];
-    way1_write.data[1] = way1[daddr.idx].data[1];
-
-    // Other initial values
-    dcif.dhit = '0;
+    dcif.dhit = dhit;
     dcif.dmemload = '0;
+    dcif.flushed = 1'b0;
+    
     cif.dstore = '0;
     cif.daddr = '0;
-    cif.dWEN = '0;
-    cif.dREN = '0;
-    next_hit_count = hit_count;
-    next_last_recently_used = last_recently_used;
+    cif.dWEN = 1'b0;
+    cif.dREN = 1'b0;
+
+    // Handle read-hits (Write-hits handled in always_ff block)
+    if (state == COMPARE && dcif.dmemREN && dhit) begin
+        if (hit_way0) dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
+        else          dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
+    end
 
     case (state)
-        COMPARE: begin
-            if (dcif.halt) begin
-                next_hit_count = hit_count;
-            end else if (dcif.dmemREN) begin
-                if (hit_way0) begin
-                    dcif.dhit = 1'b1;
-                    dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
-                    next_last_recently_used[daddr.idx] = 1'b0;
-                    next_hit_count = hit_count + 1;
-                end else if (hit_way1) begin
-                    dcif.dhit = 1'b1;
-                    dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
-                    next_last_recently_used[daddr.idx] = 1'b1;
-                    next_hit_count = hit_count + 1;
-                end
-            end else if (dcif.dmemWEN) begin
-                if (hit_way0) begin
-                    dcif.dhit = 1'b1;
-                    way0_write.dirty = 1'b1;
-                    next_last_recently_used[daddr.idx] = 1'b0;
-                    next_hit_count = hit_count + 1;
-                    way0_write.data[daddr.blkoff] = dcif.dmemstore;
-                end else if (hit_way1) begin
-                    dcif.dhit = 1'b1;
-                    way1_write.dirty = 1'b1;
-                    next_last_recently_used[daddr.idx] = 1'b1;
-                    next_hit_count = hit_count + 1;
-                    way1_write.data[daddr.blkoff] = dcif.dmemstore;
-                end
-            end
-        end
 
         WB0: begin
             cif.dWEN = 1'b1;
-            if (last_recently_used[daddr.idx]) begin
-                cif.daddr = {way0[daddr.idx].tag, daddr.idx, 3'b000};
-                cif.dstore = way0[daddr.idx].data[0];
-            end else begin
-                cif.daddr = {way1[daddr.idx].tag, daddr.idx, 3'b000};
+            if (evict_way1) begin
+                cif.daddr = {way1[daddr.idx].tag, daddr.idx, 1'b0, 2'b00};
                 cif.dstore = way1[daddr.idx].data[0];
+            end else begin
+                cif.daddr = {way0[daddr.idx].tag, daddr.idx, 1'b0, 2'b00};
+                cif.dstore = way0[daddr.idx].data[0];
             end
         end
         WB1: begin
             cif.dWEN = 1'b1;
-            if (last_recently_used[daddr.idx]) begin
-                cif.daddr = {way0[daddr.idx].tag, daddr.idx, 3'b100};
-                cif.dstore = way0[daddr.idx].data[1];
-            end else begin
-                cif.daddr = {way1[daddr.idx].tag, daddr.idx, 3'b100};
+            if (evict_way1) begin
+                cif.daddr = {way1[daddr.idx].tag, daddr.idx, 1'b1, 2'b00};
                 cif.dstore = way1[daddr.idx].data[1];
+            end else begin
+                cif.daddr = {way0[daddr.idx].tag, daddr.idx, 1'b1, 2'b00};
+                cif.dstore = way0[daddr.idx].data[1];
             end
         end
         ALL0: begin
             cif.dREN = 1'b1;
-            cif.daddr = {daddr.tag, daddr.idx, 3'b000};
-            if (last_recently_used[daddr.idx]) begin
-                way0_write.data[0] = cif.dload; // assign data0 in way0 to dload
-            end else begin
-                way1_write.data[0] = cif.dload; // assign data0 in way1 to dload
-            end
+            cif.daddr = {daddr.tag, daddr.idx, 1'b0, 2'b00};
         end
         ALL1: begin
             cif.dREN = 1'b1;
-            cif.daddr = {daddr.tag, daddr.idx, 3'b100};
-            if (last_recently_used[daddr.idx]) begin
-                if (~cif.dwait) begin
-                    way0_write.data[1] = cif.dload; // assign data1 in way0 to dload
-                    way0_write.tag = daddr.tag ; // update tag
-                    way0_write.valid = 1'b1; // update valid bit
-                    way0_write.dirty = 1'b0; // update dirty bit
-                end
-            end else begin
-                if (~cif.dwait) begin
-                    way1_write.data[1] = cif.dload; // assign data1 in way1 to dload
-                    way1_write.tag = daddr.tag; // update tag
-                    way1_write.valid = 1'b1; // update valid bit
-                    way1_write.dirty = 1'b0; // update dirty bit
-                end
-            end
+            cif.daddr = {daddr.tag, daddr.idx, 1'b1, 2'b00};
         end
 
         FLUSH0: begin
-            cif.dWEN = 1'b1;
-            if (way0[idx[2:0]].dirty) begin
-                cif.daddr = {way0[idx[2:0]].tag, idx[2:0], 3'b000};
-                cif.dstore = way0[idx[2:0]].data[0];
-            end else if (way1[idx[2:0]].dirty) begin
-                cif.daddr = {way1[idx[2:0]].tag, idx[2:0], 3'b000};
-                cif.dstore = way1[idx[2:0]].data[0];
-            end
+
 		end
 
         FLUSH1: begin
             cif.dWEN = 1'b1;
-            if (way0[idx[2:0]].dirty) begin
-                cif.daddr = {way0[idx[2:0]].tag, idx[2:0], 3'b100};
-                cif.dstore = way0[idx[2:0]].data[1];
-            end else if (way1[idx[2:0]].dirty) begin
-                cif.daddr = {way1[idx[2:0]].tag, idx[2:0], 3'b100};
-                cif.dstore = way1[idx[2:0]].data[1];
+            if (way0[idx].dirty) begin
+                cif.daddr = {way0[idx].tag, idx, 1'b0, 2'b00};
+                cif.dstore = way0[idx].data[0];
+            end else if (way1[idx].dirty) begin
+                cif.daddr = {way1[idx].tag, idx, 1'b0, 2'b00};
+                cif.dstore = way1[idx].data[0];
             end
 		end
 
+        FLUSH2: begin // Write word 1
+            cif.dWEN = 1'b1;
+            if (way0[idx].dirty) begin
+                cif.daddr = {way0[idx].tag, idx, 1'b1, 2'b00};
+                cif.dstore = way0[idx].data[1];
+            end else if (way1[idx].dirty) begin
+                cif.daddr = {way1[idx].tag, idx, 1'b1, 2'b00};
+                cif.dstore = way1[idx].data[1];
+            end
+        end
+
         HITCNT: begin
 			cif.dWEN = 1'b1;
-			cif.daddr = 32'h00003100;
-			cif.dstore = hit_count; 
+            cif.daddr = 32'h00003100;
+            cif.dstore = hit_count; 
 		end
 
         FULLSTOP: begin
