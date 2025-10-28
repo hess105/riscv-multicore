@@ -206,8 +206,13 @@ always_comb begin
 
         FLUSH2: begin 
             if (~cif.dwait) begin
-                next_idx = idx + 1; 
-                next_state = FLUSH0;
+                // next_idx = idx + 1; 
+                if (way0[idx].dirty || way1[idx].dirty) begin
+                    next_state = FLUSH1;
+                end else begin
+                    next_idx = idx + 1;
+                    next_state = FLUSH0;
+                end
             end
         end
         
@@ -278,10 +283,10 @@ always_comb begin
         FLUSH1: begin
             cif.dWEN = 1'b1;
             if (way0[idx].dirty) begin
-                cif.daddr = {way0[idx].tag, idx, 1'b0, 2'b00};
+                cif.daddr = {way0[idx].tag, idx[2:0], 1'b0, 2'b00};
                 cif.dstore = way0[idx].data[0];
             end else if (way1[idx].dirty) begin
-                cif.daddr = {way1[idx].tag, idx, 1'b0, 2'b00};
+                cif.daddr = {way1[idx].tag, idx[2:0], 1'b0, 2'b00};
                 cif.dstore = way1[idx].data[0];
             end
 		end
@@ -289,10 +294,10 @@ always_comb begin
         FLUSH2: begin // Write word 1
             cif.dWEN = 1'b1;
             if (way0[idx].dirty) begin
-                cif.daddr = {way0[idx].tag, idx, 1'b1, 2'b00};
+                cif.daddr = {way0[idx].tag, idx[2:0], 1'b1, 2'b00};
                 cif.dstore = way0[idx].data[1];
             end else if (way1[idx].dirty) begin
-                cif.daddr = {way1[idx].tag, idx, 1'b1, 2'b00};
+                cif.daddr = {way1[idx].tag, idx[2:0], 1'b1, 2'b00};
                 cif.dstore = way1[idx].data[1];
             end
         end
