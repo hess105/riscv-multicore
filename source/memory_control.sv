@@ -19,6 +19,7 @@ module memory_control (
   // type import
   import cpu_types_pkg::*;
 
+  /*
   always_comb begin
 
     ccif.iwait = 1'b1;
@@ -75,6 +76,17 @@ module memory_control (
     end
 
   end
+  */
+
+  assign ccif.iwait = ~(ccif.iREN && ~ccif.dWEN && ~ccif.dREN && ccif.ramstate == ACCESS);
+  assign ccif.dwait = ~((ccif.dWEN || ccif.dREN) && ccif.ramstate == ACCESS);
+  assign ccif.iload = (ccif.iREN == 1)? ccif.ramload :'0;
+  assign ccif.dload = ccif.ramload;
+
+  assign ccif.ramstore = ccif.dstore;
+  assign ccif.ramWEN = ccif.dWEN;
+  assign ccif.ramaddr = (ccif.dREN == 1 || ccif.dWEN == 1)? ccif.daddr : ccif.iaddr;
+  assign ccif.ramREN = (ccif.dREN | ccif.iREN) & ~ccif.dWEN;
 
   // number of cpus for cc
   parameter CPUS = 1;

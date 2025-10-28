@@ -48,7 +48,7 @@ module datapath (
 
   hazard_unit_if huif();
   forward_unit_if fuif();
-
+  
   // #############
   // Setup Modules
   // ##############
@@ -78,9 +78,6 @@ module datapath (
 
   logic redirect_raw, redirect_valid;
   word_t redirect_target, target_raw;
-
-  logic dcache_stall;
-  logic icache_stall;
 
   // ##############################
   // PIPELINE REGISTER ASSIGNMENTS
@@ -178,12 +175,10 @@ module datapath (
   assign huif.Branch = exme.Branch_out;
   assign huif.branch_taken = exme.Branch_Taken_out;
 
-  // logic all_stall;
-  // assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
-  assign dcache_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
-  assign icache_stall = dpif.halt || (!dpif.ihit && dpif.imemREN);
+  logic all_stall;
+  assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
 
-  assign pcif.pcEN = huif.PCWrite && ~icache_stall && ~dcache_stall && ~dpif.halt;
+  assign pcif.pcEN = huif.PCWrite & dpif.ihit & ~all_stall & ~dpif.halt;
 
   // ############################
   // FORWARDING UNIT CONNECTIONS
@@ -295,13 +290,13 @@ module datapath (
   // Persist flush through stalls by OR-ing in redirect_valid as well as raw redirect
   wire jump_or_flush = huif.jumping | redirect_raw | redirect_valid;
 
-  assign ifid.enable = ~icache_stall && ~dcache_stall && ~ifid.halt_out && huif.ifidWEN;
+  assign ifid.enable = ~all_stall & ~ifid.halt_out & huif.ifidWEN;
   assign ifid.flush  = jump_or_flush;
 
-  assign idex.enable = ~dcache_stall && ~idex.halt_out;
+  assign idex.enable = ~all_stall & ~idex.halt_out;
   assign idex.flush  = jump_or_flush;
 
-  assign exme.enable = ~exme.halt_out && ~dcache_stall;
+  assign exme.enable = ~exme.halt_out & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
   assign exme.flush  = jump_or_flush;
 
   assign mewb.enable = ~mewb.halt_out;
@@ -314,9 +309,6 @@ module datapath (
   assign dpif.dmemWEN   = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;
   assign dpif.dmemaddr  = exme.ALUOut_out;
-
-  assign dpif.imemREN = ~dpif.halt; // && ~icache_stall;
-  assign dpif.imemaddr = pcif.pc;
 
   // ##############
   // HALT Handling
@@ -332,7 +324,10 @@ module datapath (
   end
 
   always_comb begin
-    next_halt = mewb.halt_out | dpif.halt;
+    next_halt = mewb.halt_out;
   end
+
+  assign dpif.imemREN  = ~(dpif.halt | next_halt);
+  assign dpif.imemaddr = pcif.pc;
 
 endmodule

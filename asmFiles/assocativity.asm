@@ -8,7 +8,7 @@ org   0x0000
 // We will write to index0
 
 // Write DEAD_BEEF to way0
-addi t0, t0, 0x00002000 // store address
+addi t0, t0, 0x00003000 // store address
 addi t1, t1, 0xAAA
 
 sw t1, 0(t0) // store
