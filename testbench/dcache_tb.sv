@@ -59,17 +59,9 @@ module dcache_tb;
   task write_ram_direct(input logic[31:0] addr, input logic[31:0] data);
       @(posedge CLK);
       $display("[%0t ns] TB_DIRECT: Writing RAM Addr 0x%h = 0x%h", $time, addr, data);
-      // Use force if direct write ports are not available:
       force RAM.mem[addr >> 2] = data;
-      @(posedge CLK); // Allow one cycle for write
+      @(posedge CLK);
       release RAM.mem[addr >> 2];
-      // If ram.sv had debug write ports:
-      // ram_direct_addr <= addr;
-      // ram_direct_store <= data;
-      // ram_direct_wen <= 1;
-      // wait (ramif.ramstate == ACCESS); // Wait for RAM to accept write
-      // @(posedge CLK);
-      // ram_direct_wen <= 0;
   endtask
 
   task read_ram_direct(input logic[31:0] addr, output logic[31:0] data);
