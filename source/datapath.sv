@@ -290,11 +290,11 @@ module datapath (
   // Persist flush through stalls by OR-ing in redirect_valid as well as raw redirect
   wire jump_or_flush = huif.jumping | redirect_raw | redirect_valid;
 
-  assign ifid.enable = ~all_stall & ~ifid.halt_out & huif.ifidWEN;
+  assign ifid.enable = ~all_stall & ~ifid.halt_out & huif.ifidWEN & dpif.ihit;
   assign ifid.flush  = jump_or_flush;
 
   assign idex.enable = ~all_stall & ~idex.halt_out;
-  assign idex.flush  = jump_or_flush;
+  assign idex.flush  = jump_or_flush | ~dpif.ihit;
 
   assign exme.enable = ~exme.halt_out & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
   assign exme.flush  = jump_or_flush;
