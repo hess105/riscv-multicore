@@ -296,10 +296,10 @@ module datapath (
   assign idex.enable = ~all_stall & ~idex.halt_out;
   assign idex.flush  = jump_or_flush | ~dpif.ihit;
 
-  assign exme.enable = ~exme.halt_out & (dpif.dhit || ~(exme.MemRead_out || exme.MemWrite_out));
+  assign exme.enable = ~exme.halt_out & ~all_stall;
   assign exme.flush  = jump_or_flush;
 
-  assign mewb.enable = ~mewb.halt_out;
+  assign mewb.enable = ~mewb.halt_out & ~all_stall;
   assign mewb.flush  = 1'b0;
 
   // ###############################
