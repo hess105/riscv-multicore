@@ -16,7 +16,8 @@ typedef enum logic [3:0]{
 module dcache (
     input  logic CLK, nRST,
     datapath_cache_if.dcache dcif,
-    caches_if.dcache        cif
+    caches_if.dcache        cif,
+    input logic ihit
 );
 
 import cpu_types_pkg::*;
@@ -181,6 +182,9 @@ always_comb begin
   endcase
 end
 
+logic new_access;
+logic both_hit;
+
 // outputs / write data
 always_comb begin
   // defaults at selected write index
@@ -196,7 +200,6 @@ always_comb begin
   way1_write.data[0] = way1[widx].data[0];
   way1_write.data[1] = way1[widx].data[1];
 
-  // bus defaults
   dcif.dhit      = 1'b0;
   dcif.dmemload  = '0;
   dcif.flushed   = 1'b0;
@@ -213,32 +216,48 @@ always_comb begin
 
   unique case (state)
     // count hits in COMPARE (loads and stores)
+    // Only increment hit_count when both ihit and dhit are 1, and there's a new access
     COMPARE: begin
         next_daddr_l = daddr;
-      if (dcif.dmemREN) begin
-        if (hit_way0) begin
-          dcif.dhit     = 1'b1;
-          dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
-          next_last_recently_used[daddr.idx] = 1'b0;
-          next_hit_count = hit_count + 1;
-        end else if (hit_way1) begin
-          dcif.dhit     = 1'b1;
-          dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
-          next_last_recently_used[daddr.idx] = 1'b1;
+        
+        // New access if address changed or no active request (address reset happens when no request)
+        new_access = (daddr != daddr_l);
+        
+        // Both caches hit when there's a request AND dcache hits AND icache hits
+        both_hit = (dcif.dmemREN || dcif.dmemWEN) && dhit && ihit;
+        
+      if (dcif.dmemREN && hit_way0) begin
+        dcif.dhit     = 1'b1;
+        dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
+        next_last_recently_used[daddr.idx] = 1'b0;
+        // Only increment once per access when both caches hit
+        if (both_hit && new_access) begin
           next_hit_count = hit_count + 1;
         end
-      end else if (dcif.dmemWEN) begin
-        if (hit_way0) begin
-          dcif.dhit = 1'b1;
-          way0_write.dirty = 1'b1;
-          way0_write.data[daddr.blkoff] = dcif.dmemstore;
-          next_last_recently_used[daddr.idx] = 1'b0;
+      end else if (dcif.dmemREN && hit_way1) begin
+        dcif.dhit     = 1'b1;
+        dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
+        next_last_recently_used[daddr.idx] = 1'b1;
+        // Only increment once per access when both caches hit
+        if (both_hit && new_access) begin
           next_hit_count = hit_count + 1;
-        end else if (hit_way1) begin
-          dcif.dhit = 1'b1;
-          way1_write.dirty = 1'b1;
-          way1_write.data[daddr.blkoff] = dcif.dmemstore;
-          next_last_recently_used[daddr.idx] = 1'b1;
+        end
+      end else if (dcif.dmemWEN && hit_way0) begin
+        dcif.dhit = 1'b1;
+        way0_write.dirty = 1'b1;
+        way0_write.data[daddr.blkoff] = dcif.dmemstore;
+        next_last_recently_used[daddr.idx] = 1'b0;
+        // Only increment once per access when both caches hit
+        if (both_hit && new_access) begin
+          next_hit_count = hit_count + 1;
+        end
+      end else if (dcif.dmemWEN && hit_way1) begin
+        dcif.dhit = 1'b1;
+        way1_write.dirty = 1'b1;
+        way1_write.data[daddr.blkoff] = dcif.dmemstore;
+        next_last_recently_used[daddr.idx] = 1'b1;
+        // Only increment once per access when both caches hit
+        if (both_hit && new_access) begin
           next_hit_count = hit_count + 1;
         end
       end
@@ -284,7 +303,6 @@ always_comb begin
       cif.dREN  = 1'b1;
       cif.daddr = {m_tag, m_idx, 3'b100};
       if (~cif.dwait) begin
-        next_hit_count = hit_count - 1;
         if (m_victim_is_way0) begin
           way0_write.data[1] = cif.dload;
           way0_write.tag     = m_tag;
@@ -314,11 +332,6 @@ always_comb begin
 
     // sweep dirty
     FLUSH0: begin
-
-      if (next_hit_count < 0) begin
-        next_hit_count = '0;
-      end
-
       if (way0[idx[2:0]].dirty) begin
         cif.dWEN  = 1'b1;
         cif.daddr = {way0[idx[2:0]].tag, idx[2:0], 3'b000};
@@ -346,7 +359,7 @@ always_comb begin
     HITCNT: begin
       cif.dWEN  = 1'b1;
       cif.daddr = 32'h00003100;
-      cif.dstore= '0; //hit_count;
+      cif.dstore= hit_count;
     end
 
     FULLSTOP: dcif.flushed = 1'b1;
