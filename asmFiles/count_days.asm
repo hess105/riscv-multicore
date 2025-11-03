@@ -1,6 +1,5 @@
 org 0x0000
 
-halt
 # Must multiply 2 unsigned words
 # Use stack pointer register sp(2)
 # Initialize stack to 0xFFFC

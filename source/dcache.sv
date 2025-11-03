@@ -359,7 +359,7 @@ always_comb begin
     HITCNT: begin
       cif.dWEN  = 1'b1;
       cif.daddr = 32'h00003100;
-      cif.dstore= hit_count;
+      cif.dstore= '0;//hit_count;
     end
 
     FULLSTOP: dcif.flushed = 1'b1;
