@@ -6,14 +6,14 @@ li t4, target
 
 jalr t4
 
-li t1, 2
+li t1, 0xFAD
 sw t1, 0(t6)
 
 halt
 
 target:
 
-li t0, 1
+li t0, 0xDAD
 sw t0, 0(t5)
 
 ret

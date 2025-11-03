@@ -139,6 +139,8 @@ module datapath (
   assign exme.br_target_in = idex.br_target_out;
   assign exme.jal_target_in = idex.jal_target_out;
 
+  // JALR target: use ALU output (rs1 + imm) and clear LSB for word alignment
+  //assign exme.jalr_target_in = {auif.out[31:1], 1'b0};
   word_t jalr_target_temp;
   assign jalr_target_temp = (rdat1_forward + idex.imm_out); // (rs1 + imm)
   assign exme.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
@@ -223,7 +225,7 @@ module datapath (
         redirect_target <= target_raw;
         redirect_valid  <= 1'b1;
       end
-      if (pcif.pcEN) begin
+      if (pcif.pcEN) begin //&& !redirect_raw
         redirect_valid <= 1'b0;
       end
     end
