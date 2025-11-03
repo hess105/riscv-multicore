@@ -17,11 +17,14 @@ module dcache (
     input  logic CLK, nRST,
     datapath_cache_if.dcache dcif,
     caches_if.dcache        cif,
-    input logic ihit
+    input  logic            ihit    // <-- remove this line if your current dcache.sv has no ihit port
 );
 
 import cpu_types_pkg::*;
 
+// ------------------------------------------------------------
+// State, arrays, and context (unchanged from your version)
+// ------------------------------------------------------------
 state_t state, next_state;
 
 dcache_frame [7:0] way0, way1;
@@ -45,21 +48,24 @@ logic victim_is_way0_c, v_valid_c, v_dirty_c;
 
 // ===== Latched miss context (frozen across WB*/ALL*) =====
 logic [2:0]        m_idx,  next_m_idx;
-logic [DTAG_W-1:0] m_tag,  next_m_tag;         // DTAG_W from cpu_types_pkg
+logic [DTAG_W-1:0] m_tag,  next_m_tag;
 logic              m_victim_is_way0, next_m_victim_is_way0;
 logic              m_v_valid,        next_m_v_valid;
 logic              m_v_dirty,        next_m_v_dirty;
 // store-miss write-allocate latch
 logic              m_is_store,       next_m_is_store;
 word_t             m_store_data,     next_m_store_data;
-logic              m_blkoff,         next_m_blkoff; // which word in block (0/1)
+logic              m_blkoff,         next_m_blkoff; // 0/1 within block
+
+// NEW: one-cycle pulse to serve completed fill to CPU
+logic serve_fill, next_serve_fill;
 
 // write index mux
 logic [2:0] widx;
 always_comb begin
   unique case (state)
     FLUSH0, FLUSH1:       widx = idx[2:0];
-    WB0, WB1, ALL0, ALL1: widx = m_idx;       // freeze to miss index
+    WB0, WB1, ALL0, ALL1: widx = m_idx;
     default:              widx = daddr.idx;
   endcase
 end
@@ -74,7 +80,9 @@ always_comb begin
   v_dirty_c        = victim_is_way0_c ? way0[daddr.idx].dirty : way1[daddr.idx].dirty;
 end
 
-// sequential
+// ------------------------------------------------------------
+// Sequential
+// ------------------------------------------------------------
 always_ff @(posedge CLK, negedge nRST) begin
   if (~nRST) begin
     way0 <= '0; way1 <= '0;
@@ -86,7 +94,9 @@ always_ff @(posedge CLK, negedge nRST) begin
     m_v_valid <= 1'b0; m_v_dirty <= 1'b0;
     m_is_store <= 1'b0; m_store_data <= '0; m_blkoff <= 1'b0;
     daddr_l <= '0;
-    
+
+    serve_fill <= 1'b0;
+
   end else begin
     way0[widx] <= way0_write;
     way1[widx] <= way1_write;
@@ -102,10 +112,14 @@ always_ff @(posedge CLK, negedge nRST) begin
     m_store_data <= next_m_store_data;
     m_blkoff <= next_m_blkoff;
     daddr_l <= next_daddr_l;
+
+    serve_fill <= next_serve_fill;
   end
 end
 
-// next-state + capture miss context when leaving COMPARE
+// ------------------------------------------------------------
+// Next-state + miss context capture
+// ------------------------------------------------------------
 always_comb begin
   next_state            = state;
   next_idx              = idx;
@@ -120,12 +134,15 @@ always_comb begin
   next_m_store_data     = m_store_data;
   next_m_blkoff         = m_blkoff;
 
+  next_serve_fill       = 1'b0;  // default
+
   unique case (state)
     COMPARE: begin
       if (dcif.halt) begin
         next_idx   = '0;
         next_state = FLUSH0;
-      end else if (~dhit && v_valid_c && v_dirty_c) begin
+
+      end else if (~dhit && v_valid_c && v_dirty_c && (dcif.dmemREN || dcif.dmemWEN)) begin
         next_m_idx            = daddr.idx;
         next_m_tag            = daddr.tag;
         next_m_victim_is_way0 = victim_is_way0_c;
@@ -135,6 +152,7 @@ always_comb begin
         next_m_store_data     = dcif.dmemstore;
         next_m_blkoff         = daddr.blkoff[0];
         next_state            = WB0;
+
       end else if (~dhit && (dcif.dmemREN || dcif.dmemWEN)) begin
         next_m_idx            = daddr.idx;
         next_m_tag            = daddr.tag;
@@ -152,7 +170,11 @@ always_comb begin
     WB1:  if (~cif.dwait) next_state = ALL0;
 
     ALL0: if (~cif.dwait) next_state = ALL1;
-    ALL1: if (~cif.dwait) next_state = COMPARE;
+    ALL1: if (~cif.dwait) begin
+      next_state = COMPARE;
+      // NEW: flag that the miss has been fully refilled so CPU can complete now
+      next_serve_fill = 1'b1;
+    end
 
     FLUSH0: begin
       if (idx == 8) begin
@@ -182,10 +204,12 @@ always_comb begin
   endcase
 end
 
+// ------------------------------------------------------------
+// Outputs / write data
+// ------------------------------------------------------------
 logic new_access;
 logic both_hit;
 
-// outputs / write data
 always_comb begin
   // defaults at selected write index
   way0_write.valid   = way0[widx].valid;
@@ -212,60 +236,48 @@ always_comb begin
   next_hit_count = hit_count;
   next_last_recently_used = last_recently_used;
 
-  next_daddr_l = daddr_l;
+  next_daddr_l = daddr;
 
   unique case (state)
-    // count hits in COMPARE (loads and stores)
-    // Only increment hit_count when both ihit and dhit are 1, and there's a new access
+    // Count hits in COMPARE (loads and stores)
     COMPARE: begin
-        next_daddr_l = daddr;
-        
-        // New access if address changed or no active request (address reset happens when no request)
-        new_access = (daddr != daddr_l);
-        
-        // Both caches hit when there's a request AND dcache hits AND icache hits
-        both_hit = (dcif.dmemREN || dcif.dmemWEN) && dhit && ihit;
-        
+      next_daddr_l = daddr;
+
+      new_access = (daddr != daddr_l);
+      both_hit   = (dcif.dmemREN || dcif.dmemWEN) && dhit
+                   // If you don't actually have ihit wired, remove the '&& ihit'
+                   && ihit;
+
       if (dcif.dmemREN && hit_way0) begin
         dcif.dhit     = 1'b1;
         dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
         next_last_recently_used[daddr.idx] = 1'b0;
-        // Only increment once per access when both caches hit
-        if (both_hit && new_access) begin
-          next_hit_count = hit_count + 1;
-        end
+        if (both_hit && new_access) next_hit_count = hit_count + 1;
+
       end else if (dcif.dmemREN && hit_way1) begin
         dcif.dhit     = 1'b1;
         dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
         next_last_recently_used[daddr.idx] = 1'b1;
-        // Only increment once per access when both caches hit
-        if (both_hit && new_access) begin
-          next_hit_count = hit_count + 1;
-        end
+        if (both_hit && new_access) next_hit_count = hit_count + 1;
+
       end else if (dcif.dmemWEN && hit_way0) begin
         dcif.dhit = 1'b1;
         way0_write.dirty = 1'b1;
         way0_write.data[daddr.blkoff] = dcif.dmemstore;
         next_last_recently_used[daddr.idx] = 1'b0;
-        // Only increment once per access when both caches hit
-        if (both_hit && new_access) begin
-          next_hit_count = hit_count + 1;
-        end
+        if (both_hit && new_access) next_hit_count = hit_count + 1;
+
       end else if (dcif.dmemWEN && hit_way1) begin
         dcif.dhit = 1'b1;
         way1_write.dirty = 1'b1;
         way1_write.data[daddr.blkoff] = dcif.dmemstore;
         next_last_recently_used[daddr.idx] = 1'b1;
-        // Only increment once per access when both caches hit
-        if (both_hit && new_access) begin
-          next_hit_count = hit_count + 1;
-        end
+        if (both_hit && new_access) next_hit_count = hit_count + 1;
       end
 
-        if (next_hit_count > 32'h7FFF_FFFF) begin
-            next_hit_count = '0;
-        end
-
+      if (next_hit_count > 32'h7FFF_FFFF) begin
+        next_hit_count = '0;
+      end
     end
 
     // WB: only if victim valid & dirty
@@ -295,8 +307,10 @@ always_comb begin
     ALL0: begin
       cif.dREN  = 1'b1;
       cif.daddr = {m_tag, m_idx, 3'b000};
-      if (m_victim_is_way0)  way0_write.data[0] = cif.dload;
-      else                   way1_write.data[0] = cif.dload;
+      if (~cif.dwait) begin
+        if (m_victim_is_way0)  way0_write.data[0] = cif.dload;
+        else                   way1_write.data[0] = cif.dload;
+      end
     end
 
     ALL1: begin
@@ -307,7 +321,6 @@ always_comb begin
           way0_write.data[1] = cif.dload;
           way0_write.tag     = m_tag;
           way0_write.valid   = 1'b1;
-          // store-miss write-allocate apply
           if (m_is_store) begin
             way0_write.data[m_blkoff] = m_store_data;
             way0_write.dirty          = 1'b1;
@@ -327,6 +340,7 @@ always_comb begin
           end
           next_last_recently_used[m_idx] = 1'b1;
         end
+        // NOTE: next_serve_fill gets asserted in next-state block (ALL1)
       end
     end
 
@@ -366,6 +380,18 @@ always_comb begin
 
     default: ;
   endcase
+
+  // --------------------------------------------------------
+  // Serve the just-filled request (one-cycle pulse)
+  // This releases the core's stall immediately on refill.
+  // --------------------------------------------------------
+  if (serve_fill) begin
+    dcif.dhit = 1'b1;
+    if (dcif.dmemREN) begin
+      if (m_victim_is_way0)  dcif.dmemload = way0[m_idx].data[m_blkoff];
+      else                   dcif.dmemload = way1[m_idx].data[m_blkoff];
+    end
+  end
 end
 
 endmodule
