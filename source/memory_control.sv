@@ -158,42 +158,42 @@ module memory_control (
       
       CACHE_LW0: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = CACHE_LW1;
         end     
       end
       
       CACHE_LW1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
     
       RAM_LW0: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = RAM_LW1;
         end
       end
       
       RAM_LW1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
 
       WB0: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = WB1;
         end
       end
 
       WB1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
@@ -229,7 +229,7 @@ module memory_control (
 
     // Case Statement
     casez (state)
-      IDLE: // Nothing... keep defaults
+      IDLE: ;// Nothing... keep defaults
 
       INSTRUCTION: begin
 
@@ -271,7 +271,7 @@ module memory_control (
 
         // Configure RAM to store the other caches data
         ccif.ramaddr = ccif.daddr[snoop_target];
-        ccif.ramstore = ccif.dtore[snoop_target];
+        ccif.ramstore = ccif.dstore[snoop_target];
         ccif.ramWEN = 1'b1;
 
         // Configure coherence signals
@@ -291,7 +291,7 @@ module memory_control (
 
         // Configure RAM to store the other caches data
         ccif.ramaddr = ccif.daddr[snoop_target];
-        ccif.ramstore = ccif.dtore[snoop_target];
+        ccif.ramstore = ccif.dstore[snoop_target];
         ccif.ramWEN = 1'b1;
 
         // Configure coherence signals

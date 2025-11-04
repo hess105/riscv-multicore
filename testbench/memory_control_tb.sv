@@ -6,7 +6,7 @@
 `include "./source/ram.sv"
 `include "system_if.vh"
 
-// mapped timing needs this. 1ns is too fast
+// mapped timing needs this.
 `timescale 1 ns / 1 ns
 
 typedef enum logic [2:0] {
@@ -26,39 +26,25 @@ module memory_control_tb;
     test_type LorW;
 
     logic CLK = 0, nRST;
+    logic halt = 0;
 
     // clock
     always #(PERIOD/2) CLK++;
 
-    // interfac
-
-        // NEED TO INSTANTIATE
-    // 2 caches
     caches_if cif0();
     caches_if cif1();
-    // 1 cache control interface (passes 2 caches through it)
-    cache_control_if ccif(cif0, cif1);
-    // 1 ram interface
+    cache_control_if ccif(cif0, cif1); 
     cpu_ram_if ramif();
-    // 1 ram module
 
-    // 1 memory controller
-    // ...
-    // 1 system interface? yes (for memory dump purposes [system_tb.sv])
-        // system.sv and singlecycle.sv
-    system_if syif();
+    memory_control DUT( .CLK(CLK), .nRST(nRST), .ccif(ccif));
 
-    logic halt;
+    ram RAM(
+        .CLK(CLK), 
+        .nRST(nRST), 
+        .halt(halt), 
+        .ramif(ramif)
+    );
 
-    // DUT
-    `ifndef MAPPED
-    memory_control DUT(.CLK(CLK), .nRST(nRST), .ccif(ccif));
-    ram RAM(.CLK(CLK), .nRST(nRST), .halt(halt), .ramif(ramif));
-    `else
-    // none??
-    `endif
-
-    // Connect ram and ccif
     assign ramif.ramaddr  = ccif.ramaddr;
     assign ramif.ramstore = ccif.ramstore;
     assign ramif.ramREN   = ccif.ramREN;
@@ -66,192 +52,238 @@ module memory_control_tb;
     assign ccif.ramload   = ramif.ramload;
     assign ccif.ramstate  = ramif.ramstate;
 
-    // Supporting Tasks
-
-    // 1. nRST
-    task automatic reset(); 
+    // nRST
+    task automatic reset();
     begin
+        cif0.iREN   = 1'b0; cif0.dREN   = 1'b0; cif0.dWEN   = 1'b0;
+        cif0.iaddr  = '0;   cif0.daddr  = '0;   cif0.dstore = '0;
+        cif0.ccwrite= 1'b0; cif0.cctrans= 1'b0;
+        
+        cif1.iREN   = 1'b0; cif1.dREN   = 1'b0; cif1.dWEN   = 1'b0;
+        cif1.iaddr  = '0;   cif1.daddr  = '0;   cif1.dstore = '0;
+        cif1.ccwrite= 1'b0; cif1.cctrans= 1'b0;
 
-        cif0.iREN   = 1'b1;
-        cif0.dREN   = 1'b0;
-        cif0.dWEN   = 1'b0;
-        cif0.iaddr  = '0;
-        cif0.daddr  = '0;
-        cif0.dstore = '0;
-        cif0.ccwrite= 1'b0;
-        cif0.cctrans= 1'b0;
-        nRST = 1'b0;
         LorW = INIT;
-
-        @(posedge CLK);
-        @(posedge CLK);
-        @(posedge CLK);
-
+        nRST = 1'b0;
+        @(posedge CLK); @(posedge CLK); @(posedge CLK);
         nRST = 1'b1;
-
         @(posedge CLK);
-
     end
     endtask
 
-    // 2. Store WORD
-    task automatic store_word(input word_t addr, input word_t data);
+    // Store WORD (Write-Back)
+    task automatic store_word(input int cache_num, input word_t addr, input block_t data);
     begin
         LorW = STORE_DATA;
-        cif0.daddr = addr;
-        cif0.dstore = data;
-        cif0.dWEN = 1'b1;
-
-        // Await for data to be stored
-        do begin
-            @(posedge CLK);
-        end while (ccif.dwait == 1'b1);
-        @(negedge CLK);
-        cif0.dWEN = 1'b0;
-
+        $display("[%0t] TB: Core %0d >> REQ_WRITEBACK at %h", $time, cache_num, addr);
+        if (cache_num == 0) begin
+            cif0.daddr = addr;
+            cif0.dwrite = data;
+            cif0.dWEN = 1'b1;
+            wait (cif0.dwait == 0); @(posedge CLK); // Wait for IDLE
+            cif0.dWEN = 1'b0;
+            wait (cif0.dwait == 1); @(posedge CLK); // Wait for grant
+            wait (cif0.dwait == 0); // Wait for transaction to complete
+            $display("[%0t] TB: Core 0 << WRITEBACK complete", $time);
+        end else begin
+            cif1.daddr = addr;
+            cif1.dwrite = data;
+            cif1.dWEN = 1'b1;
+            wait (cif1.dwait == 0); @(posedge CLK);
+            cif1.dWEN = 1'b0;
+            wait (cif1.dwait == 1); @(posedge CLK);
+            wait (cif1.dwait == 0);
+            $display("[%0t] TB: Core 1 << WRITEBACK complete", $time);
+        end
     end
     endtask
 
-    // 3. Load WORD
-    task automatic load_word(input word_t addr, output word_t data, input test_type test);
+    // Load WORD (Coherent Data Read)
+    task automatic load_word(input int cache_num, input word_t addr, output block_t data);
     begin
-        LorW = test;
-        //@(negedge CLK);
-        cif0.daddr = addr;
-        cif0.dREN = 1'b1;
-        
-        // Wait for data to be loaded
-        do begin
-            @(posedge CLK);
-        end while (ccif.dwait == 1'b1);
-
-        data = cif0.dload;
-        @(negedge CLK);
-        cif0.dREN = 1'b0;
+        LorW = LOAD_DATA;
+        $display("[%0t] TB: Core %0d >> REQ_DATA_READ (cctrans) at %h", $time, cache_num, addr);
+        if (cache_num == 0) begin
+            cif0.daddr = addr;
+            cif0.cctrans = 1'b1; // Use cctrans for coherent read
+            wait (cif0.dwait == 0); @(posedge CLK);
+            cif0.cctrans = 1'b0;
+            wait (cif0.dwait == 1); @(posedge CLK);
+            wait (cif0.dwait == 0);
+            data = cif0.dload;
+            $display("[%0t] TB: Core 0 << RECV_DATA block: %h", $time, data[63:32]);
+        end else begin
+            cif1.daddr = addr;
+            cif1.cctrans = 1'b1;
+            wait (cif1.dwait == 0); @(posedge CLK);
+            cif1.cctrans = 1'b0;
+            wait (cif1.dwait == 1); @(posedge CLK);
+            wait (cif1.dwait == 0);
+            data = cif1.dload;
+            $display("[%0t] TB: Core 1 << RECV_DATA block: %h", $time, data[63:32]);
+        end
+    end
+    endtask
+    
+    // Load INSTRUCTION
+    task automatic run_pc(input int cache_num, input word_t pc, output block_t instr);
+    begin
+        LorW = LOAD_INSTR;
+        $display("\n[%0t] TB: Core %0d >> REQ_INSTR at %h", $time, cache_num, pc);
+        if (cache_num == 0) begin
+            cif0.iaddr = pc;
+            cif0.iREN = 1'b1;
+            wait (cif0.iwait == 0); @(posedge CLK);
+            cif0.iREN = 1'b0;
+            wait (cif0.iwait == 1); @(posedge CLK);
+            wait (cif0.iwait == 0);
+            instr = cif0.iload;
+            $display("[%0t] TB: Core 0 << RECV_INSTR block: %h", $time, instr[63:32]);
+        end else begin
+            cif1.iaddr = pc;
+            cif1.iREN = 1'b1;
+            wait (cif1.iwait == 0); @(posedge CLK);
+            cif1.iREN = 1'b0;
+            wait (cif1.iwait == 1); @(posedge CLK);
+            wait (cif1.iwait == 0);
+            instr = cif1.iload;
+            $display("[%0t] TB: Core 1 << RECV_INSTR block: %h", $time, instr[63:32]);
+        end
     end
     endtask
 
-    // 4. Dump Memory
-      task automatic dump_memory();
-    string filename = "memcpu.hex";
-    int memfd;
+    // Dump Memory (Simplified)
+    task automatic dump_memory();
+        LorW = DUMP_MEM;
+        $display("Dumping Memory");
+        // check the RAM module's internal memory directly
+        for (int i = 0; i < 64; i=i+1) begin // Check first 64 words
+            if (RAM.ram[i] != '0) begin
+                $display("MEM[%h] = %h", i*4, RAM.ram[i]);
+            end
+        end
+    endtask
 
-    LorW = DUMP_MEM;
+    // Mock Core 0's cache state (for when C1 requests)
+    logic core0_is_modified = 1'b0;
+    logic core0_is_shared = 1'b0;
+    block_t core0_data_block = 256'hCAFE_BABE_0000_0000;
 
-    //syif.tbCTRL = 1;
-    //syif.addr = 0;
-    //syif.WEN = 0;
-    //syif.REN = 0;
-
-    memfd = $fopen(filename,"w");
-    if (memfd)
-      $display("Starting memory dump.");
-    else
-      begin $display("Failed to open %s.",filename); $finish; end
-
-    for (int unsigned i = 0; memfd && i < 16384; i++)
-    begin
-      int chksum = 0;
-      bit [7:0][7:0] values;
-      string ihex;
-      word_t w;
-
-      //syif.addr = i << 2;
-      //syif.REN = 1;
-      //repeat (4) @(posedge CLK);
-      //if (syif.load === 0)
-      //  continue;
-
-      // Get data to write to the end
-      load_word(word_t'(i << 2), w, DUMP_MEM);
-
-      // SKIP STORING EMPTY VALUES
-      if (w == '0) begin
-        continue;
-      end
-
-      values = {8'h04,16'(i),8'h00,w};
-      foreach (values[j])
-        chksum += values[j];
-      chksum = 16'h100 - chksum;
-      ihex = $sformatf(":04%h00%h%h",16'(i),w,8'(chksum));
-      $fdisplay(memfd,"%s",ihex.toupper());
-    end //for
-    if (memfd)
-    begin
-      //syif.tbCTRL = 0;
-      //syif.REN = 0;
-      $fdisplay(memfd,":00000001FF");
-      $fclose(memfd);
-      $display("Finished memory dump.");
+    always @(posedge CLK) begin
+        if (cif0.snoop_req) begin
+            $display("[%0t] TB: Core 0 << SNOOP REQ for %h", $time, cif0.snoop_addr);
+            if (core0_is_modified) begin
+                $display("    (Core 0 has in M state)");
+                cif0.dhitM = 1'b1;
+            end
+            else if (core0_is_shared) begin
+                $display("(Core 0 has in S state, providing data)");
+                cif0.dhitM = 1'b0;
+                cif0.dread = core0_data_block; // Provide data for cache-to-cache
+            end else begin
+                $display("(Core 0 has in I state)");
+                cif0.dhitM = 1'b0; // Is not modified
+            end
+        end else begin
+            cif0.dhitM = 1'b0; // Default no hit
+            cif0.dread = 256'b0;
+        end
     end
-  endtask
 
-  task automatic run_pc(
-    input word_t pc,
-    output word_t instr
-  );
+    // Mock Core 1's cache state (for when C0 requests)
+    logic core1_is_modified = 1'b0;
+    logic core1_is_shared = 1'b0;
+    block_t core1_data_block = 256'hFEED_FACE_0000_0000;
 
-  begin
+    always @(posedge CLK) begin
+        if (cif1.snoop_req) begin
+            $display("[%0t] TB: Core 1 << SNOOP REQ for %h", $time, cif1.snoop_addr);
+            if (core1_is_modified) begin
+                $display("(Core 1 has in M state)");
+                cif1.dhitM = 1'b1;
+            end
+            else if (core1_is_shared) begin
+                $display("(Core 1 has in S state, providing data)");
+                cif1.dhitM = 1'b0;
+                cif1.dread = core1_data_block;
+            end else begin
+                $display("(Core 1 has in I state)");
+                cif1.dhitM = 1'b0;
+            end
+        end else begin
+            cif1.dhitM = 1'b0;
+            cif1.dread = 256'b0;
+        end
+    end
 
-    LorW = LOAD_INSTR;
 
-    $display("\n[INSTR] @ %h", pc);
-
-    cif0.iaddr = pc;
-    cif0.iREN = 1'b1;
-
-    do begin
-        @(posedge CLK);
-    end while (ccif.iwait == 1'b1);
-    @(negedge CLK);
-    instr = cif0.iload;
-
-  end
-
-  endtask
-
-
-    // MAIN LOOP
-
-    word_t data_out;
-    word_t instr;
+    // MAIN TEST SEQUENCE
+    block_t data_out;
+    block_t instr_out;
+    
     initial begin
+        $display("Starting memory_control_tb (Lab 10)");
         
-        // Defaults
-        cif0.iREN    = 1'b0;
-        cif0.dREN    = 1'b0;
-        cif0.dWEN    = 1'b0;
-        cif0.iaddr   = '0;
-        cif0.daddr   = '0;
-        cif0.dstore  = '0;
-        cif0.ccwrite = 1'b0;
-        cif0.cctrans = 1'b0;
-
+        // Initialize some RAM values
+        RAM.ram[32'h0000_0100 >> 2] = 32'hAAAA_AAAA; // Word at 0x100
+        RAM.ram[32'h0000_0104 >> 2] = 32'hBBBB_BBBB;
+        RAM.ram[32'h0000_0200 >> 2] = 32'hDEAD_BEEF;
+        RAM.ram[32'h0000_0800 >> 2] = 32'h0101_0101;
+        
         reset();
+        
+        // Test 1: Core 0 Instruction Read (Non-coherent)
+        // This should trigger the INST_READ path and read from RAM
+        run_pc(0, 32'h0000_0100, instr_out);
+        #50;
 
-        // run some PC lines
-        run_pc('h4, instr);
-        run_pc('h8, instr);
-        run_pc('hC, instr);
+        // Test 2: Core 1 Data Read (Snoop Miss / "I" state)
+        // C0 is in Invalid state.
+        // FSM should go: IDLE -> ARBITRATE -> SNOOP -> ... -> LOAD_WORD1_RAM
+        $display("\n--- Test 2: C1 Read, C0 is 'I' ---");
+        core0_is_modified = 1'b0;
+        core0_is_shared = 1'b0;
+        load_word(1, 32'h0000_0200, data_out);
+        #100;
 
-        //store_word(input word_t addr, input word_t data);
-        store_word(32'h0000_FFFC, 'hDEAD_BEEF);
-        store_word(32'h0000_FFF8, 'hBEEF_DEAD);
+        // Test 3: Core 0 Data Read (Snoop Hit / "S" state)
+        // C1 has it in Shared (S) state.
+        // FSM should go: IDLE -> ARBITRATE -> SNOOP -> LOAD_WORD0_CACHE -> ... -> IDLE
+        $display("Test 3: C0 Read, C1 is 'S'");
+        core1_is_modified = 1'b0;
+        core1_is_shared = 1'b1;
+        core1_data_block = 256'hFEEDFACE_11111111_00_00; // Set mock data
+        load_word(0, 32'h0000_0300, data_out);
+        #100;
+        
+        // Test 4: Core 1 Data Read (Snoop Hit / "M" state)
+        // C0 has it in Modified (M) state.
+        // FSM should go: IDLE -> ARBITRATE -> SNOOP -> LOAD_WORD0_RAM
+        $display("Test 4: C1 Read, C0 is 'M'");
+        core0_is_modified = 1'b1; // C0 has dirty data
+        core0_is_shared = 1'b0;
+        load_word(1, 32'h0000_0400, data_out);
+        #100;
 
-        //load_word(input word_t addr, output word_t data);
-        load_word(32'h0000_FFFC, data_out, LOAD_DATA);
-        $display("Val @ 0000_FFFC -> %h", data_out);
-        load_word(32'h0000_FFF8, data_out, LOAD_DATA);
-        $display("Val @ 0000_FFF8 -> %h", data_out);
+        // Test 5: Core 0 Write-Back
+        // This should trigger the WRITEBACK path
+        $display("Test 5: C0 Write-Back");
+        store_word(0, 32'h0000_0800, 256'h1234_5678_ABCD_EF00);
+        #100;
 
-        run_pc('h10, instr);
-        store_word(32'h0000_FFF4, instr);
+        // Test 6: Arbitration (dREN vs iREN)
+        // dREN (C1) should have priority over iREN (C0)
+        $display("Test 6: Arbitration C0(iREN) vs C1(dREN)");
+        core0_is_modified = 1'b0; core0_is_shared = 1'b0; // C0 in 'I' state
+        fork
+            run_pc(0, 32'h0000_0A00, instr_out);
+            load_word(1, 32'h0000_0B00, data_out);
+        join
+        #200;
 
         dump_memory();
-
-        $finish;
+        $display("Test finished");
+        $stop;
     end
-
 
 endmodule
