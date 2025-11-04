@@ -47,5 +47,59 @@
 // CORE0
 org 0x0000
 
+// Invalid to Modified
+ori t0, x0, 0x0300 // mem address
+ori t1, x0, 0xDEADBEEF // mem data
+sw t1, 0(t0) // store t1 -> 0xFFFC
+
+// Modified to Share by CORE1
+nop // wait for core1
+
+// Shared to Modified
+ori t2, x0, 0xC0FFEE00 // mem data
+sw t2, 0(t0) // overwrite deadbeef
+
+// Modified to Invalid by Core1
+nop
+
+// Invalid to Invalid
+nop
+
+// Invalid to shared
+lw t3, 0(t0) // load deadbeef
+
+// Shared to Shared
+nop
+
+halt
+
+// ######
 // CORE1
 org 0x0200
+
+// Invalid to Modified
+ori t0, x0, 0x0300 // mem address
+ori t1, x0, 0x0000 // mem data
+nop // wait for core1
+
+// Invalid to shared
+lw t1, 0(t0) // load 0xDEADBEEF to t1
+
+ori t2, x0, 0xC0FFEE01 // mem data
+
+// Shared to Invalid by Core0
+nop // wait fore core0
+
+// Invalid to Modified
+sw t2, 0(t0)
+
+// Modified to Modified
+sw t1, 0(t0)
+
+// Modified to Shared by core0
+nop
+
+// Shared to Shared
+lw t3, 0(t0)
+
+halt

@@ -89,6 +89,17 @@ module memory_control (
   state_t state, next_state;
   logic snoop_target, next_snoop_target;
   logic cache_request;
+  logic [1:0] dhit;
+
+  always_comb begin
+    dhit = '0;
+
+    if (ccif.dWEN[0] || ccif.dREN[0]) begin
+      dhit[0] = ~ccif.dwait;
+    end else if (ccif.dWEN[1] || ccif.dREN[1])begin
+      dhit[1] = ~ccif.dwait;
+    end
+  end
 
   // Primary Register
   always_ff @(posedge CLK, negedge nRST) begin
@@ -118,7 +129,7 @@ module memory_control (
         // else if Cache0 or Cache1 request instructions go into instruction
         if (ccif.dWEN[0] || ccif.dWEN[1]) begin
           next_state = WB0;
-        end else if ((dREN[0] && ~dhit[0]) || (dREN[1] && ~dhit[1])) begin // removed ccif.cctrans[0] || ccif.cctrans[1]
+        end else if ((ccif.dREN[0] && ~dhit[0]) || (ccif.dREN[1] && ~dhit[1])) begin // removed ccif.cctrans[0] || ccif.cctrans[1]
           next_state = ARBITRATE;
         end else if (ccif.iREN[0] || ccif.iREN[1]) begin
           next_state = INSTRUCTION;
