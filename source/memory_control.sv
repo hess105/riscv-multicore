@@ -150,7 +150,7 @@ module memory_control (
         if (ccif.cctrans[snoop_target]) begin
           next_state = SNOOP;
         end else if (ccif.ccwrite[snoop_target]) begin
-          next_state = WB0;
+          next_state = CACHE_LW0;
         end else begin
           next_state = RAM_LW0;
         end
