@@ -47,6 +47,9 @@
 // CORE0
 org 0x0000
 
+// JEFFF ADD MORE NOPS TO ALL OF THEM BEFORE SUBMISSION!!!!!
+// READ ME!
+
 // Invalid to Modified
 ori t0, x0, 0x0300 // mem address
 ori t1, x0, 0xDEADBEEF // mem data
