@@ -15,8 +15,8 @@ typedef enum logic [3:0]{
 
 module dcache (
   input  logic CLK, nRST,
-  datapath_cache_if.dcache dcif,
-  caches_if.dcache cif,
+  datapath_cache_if.cache dcif,
+  caches_if.caches cif,
   input  logic ihit
 );
 

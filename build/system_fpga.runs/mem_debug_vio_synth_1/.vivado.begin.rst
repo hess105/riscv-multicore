@@ -1,5 +1,0 @@
-<?xml version="1.0"?>
-<ProcessHandle Version="1" Minor="0">
-    <Process Command="vivado" Owner="437mg064" Host="cparch07.ecn.purdue.edu" Pid="621379" HostCore="8" HostMemory="15980228">
-    </Process>
-</ProcessHandle>
