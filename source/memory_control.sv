@@ -75,7 +75,7 @@ module memory_control (
   // State Transtion Enum
   typedef enum logic [3:0] {
     IDLE,
-    INSTR_FETCH,
+    INSTRUCTION,
     WB0,
     WB1,
     ARBITRATE,
@@ -108,6 +108,7 @@ module memory_control (
 
     // Defaults
     next_state = state;
+    next_snoop_target = snoop_target;
 
     // Case Statement
     casez (state)
@@ -120,13 +121,13 @@ module memory_control (
         end else if (ccif.cctrans[0] || ccif.cctrans[1]) begin
           next_state = ARBITRATE;
         end else if (ccif.iREN[0] || ccif.iREN[1]) begin
-          next_state = INSTR_FETCH;
+          next_state = INSTRUCTION;
         end
       end
 
-      INSTR_FETCH: begin
-        // Stay in INSTR_FETCH until ramstate returns to ACCESS
-        if (ccif.ramstate == ACCESS) begin
+      INSTRUCTION: begin
+        // Stay in INSTRUCTION until ramstate returns to ACCESS
+        if (ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
@@ -149,7 +150,7 @@ module memory_control (
         if (ccif.cctrans[snoop_target]) begin
           next_state = SNOOP;
         end else if (ccif.ccwrite[snoop_target]) begin
-          next_state = WB0;
+          next_state = CACHE_LW0;
         end else begin
           next_state = RAM_LW0;
         end
@@ -230,7 +231,7 @@ module memory_control (
     casez (state)
       IDLE: ;// Nothing... keep defaults
 
-      INSTR_FETCH: begin
+      INSTRUCTION: begin
 
         // if instruction request, return proper stuff
         if (ccif.iREN[0] || ccif.iREN[1]) begin
