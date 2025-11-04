@@ -127,7 +127,7 @@ module memory_control (
 
       INSTRUCTION: begin
         // Stay in INSTRUCTION until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end

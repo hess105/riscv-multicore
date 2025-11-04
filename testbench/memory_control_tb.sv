@@ -29,7 +29,9 @@ module memory_control_tb;
     logic halt = 0;
 
     // clock
-    always #(PERIOD/2) CLK++;
+    // Clock was wrong
+    //always #(PERIOD/2) CLK++;
+    always #(PERIOD/2) CLK = ~CLK;
 
     caches_if cif0();
     caches_if cif1();
