@@ -19,6 +19,151 @@ module memory_control (
   // type import
   import cpu_types_pkg::*;
 
+  // number of cpus for cc
+  parameter CPUS = 1;
+  
+  // ################
+  // MULTICORE BEGIN
+  // ################
+
+  // State Transtion Enum
+  typedef enum logic [3:0] {
+    IDLE,
+    INSTRUCTION,
+    WB0,
+    WB1,
+    ARBITRATE,
+    SNOOP,
+    CACHE_LW0,
+    CACHE_LW1,
+    RAM_LW0,
+    RAM_LW1
+  } state_t;
+
+  state_t state, next_state;
+
+  // Primary Register
+  always_ff @(posedge CLK, negedge nRST) begin
+    if (~nRST) begin
+      state <= IDLE;
+    end else begin
+      state <= next_state;
+    end
+  end
+
+  // #################
+  // Next State Logic
+  // #################
+  always_comb begin
+
+    // Defaults
+    next_state = state
+
+    // Case Statement
+    casez (state)
+      IDLE: begin
+
+      end
+
+      INSTRUCTION: begin
+
+      end
+      
+      WB0: begin
+
+      end
+      
+      WB1: begin
+
+      end
+      
+      ARBITRATE: begin
+
+      end
+      
+      SNOOP: begin
+
+      end
+      
+      CACHE_LW0: begin
+
+      end
+      
+      CACHE_LW1: begin
+
+      end
+      
+      RAM_LW0: begin
+
+      end
+      
+      RAM_LW1: begin
+
+      end
+      
+      default: 
+    endcase
+  end
+
+  // ###################
+  // State Output Logic
+  // ###################
+  
+  always_comb begin
+    // Defaults
+
+    // Case Statement
+    casez (state)
+      IDLE: begin
+
+      end
+
+      INSTRUCTION: begin
+
+      end
+      
+      WB0: begin
+
+      end
+      
+      WB1: begin
+
+      end
+      
+      ARBITRATE: begin
+
+      end
+      
+      SNOOP: begin
+
+      end
+      
+      CACHE_LW0: begin
+
+      end
+      
+      CACHE_LW1: begin
+
+      end
+      
+      RAM_LW0: begin
+
+      end
+      
+      RAM_LW1: begin
+
+      end
+      
+      default: 
+    endcase
+
+  end
+  
+
+  // ##############
+  // MULTICORE END
+  // ##############
+
   /*
   always_comb begin
 
@@ -77,7 +222,7 @@ module memory_control (
 
   end
   */
-
+  /*
   assign ccif.iwait = ~(ccif.iREN && ~ccif.dWEN && ~ccif.dREN && ccif.ramstate == ACCESS);
   assign ccif.dwait = ~((ccif.dWEN || ccif.dREN) && ccif.ramstate == ACCESS);
   assign ccif.iload = (ccif.iREN == 1)? ccif.ramload :'0;
@@ -87,8 +232,7 @@ module memory_control (
   assign ccif.ramWEN = ccif.dWEN;
   assign ccif.ramaddr = (ccif.dREN == 1 || ccif.dWEN == 1)? ccif.daddr : ccif.iaddr;
   assign ccif.ramREN = (ccif.dREN | ccif.iREN) & ~ccif.dWEN;
+  */
 
-  // number of cpus for cc
-  parameter CPUS = 1;
 
 endmodule
