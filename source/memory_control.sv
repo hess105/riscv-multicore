@@ -108,6 +108,7 @@ module memory_control (
 
     // Defaults
     next_state = state;
+    next_snoop_target = snoop_target;
 
     // Case Statement
     casez (state)
