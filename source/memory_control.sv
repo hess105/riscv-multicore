@@ -75,7 +75,7 @@ module memory_control (
   // State Transtion Enum
   typedef enum logic [3:0] {
     IDLE,
-    INSTRUCTION,
+    INSTR_FETCH,
     WB0,
     WB1,
     ARBITRATE,
@@ -120,13 +120,13 @@ module memory_control (
         end else if (ccif.cctrans[0] || ccif.cctrans[1]) begin
           next_state = ARBITRATE;
         end else if (ccif.iREN[0] || ccif.iREN[1]) begin
-          next_state = INSTRUCTION;
+          next_state = INSTR_FETCH;
         end
       end
 
-      INSTRUCTION: begin
-        // Stay in INSTRUCTION until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+      INSTR_FETCH: begin
+        // Stay in INSTR_FETCH until ramstate returns to ACCESS
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
@@ -157,42 +157,42 @@ module memory_control (
       
       CACHE_LW0: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = CACHE_LW1;
         end     
       end
       
       CACHE_LW1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
     
       RAM_LW0: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = RAM_LW1;
         end
       end
       
       RAM_LW1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
 
       WB0: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = WB1;
         end
       end
 
       WB1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ramstate == ACCESS) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end
@@ -228,9 +228,9 @@ module memory_control (
 
     // Case Statement
     casez (state)
-      IDLE: // Nothing... keep defaults
+      IDLE: ;// Nothing... keep defaults
 
-      INSTRUCTION: begin
+      INSTR_FETCH: begin
 
         // if instruction request, return proper stuff
         if (ccif.iREN[0] || ccif.iREN[1]) begin
@@ -270,7 +270,7 @@ module memory_control (
 
         // Configure RAM to store the other caches data
         ccif.ramaddr = ccif.daddr[snoop_target];
-        ccif.ramstore = ccif.dtore[snoop_target];
+        ccif.ramstore = ccif.dstore[snoop_target];
         ccif.ramWEN = 1'b1;
 
         // Configure coherence signals
@@ -290,7 +290,7 @@ module memory_control (
 
         // Configure RAM to store the other caches data
         ccif.ramaddr = ccif.daddr[snoop_target];
-        ccif.ramstore = ccif.dtore[snoop_target];
+        ccif.ramstore = ccif.dstore[snoop_target];
         ccif.ramWEN = 1'b1;
 
         // Configure coherence signals
