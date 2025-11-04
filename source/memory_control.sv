@@ -118,7 +118,7 @@ module memory_control (
         // else if Cache0 or Cache1 request instructions go into instruction
         if (ccif.dWEN[0] || ccif.dWEN[1]) begin
           next_state = WB0;
-        end else if (ccif.cctrans[0] || ccif.cctrans[1]) begin
+        end else if ((dREN[0] && ~dhit[0]) || (dREN[1] && ~dhit[1])) begin // removed ccif.cctrans[0] || ccif.cctrans[1]
           next_state = ARBITRATE;
         end else if (ccif.iREN[0] || ccif.iREN[1]) begin
           next_state = INSTRUCTION;
