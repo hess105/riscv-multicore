@@ -31,7 +31,7 @@ parameter PC1 = 'h200;
   caches       CM0 (CLK, nRST, dcif0, cif0);
   caches       CM1 (CLK, nRST, dcif1, cif1);
   // map coherence
-  memory_control            CC (CLK, nRST, ccif);
+  memory_control            CC (CLK, nRST, ccif, {dcif1.dhit,dcif0.dhit});
 
   // interface connections
   assign scif.memaddr = ccif.ramaddr;
