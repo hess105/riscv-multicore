@@ -36,7 +36,7 @@ module system_tb;
 
   // dut
 `ifndef MAPPED
-  system                              DUT (CLK,nRST,syif);
+  system                              DUT (CLK,nRST,syif, dbg_addr_tb, dbg_data_out_tb);
   /*
   // NOTE: All of these signals MUST be passed all the way through
   // to the write back stage and sampled in the WRITEBACK stage.

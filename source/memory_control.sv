@@ -207,7 +207,7 @@ module memory_control (
           next_state = WB0;
         end else begin
           // Stay in RAM_LW1 until ramstate returns to ACCESS
-          if (ccif.ramstate == ACCESS) begin
+          if (ccif.ramstate == FREE) begin
             next_state = IDLE;
           end
         end
@@ -222,7 +222,7 @@ module memory_control (
 
       WB1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ccif.ramstate == ACCESS) begin
+        if (ccif.ramstate == FREE) begin
           next_state = IDLE;
         end
       end
@@ -255,8 +255,17 @@ module memory_control (
     ccif.ccwait      = '0;
 
     // MSI invalidate: each cache's ccwrite invalidates the *other* cache
-    ccif.ccinv[0] = ccif.ccwrite[1];
-    ccif.ccinv[1] = ccif.ccwrite[0];
+    // ccif.ccinv[0] = ccif.ccwrite[1];
+    // ccif.ccinv[1] = ccif.ccwrite[0];
+    
+    if(ccif.ccwrite[0]) begin
+      ccif.ccinv[1] = 1'b1;
+      ccif.ccsnoopaddr = ccif.daddr[0];
+    end
+    else if(ccif.ccwrite[1]) begin
+      ccif.ccinv[0] = 1'b1;
+      ccif.ccsnoopaddr = ccif.daddr[1];
+    end
 
     cache_request = 1'b0;
 
@@ -275,6 +284,7 @@ module memory_control (
           cache_request = (ccif.dREN[0] && ~dhit[0]) ? 1'b0 : 1'b1;
           ccif.dwait[cache_request]  = 1'b1;
           ccif.dwait[~cache_request] = 1'b1;
+          ccif.ccwait[(cache_request == 1'b0) ? 1'b1 : 1'b0] = 1'b1;
 
         // Handle instruction fetch requests
         end else if (ccif.iREN[0] || ccif.iREN[1]) begin
@@ -321,7 +331,6 @@ module memory_control (
         ccif.dwait[1] = 1'b1;
       end
       
-      // ********** snoop writeback handshakes with snooped cache **********
       CACHE_LW0: begin
         // This state corresponds to the snooped cache doing SNOOPWB0.
         // Give the handshake to snoop_target so its SNOOPWB0 can progress.
@@ -345,7 +354,6 @@ module memory_control (
         ccif.ramstore = ccif.dstore[snoop_target];
         ccif.ramWEN   = 1'b1;
       end
-      // **************************************************************************
       
       RAM_LW0: begin
         // Original requester is ~snoop_target
