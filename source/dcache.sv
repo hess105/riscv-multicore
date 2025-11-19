@@ -236,7 +236,7 @@ module dcache (
           next_idx = '0;
           next_state = FLUSH0;
         end
-        else if (cif.ccwait && !cif.ccinv) begin
+        else if (cif.ccwait || cif.ccinv) begin
           // only go to SNOOPCHECK if ccwait is asserted without a simple invalidate
           next_state = SNOOPCHECK;
         end
@@ -294,7 +294,7 @@ module dcache (
       // flush itterates through all cachelines
       FLUSH0: begin
         if (idx == 4'd8) begin
-          next_state = HITCNT;
+          next_state = FULLSTOP;
         end
         else begin
           if (way0[idx[2:0]].dirty) begin

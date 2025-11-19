@@ -48,44 +48,52 @@
 org 0x0000
 
 // JEFFF ADD MORE NOPS TO ALL OF THEM BEFORE SUBMISSION!!!!!
-// READ ME!
+// READ ME!zzzz
 
 // Invalid to Modified
 ori t0, x0, 0x0300 // mem address
 ori t1, x0, 0xDEADBEEF // mem data
 sw t1, 0(t0) // store t1 -> 0xFFFC
-
+nop
+nop
+nop
+nop
 // Modified to Share by CORE1
-nop // wait for core1
-nop // wait for core1
-nop // wait for core1
 
-nop
-nop
-nop
-
+// wait for core1
 
 // Shared to Modified
 ori t2, x0, 0xC0FFEE00 // mem data
+nop
+nop
+nop
+nop
 sw t2, 0(t0) // overwrite deadbeef
-
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 // Modified to Invalid by Core1
-nop
-nop
-nop
+
 
 // Invalid to Invalid
-nop
-nop
-nop
 
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 // Invalid to shared
 lw t3, 0(t0) // load deadbeef
 
 // Shared to Shared
-nop
-nop
-nop
 
 halt
 
@@ -96,36 +104,47 @@ org 0x0200
 // Invalid to Modified
 ori t0, x0, 0x0300 // mem address
 ori t1, x0, 0x0000 // mem data
-nop // wait for core1
-
+// wait for core1
+nop
 nop
 nop
 nop
 // Invalid to shared
 lw t1, 0(t0) // load 0xDEADBEEF to t1
 
-nop
-nop
-nop
-
 ori t2, x0, 0xC0FFEE01 // mem data
-
+nop
+nop
+nop
+nop
 // Shared to Invalid by Core0
-nop // wait fore core0
-nop
-nop
+// wait fore core0
 
 // Invalid to Modified
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 sw t2, 0(t0)
-
 // Modified to Modified
 sw t1, 0(t0)
-
+nop
+nop
+nop
+nop
 // Modified to Shared by core0
 nop
 nop
 nop
-
+nop
+nop
+nop
+nop
+nop
 // Shared to Shared
 lw t3, 0(t0)
 

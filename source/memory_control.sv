@@ -257,6 +257,8 @@ module memory_control (
     // MSI invalidate: each cache's ccwrite invalidates the *other* cache
     // ccif.ccinv[0] = ccif.ccwrite[1];
     // ccif.ccinv[1] = ccif.ccwrite[0];
+    ccif.ccinv[0] = 0;
+    ccif.ccinv[1] = 0;
     
     if(ccif.ccwrite[0]) begin
       ccif.ccinv[1] = 1'b1;
