@@ -57,8 +57,13 @@ sw t1, 0(t0) // store t1 -> 0xFFFC
 
 // Modified to Share by CORE1
 nop // wait for core1
+nop // wait for core1
+nop // wait for core1
+
 nop
 nop
+nop
+
 
 // Shared to Modified
 ori t2, x0, 0xC0FFEE00 // mem data
@@ -82,9 +87,6 @@ nop
 nop
 nop
 
-nop
-nop
-
 halt
 
 
@@ -99,10 +101,17 @@ nop // wait for core1
 nop
 nop
 
+nop
+nop
+nop
 // Invalid to shared
 lw t1, 0(t0) // load 0xDEADBEEF to t1
 
-ori t2, x0, 0xBEEFDEAD // mem data
+nop
+nop
+nop
+
+ori t2, x0, 0xC0FFEE01 // mem data
 
 // Shared to Invalid by Core0
 nop // wait fore core0
