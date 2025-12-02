@@ -33,6 +33,7 @@ module id_ex (
             idex.Jump_out <= 1'b0;
             idex.Jalr_out <= 1'b0;
             idex.Branch_out <= 1'b0;
+            idex.Datomic_out <= 1'b0;
 
             idex.ALUOp_out <= ALU_ADD;
             idex.FlagSel_out <= 4'b0000;
@@ -67,6 +68,7 @@ module id_ex (
                 idex.Jump_out <= 1'b0;
                 idex.Jalr_out <= 1'b0;
                 idex.Branch_out <= 1'b0;
+                idex.Datomic_out <= 1'b0;
 
                 idex.ALUOp_out <= ALU_ADD;
                 idex.FlagSel_out <= 4'b0000;
@@ -101,6 +103,7 @@ module id_ex (
                 idex.Jump_out <= idex.Jump_in;
                 idex.Jalr_out <= idex.Jalr_in;
                 idex.Branch_out <= idex.Branch_in;
+                idex.Datomic_out <= idex.Datomic_in;
 
                 idex.ALUOp_out <= idex.ALUOp_in;
                 idex.FlagSel_out <= idex.FlagSel_in;

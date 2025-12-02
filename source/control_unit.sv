@@ -14,6 +14,7 @@ module control_unit(
     Jalr = 7'b1100111,
     Lui = 7'b0110111,
     Auipc = 7'b0010111,
+    Atomic = 7'b0101111,
     HALT = 7'b1111111;
 
   localparam logic [3:0]
@@ -166,6 +167,23 @@ module control_unit(
         cuif.ALUSrcA = 2'b10;
         cuif.ALUSrcB = 1'b1;
         cuif.ALUOp = ADD;
+      end
+
+      // LR/SC
+      Atomic: begin
+          cuif.ALUSrcB = 1'b1;
+          cuif.ALUOp = ADD;
+          cuif.RegWrite = 1'b1;
+          cuif.MemToReg = 1'b1;
+          cuif.datomic = 1'b1;
+          if (cuif.instr[31:27] == 5'b00010) begin 
+              // LR
+              cuif.MemRead = 1'b1;
+          end 
+          else if (cuif.instr[31:27] == 5'b00011) begin 
+              // SC
+              cuif.MemWrite = 1'b1;
+          end
       end
 
       // HALT 

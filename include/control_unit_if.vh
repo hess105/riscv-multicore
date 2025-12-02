@@ -24,6 +24,7 @@ interface control_unit_if;
   logic MemRead;
   logic MemWrite;
   logic halt;
+  logic datomic;
 
   // modports
   modport cu (
@@ -31,14 +32,14 @@ interface control_unit_if;
     output Jump, Jalr, Branch, FlagSel,
            ALUOp, ALUSrcA, ALUSrcB,
            PcToReg, MemToReg, RegWrite, MemRead, MemWrite,
-           halt
+           halt, datomic
   );
 
   modport tb (
     input  Jump, Jalr, Branch, FlagSel,
            ALUOp, ALUSrcA, ALUSrcB,
            PcToReg, MemToReg, RegWrite, MemRead, MemWrite,
-           halt,
+           halt, datomic,
     output instr
   );
 

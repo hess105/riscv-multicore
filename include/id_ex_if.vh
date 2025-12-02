@@ -39,6 +39,7 @@ interface id_ex_if;
   logic Jump_in, Jump_out;
   logic Jalr_in, Jalr_out;
   logic Branch_in, Branch_out;
+  logic Datomic_in, Datomic_out;
   
   logic [3:0] ALUOp_in, ALUOp_out;
   logic [3:0] FlagSel_in, FlagSel_out;
@@ -54,20 +55,20 @@ interface id_ex_if;
   // idex file ports
   modport idex (
     input  enable, flush, halt_in, pc_in, instr_in, rdat1_in, rdat2_in, rd_in, rs1_in, rs2_in, imm_in,
-           RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in,
-           ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, br_target_in, jal_target_in, jalr_target_in,
+           RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Datomic_in, Jump_in, Jalr_in, Branch_in,
+           ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, br_target_in, jal_target_in, jalr_target_in, 
     output halt_out, pc_out, instr_out, rdat1_out, rdat2_out, rd_out, rs1_out, rs2_out, imm_out,
-           RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out,
+           RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Datomic_out, Jump_out, Jalr_out, Branch_out,
            ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out, br_target_out, jal_target_out, jalr_target_out
   );
 
   // idex file tb
   modport tb (
     output enable, flush, halt_in, pc_in, instr_in, rdat1_in, rdat2_in, rd_in, rs1_in, rs2_in, imm_in,
-           RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Jump_in, Jalr_in, Branch_in,
+           RegWrite_in, MemToReg_in, MemRead_in, MemWrite_in, PcToReg_in, Datomic_in, Jump_in, Jalr_in, Branch_in,
            ALUOp_in, FlagSel_in, ALUSrcA_in, ALUSrcB_in, br_target_in, jal_target_in, jalr_target_in,
     input  halt_out, pc_out, instr_out, rdat1_out, rdat2_out, rd_out, rs1_out, rs2_out, imm_out,
-           RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Jump_out, Jalr_out, Branch_out,
+           RegWrite_out, MemToReg_out, MemRead_out, MemWrite_out, PcToReg_out, Datomic_out, Jump_out, Jalr_out, Branch_out,
            ALUOp_out, FlagSel_out, ALUSrcA_out, ALUSrcB_out, br_target_out, jal_target_out, jalr_target_out
   );
 

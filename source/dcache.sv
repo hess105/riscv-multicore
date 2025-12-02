@@ -107,6 +107,10 @@ module dcache (
   logic snoop_do_inval;
   logic next_snoop_do_inval;
 
+  //LR SC Special Registers
+  dcachef_t link_addr, next_link_addr;
+  logic link_valid, next_link_valid;
+
   // ------------------------------------------------------------
   // Index selection for write port
   // ------------------------------------------------------------
@@ -425,6 +429,10 @@ module dcache (
             dcif.dmemload = way0[daddr.idx].data[daddr.blkoff];
             // way0 was used most recently
             next_last_recently_used[daddr.idx] = 1'b0;
+            if (dcif.datomic) begin
+              next_link_addr = daddr;
+              next_link_valid = 1'b1;
+            end
             if (both_hit && new_access) begin
               next_hit_count = hit_count + 1;
             end
@@ -433,38 +441,60 @@ module dcache (
             dcif.dhit = 1'b1;
             dcif.dmemload = way1[daddr.idx].data[daddr.blkoff];
             next_last_recently_used[daddr.idx] = 1'b1;
+            if (dcif.datomic) begin
+              next_link_addr = daddr;
+              next_link_valid = 1'b1;
+            end
             if (both_hit && new_access) begin
               next_hit_count = hit_count + 1;
             end
           end
           // write hits: also trigger S->M upgrade on first write (clean line)
           else if (dcif.dmemWEN && hit_way0) begin
-            dcif.dhit = 1'b1;
-            // if this line was clean (S), request an upgrade on the bus
-            if (!way0[daddr.idx].dirty) begin
-              cif.cctrans = 1'b1;
-              cif.ccwrite = 1'b1;
-              cif.daddr = {way0[daddr.idx].tag, daddr.idx, 3'b000};
-            end
-            way0_write.dirty = 1'b1;
-            way0_write.data[daddr.blkoff] = dcif.dmemstore;
-            next_last_recently_used[daddr.idx] = 1'b0;
-            if (both_hit && new_access) begin
-              next_hit_count = hit_count + 1;
+            if (dcif.datomic && (!link_valid || (link_addr.tag != daddr.tag) || (link_addr.idx != daddr.idx))) begin
+              dcif.dhit = 1'b1;
+              dcif.dmemload = 32'd1;
+            end else begin
+              if (dcif.datomic) begin
+                dcif.dmemload = 32'd0;
+                next_link_valid = 1'b0;
+              end
+              dcif.dhit = 1'b1;
+              // if this line was clean (S), request an upgrade on the bus
+              if (!way0[daddr.idx].dirty) begin
+                cif.cctrans = 1'b1;
+                cif.ccwrite = 1'b1;
+                cif.daddr = {way0[daddr.idx].tag, daddr.idx, 3'b000};
+              end
+              way0_write.dirty = 1'b1;
+              way0_write.data[daddr.blkoff] = dcif.dmemstore;
+              next_last_recently_used[daddr.idx] = 1'b0;
+              if (both_hit && new_access) begin
+                next_hit_count = hit_count + 1;
+              end
             end
           end
           else if (dcif.dmemWEN && hit_way1) begin
-            dcif.dhit = 1'b1;
-            if (!way1[daddr.idx].dirty) begin
-              cif.cctrans = 1'b1;
-              cif.ccwrite = 1'b1;
-              cif.daddr = {way1[daddr.idx].tag, daddr.idx, 3'b000};
-            end
-            way1_write.dirty = 1'b1;
-            way1_write.data[daddr.blkoff] = dcif.dmemstore;
-            next_last_recently_used[daddr.idx] = 1'b1;
-            if (both_hit && new_access) begin
-              next_hit_count = hit_count + 1;
+             if (dcif.datomic && (!link_valid || (link_addr.tag != daddr.tag) || (link_addr.idx != daddr.idx))) begin
+              dcif.dhit = 1'b1;
+              dcif.dmemload = 32'd1;
+            end else begin
+                if (dcif.datomic) begin
+                  dcif.dmemload = 32'd0;
+                  next_link_valid = 1'b0;
+                end
+              dcif.dhit = 1'b1;
+              if (!way1[daddr.idx].dirty) begin
+                cif.cctrans = 1'b1;
+                cif.ccwrite = 1'b1;
+                cif.daddr = {way1[daddr.idx].tag, daddr.idx, 3'b000};
+              end
+              way1_write.dirty = 1'b1;
+              way1_write.data[daddr.blkoff] = dcif.dmemstore;
+              next_last_recently_used[daddr.idx] = 1'b1;
+              if (both_hit && new_access) begin
+                next_hit_count = hit_count + 1;
+              end
             end
           end
 
@@ -614,6 +644,10 @@ module dcache (
 
       SNOOPCHECK: begin
         cif.cctrans = 1'b1;
+        if (cif.ccinv && link_valid && (snoop_addr.tag == link_addr.tag) && (snoop_addr.idx == link_addr.idx)) begin
+          next_link_valid = 1'b0;
+        end
+
         if (snoop_hit_way0 || snoop_hit_way1) begin
           if (cif.ccinv) begin
             // handle clean S->I here; dirty handled in SNOOPWB states

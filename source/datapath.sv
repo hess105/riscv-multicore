@@ -113,6 +113,7 @@ module datapath (
   assign idex.FlagSel_in = cuif.FlagSel;
   assign idex.ALUSrcA_in = cuif.ALUSrcA;
   assign idex.ALUSrcB_in = cuif.ALUSrcB;
+  assign idex.Datomic_in = (huif.NOP) ? 1'b0 : cuif.datomic;
 
   assign idex.br_target_in = ifid.pc_out + igif.immediate;
   assign idex.jal_target_in = ifid.pc_out + igif.immediate;
@@ -131,6 +132,7 @@ module datapath (
   assign exme.MemRead_in = idex.MemRead_out;
   assign exme.MemWrite_in = idex.MemWrite_out;
   assign exme.PcToReg_in = idex.PcToReg_out;
+  assign exme.Datomic_in = idex.Datomic_out;
 
   assign exme.Jump_in = idex.Jump_out;
   assign exme.Jalr_in = idex.Jalr_out;
@@ -311,6 +313,7 @@ module datapath (
   assign dpif.dmemWEN   = exme.MemWrite_out;
   assign dpif.dmemstore = exme.rdat2_out;
   assign dpif.dmemaddr  = exme.ALUOut_out;
+  assign dpif.datomic   = exme.Datomic_out;
 
   // ##############
   // HALT Handling

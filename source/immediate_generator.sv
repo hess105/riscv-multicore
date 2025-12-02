@@ -11,6 +11,7 @@ typedef enum logic [6:0] {
     JType_JALR = 7'b1100111,
     UType_LUI = 7'b0110111,
     UType_AUIPC = 7'b0010111,
+    Atomic = 7'b0101111,
     HALT = 7'b1111111
 } instr_opcode;
 
@@ -50,6 +51,10 @@ module immediate_generator (
       // U-Type
       UType_LUI, UType_AUIPC: begin
         imgenif.immediate = {imgenif.instr[31:12], 12'b0};
+      end
+      //LR/SC
+      Atomic: begin
+        imgenif.immediate = 32'd0;
       end
       default: imgenif.immediate = 32'd0;
     endcase

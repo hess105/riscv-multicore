@@ -25,6 +25,7 @@ module ex_mem (
             exme.MemWrite_out <= 1'b0;
             exme.PcToReg_out <= 1'b0;
             exme.instr_out <= '0;
+            exme.Datomic_out <= 1'b0;
 
             exme.Jump_out <= '0;
             exme.Jalr_out <= '0;
@@ -50,6 +51,7 @@ module ex_mem (
             exme.MemWrite_out <= 1'b0;
             exme.PcToReg_out <= 1'b0;
             exme.instr_out <= '0;
+            exme.Datomic_out <= 1'b0;
 
             exme.Jump_out <= '0;
             exme.Jalr_out <= '0;
@@ -75,6 +77,7 @@ module ex_mem (
                 exme.MemWrite_out <= exme.MemWrite_in;
                 exme.PcToReg_out <= exme.PcToReg_in;
                 exme.instr_out <= exme.instr_in;
+                exme.Datomic_out <= exme.Datomic_in;
 
                 exme.Jump_out <= exme.Jump_in;
                 exme.Jalr_out <= exme.Jalr_in;

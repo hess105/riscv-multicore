@@ -97,7 +97,6 @@ lw t3, 0(t0) // load deadbeef
 
 halt
 
-
 // ######
 // CORE1
 org 0x0200
