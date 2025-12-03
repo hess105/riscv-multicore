@@ -251,10 +251,6 @@ module dcache (
           next_state = SNOOPCHECK;
         end
         else if (dcif.dmemREN || dcif.dmemWEN) begin
-          // [CRITICAL FIX 2] Phantom Hit Prevention
-          // If we are currently serving a fill, we must NOT transition to COMPARE
-          // for the same instruction. We must wait one cycle for the processor
-          // to advance and provide the NEW instruction address.
           if (serve_fill) begin
             next_state = IDLE;
           end else begin
@@ -461,7 +457,7 @@ module dcache (
         both_hit   = (dcif.dmemREN || dcif.dmemWEN) && dhit && ihit;
         next_daddr_l = req_addr;
 
-        // [FIX] Explicit bit usage for link check
+        // Explicit bit usage for link check
         addr_matches_link =
           link_valid &&
           (link_addr.tag == req_addr.tag) &&
