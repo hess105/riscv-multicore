@@ -184,6 +184,9 @@ module dcache (
 
       snoop_victim_is_way0 <= 1'b0;
       snoop_do_inval <= 1'b0;
+
+      link_addr <= '0;
+      link_valid <= 1'b0;
     end
     else begin
       way0[widx] <= way0_write;
@@ -208,6 +211,9 @@ module dcache (
 
       snoop_victim_is_way0 <= next_snoop_victim_is_way0;
       snoop_do_inval <= next_snoop_do_inval;
+
+      link_addr <= next_link_addr;
+      link_valid <= next_link_valid;
     end
   end
 
@@ -402,6 +408,9 @@ module dcache (
     next_hit_count = hit_count;
     next_last_recently_used = last_recently_used;
     next_daddr_l = daddr;
+
+    next_link_addr = link_addr;
+    next_link_valid = link_valid;
 
     unique case (state)
       // on a hit, return data immediately and update MRU

@@ -44,6 +44,7 @@ module control_unit(
     cuif.MemWrite = 1'b0;
     cuif.halt = 1'b0;
     cuif.PcToReg = 1'b0;
+    cuif.datomic = 1'b0;
 
     // OP Codes Case
     casez (cuif.instr[6:0])
