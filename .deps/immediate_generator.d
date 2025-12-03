@@ -1,1 +1,0 @@
-immediate_generator: cpu_types_pkg.vho forward_unit_if.vho immediate_generator.svo

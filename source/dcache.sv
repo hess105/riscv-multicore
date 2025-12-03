@@ -447,7 +447,11 @@ module dcache (
     unique case (state)
       IDLE: begin
         // Only latch if we are NOT serving a fill, otherwise we latch stale addr
-        if ((dcif.dmemREN || dcif.dmemWEN) && !serve_fill) begin
+        //if ((dcif.dmemREN || dcif.dmemWEN) && !serve_fill) begin
+
+        // corrected: Always latch the address presented by the cpu in IDLE.
+        // If serve_fill is high, dhit is high, so the CPU presents the NEXT address.
+        if (dcif.dmemREN || dcif.dmemWEN) begin
           next_req_addr = dcachef_t'(dcif.dmemaddr);
         end
       end
@@ -458,11 +462,10 @@ module dcache (
         next_daddr_l = req_addr;
 
         // Explicit bit usage for link check
-        addr_matches_link =
-          link_valid &&
-          (link_addr.tag == req_addr.tag) &&
-          (link_addr.idx == req_addr.idx) &&
-          (link_addr[2]  == req_blkoff);
+        addr_matches_link = link_valid && 
+        (link_addr.tag == req_addr.tag) && 
+        (link_addr.idx == req_addr.idx) && 
+        (link_addr[2]  == req_blkoff);
 
         if (dcif.dmemREN && hit_way0) begin
           dcif.dhit      = 1'b1;

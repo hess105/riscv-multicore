@@ -9,6 +9,9 @@
   org   0x0000 
   li    sp, 0xFFFC                  # core 1 stack
   jal   mainc1                      # core 1 main program
+
+  
+
   halt
 
 mainc1:
