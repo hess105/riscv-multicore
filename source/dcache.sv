@@ -705,9 +705,11 @@ module dcache (
         end
       end
 
+      // allocate/fill, and if the miss was a store, apply it and mark dirty;
+      // coherence is handled later by the normal hit-write path
       ALL1: begin
         cif.dREN   = 1'b1;
-        cif.cctrans = 1'b1;
+        cif.cctrans = 1'b1;        // just a read transaction
         cif.daddr  = {m_tag, m_idx, 3'b100};
 
         if (~cif.dwait) begin
@@ -735,13 +737,10 @@ module dcache (
             next_last_recently_used[m_idx] = 1'b1;
           end
 
-          // >>> NEW: broadcast invalidate on a write miss <<<
-          if (m_is_store) begin
-            cif.cctrans = 1'b1;
-            cif.ccwrite = 1'b1;
-            // line-aligned address for the coherence transaction
-            cif.daddr   = {m_tag, m_idx, 3'b000};
-          end
+          // *** IMPORTANT: no ccwrite here ***
+          // a later store-hit on this line will:
+          //  - see dirty == 1'b1
+          //  - send cctrans+ccwrite exactly once from COMPARE
         end
       end
 
