@@ -329,7 +329,7 @@ module datapath (
   end
 
   always_comb begin
-    next_halt = mewb.halt_out;
+    next_halt = mewb.halt_in;
   end
 
   assign dpif.imemREN  = ~(dpif.halt | next_halt);
