@@ -54,38 +54,38 @@ module dcache (
   dcachef_t daddr_l;
   dcachef_t next_daddr_l;
 
-  logic   hit_way0;
-  logic   hit_way1;
-  word_t  hit_count;
-  word_t  next_hit_count;
+  logic hit_way0;
+  logic hit_way1;
+  word_t hit_count;
+  word_t next_hit_count;
 
   logic [3:0] idx;
   logic [1:0] jdx;
   logic [3:0] next_idx;
   logic [2:0] next_jdx;
-  logic       flush_way0;
-  logic       next_flush_way0;
+  logic flush_way0;
+  logic next_flush_way0;
 
   logic victim_is_way0;
   logic v_valid;
   logic v_dirty;
 
-  logic [2:0]        m_idx;
-  logic [2:0]        next_m_idx;
+  logic [2:0] m_idx;
+  logic [2:0] next_m_idx;
   logic [DTAG_W-1:0] m_tag;
   logic [DTAG_W-1:0] next_m_tag;
-  logic              m_victim_is_way0;
-  logic              next_m_victim_is_way0;
-  logic              m_v_valid;
-  logic              next_m_v_valid;
-  logic              m_v_dirty;
-  logic              next_m_v_dirty;
-  logic              m_is_store;
-  logic              next_m_is_store;
-  word_t             m_store_data;
-  word_t             next_m_store_data;
-  logic              m_blkoff;
-  logic              next_m_blkoff;
+  logic m_victim_is_way0;
+  logic next_m_victim_is_way0;
+  logic m_v_valid;
+  logic next_m_v_valid;
+  logic m_v_dirty;
+  logic next_m_v_dirty;
+  logic m_is_store;
+  logic next_m_is_store;
+  word_t m_store_data;
+  word_t next_m_store_data;
+  logic m_blkoff;
+  logic next_m_blkoff;
 
   logic serve_fill;
   logic next_serve_fill;
@@ -104,7 +104,7 @@ module dcache (
   logic next_snoop_do_inval;
 
   dcachef_t link_addr, next_link_addr;
-  logic     link_valid, next_link_valid;
+  logic link_valid, next_link_valid;
 
   // ------------------------------------------------------------
   // Index selection for write port
@@ -112,27 +112,28 @@ module dcache (
 
   always_comb begin
     unique case (state)
-      FLUSH0    : widx = idx[2:0];
-      FLUSH1    : widx = idx[2:0];
-      WB0       : widx = m_idx;
-      WB1       : widx = m_idx;
-      ALL0      : widx = m_idx;
-      ALL1      : widx = m_idx;
+      FLUSH0: widx = idx[2:0];
+      FLUSH1: widx = idx[2:0];
+      WB0: widx = m_idx;
+      WB1: widx = m_idx;
+      ALL0: widx = m_idx;
+      ALL1: widx = m_idx;
       SNOOPCHECK: widx = snoop_addr.idx;
-      SNOOPWB0  : widx = snoop_addr.idx;
-      SNOOPWB1  : widx = snoop_addr.idx;
-      default   : begin
-        if (state == COMPARE)
+      SNOOPWB0: widx = snoop_addr.idx;
+      SNOOPWB1: widx = snoop_addr.idx;
+      default: begin
+        if (state == COMPARE) begin
           widx = req_addr.idx;
-        else
+        end else begin
           widx = daddr.idx;
+        end
       end
     endcase
   end
 
   assign hit_way0 = way0[req_addr.idx].valid && (way0[req_addr.idx].tag == req_addr.tag);
   assign hit_way1 = way1[req_addr.idx].valid && (way1[req_addr.idx].tag == req_addr.tag);
-  assign dhit     = hit_way0 || hit_way1;
+  assign dhit = hit_way0 || hit_way1;
 
   assign snoop_hit_way0 = way0[snoop_addr.idx].valid && (way0[snoop_addr.idx].tag == snoop_addr.tag);
   assign snoop_hit_way1 = way1[snoop_addr.idx].valid && (way1[snoop_addr.idx].tag == snoop_addr.tag);
@@ -140,13 +141,13 @@ module dcache (
   always_comb begin
     if (last_recently_used[req_addr.idx] == 1'b0) begin
       victim_is_way0 = 1'b0; 
-      v_valid        = way1[req_addr.idx].valid;
-      v_dirty        = way1[req_addr.idx].dirty;
+      v_valid = way1[req_addr.idx].valid;
+      v_dirty = way1[req_addr.idx].dirty;
     end
     else begin
       victim_is_way0 = 1'b1;
-      v_valid        = way0[req_addr.idx].valid;
-      v_dirty        = way0[req_addr.idx].dirty;
+      v_valid = way0[req_addr.idx].valid;
+      v_dirty = way0[req_addr.idx].dirty;
     end
   end
 
@@ -246,11 +247,9 @@ module dcache (
         if (dcif.halt) begin
           next_idx = '0;
           next_state = FLUSH0;
-        end
-        else if (cif.ccwait || cif.ccinv) begin
+        end else if (cif.ccwait || cif.ccinv) begin
           next_state = SNOOPCHECK;
-        end
-        else if (dcif.dmemREN || dcif.dmemWEN) begin
+        end else if (dcif.dmemREN || dcif.dmemWEN) begin
           if (serve_fill) begin
             next_state = IDLE;
           end else begin
@@ -265,11 +264,9 @@ module dcache (
         if (dcif.halt) begin
           next_idx = '0;
           next_state = FLUSH0;
-        end
-        else if (cif.ccwait || cif.ccinv) begin
+        end else if (cif.ccwait || cif.ccinv) begin
           next_state = SNOOPCHECK;
-        end
-        else if (~dhit && v_valid && v_dirty && (dcif.dmemREN || dcif.dmemWEN)) begin
+        end else if (~dhit && v_valid && v_dirty && (dcif.dmemREN || dcif.dmemWEN)) begin
           next_m_idx = req_addr.idx;
           next_m_tag = req_addr.tag;
           next_m_victim_is_way0 = victim_is_way0;
@@ -279,8 +276,7 @@ module dcache (
           next_m_store_data = dcif.dmemstore;
           next_m_blkoff = req_blkoff; // Use explicit bit
           next_state = WB0;
-        end
-        else if (~dhit && (dcif.dmemREN || dcif.dmemWEN)) begin
+        end else if (~dhit && (dcif.dmemREN || dcif.dmemWEN)) begin
           next_m_idx = req_addr.idx;
           next_m_tag = req_addr.tag;
           next_m_victim_is_way0 = victim_is_way0;
@@ -316,50 +312,44 @@ module dcache (
         next_state = FLUSH0;
         next_idx   = idx;
         next_jdx   = jdx;
-        if ((jdx == 1'b0 && way0[idx[2:0]].dirty) ||
-            (jdx == 1'b1 && way1[idx[2:0]].dirty)) begin
-          if (!cif.dwait) next_state = FLUSH1;
-        end
-        else begin
+        if ((jdx == 1'b0 && way0[idx[2:0]].dirty) || (jdx == 1'b1 && way1[idx[2:0]].dirty)) begin
+          if (!cif.dwait) begin
+            next_state = FLUSH1;
+          end
+        end else begin
           next_state = FLUSH1;
         end
       end
 
       FLUSH1: begin
         next_state = FLUSH1;
-        next_idx   = idx;
-        next_jdx   = jdx;
-        if ((jdx == 1'b0 && way0[idx[2:0]].dirty) ||
-            (jdx == 1'b1 && way1[idx[2:0]].dirty)) begin
+        next_idx = idx;
+        next_jdx = jdx;
+        if ((jdx == 1'b0 && way0[idx[2:0]].dirty) || (jdx == 1'b1 && way1[idx[2:0]].dirty)) begin
           if (!cif.dwait) begin
             if (idx == 4'd7) begin
               if (jdx == 1'b0) begin
                 next_jdx   = 1'b1;
                 next_idx   = 4'd0;
                 next_state = FLUSH0;
-              end
-              else begin
+              end else begin
                 next_state = FULLSTOP;
               end
-            end
-            else begin
+            end else begin
               next_idx   = idx + 4'd1;
               next_state = FLUSH0;
             end
           end
-        end
-        else begin
+        end else begin
           if (idx == 4'd7) begin
             if (jdx == 1'b0) begin
               next_jdx   = 1'b1;
               next_idx   = 4'd0;
               next_state = FLUSH0;
-            end
-            else begin
+            end else begin
               next_state = FULLSTOP;
             end
-          end
-          else begin
+          end else begin
             next_idx   = idx + 4'd1;
             next_state = FLUSH0;
           end
@@ -378,15 +368,12 @@ module dcache (
         if (snoop_hit_way0 || snoop_hit_way1) begin
           next_snoop_victim_is_way0 = snoop_hit_way0;
           next_snoop_do_inval = cif.ccinv;
-          if ((snoop_hit_way0 && way0[snoop_addr.idx].dirty) ||
-              (snoop_hit_way1 && way1[snoop_addr.idx].dirty)) begin
+          if ((snoop_hit_way0 && way0[snoop_addr.idx].dirty) || (snoop_hit_way1 && way1[snoop_addr.idx].dirty)) begin
             next_state = SNOOPWB0;
-          end
-          else begin
+          end else begin
             next_state = IDLE;
           end
-        end
-        else begin
+        end else begin
           next_state = IDLE;
         end
       end
@@ -412,34 +399,34 @@ module dcache (
   logic addr_matches_link;
 
   always_comb begin
-    way0_write.valid    = way0[widx].valid;
-    way0_write.dirty    = way0[widx].dirty;
-    way0_write.tag      = way0[widx].tag;
-    way0_write.data[0]  = way0[widx].data[0];
-    way0_write.data[1]  = way0[widx].data[1];
+    way0_write.valid = way0[widx].valid;
+    way0_write.dirty = way0[widx].dirty;
+    way0_write.tag = way0[widx].tag;
+    way0_write.data[0] = way0[widx].data[0];
+    way0_write.data[1] = way0[widx].data[1];
 
-    way1_write.valid    = way1[widx].valid;
-    way1_write.dirty    = way1[widx].dirty;
-    way1_write.tag      = way1[widx].tag;
-    way1_write.data[0]  = way1[widx].data[0];
-    way1_write.data[1]  = way1[widx].data[1];
+    way1_write.valid = way1[widx].valid;
+    way1_write.dirty = way1[widx].dirty;
+    way1_write.tag = way1[widx].tag;
+    way1_write.data[0] = way1[widx].data[0];
+    way1_write.data[1] = way1[widx].data[1];
 
-    dcif.dhit       = 1'b0;
-    dcif.dmemload   = '0;
-    dcif.flushed    = 1'b0;
+    dcif.dhit = 1'b0;
+    dcif.dmemload = '0;
+    dcif.flushed = 1'b0;
 
-    cif.dWEN    = 1'b0;
-    cif.dREN    = 1'b0;
-    cif.daddr   = '0;
-    cif.dstore  = '0;
+    cif.dWEN = 1'b0;
+    cif.dREN = 1'b0;
+    cif.daddr = '0;
+    cif.dstore = '0;
 
     cif.ccwrite = 1'b0;
     cif.cctrans = 1'b0;
 
-    next_hit_count          = hit_count;
+    next_hit_count = hit_count;
     next_last_recently_used = last_recently_used;
-    next_daddr_l            = daddr_l;
-    next_req_addr           = req_addr;
+    next_daddr_l  = daddr_l;
+    next_req_addr = req_addr;
 
     next_link_addr  = link_addr;
     next_link_valid = link_valid;
@@ -458,17 +445,14 @@ module dcache (
 
       COMPARE: begin
         new_access = (req_addr != daddr_l);
-        both_hit   = (dcif.dmemREN || dcif.dmemWEN) && dhit && ihit;
+        both_hit = (dcif.dmemREN || dcif.dmemWEN) && dhit && ihit;
         next_daddr_l = req_addr;
 
         // Explicit bit usage for link check
-        addr_matches_link = link_valid && 
-        (link_addr.tag == req_addr.tag) && 
-        (link_addr.idx == req_addr.idx) && 
-        (link_addr[2]  == req_blkoff);
+        addr_matches_link = link_valid && (link_addr.tag == req_addr.tag) && (link_addr.idx == req_addr.idx) && (link_addr[2]  == req_blkoff);
 
         if (dcif.dmemREN && hit_way0) begin
-          dcif.dhit      = 1'b1;
+          dcif.dhit = 1'b1;
           dcif.dmemload  = way0[req_addr.idx].data[req_blkoff];
           next_last_recently_used[req_addr.idx] = 1'b0;
           if (dcif.datomic) begin
@@ -478,90 +462,106 @@ module dcache (
           if (both_hit && new_access) next_hit_count = hit_count + 1;
         end
         else if (dcif.dmemREN && hit_way1) begin
-          dcif.dhit      = 1'b1;
-          dcif.dmemload  = way1[req_addr.idx].data[req_blkoff];
+          dcif.dhit = 1'b1;
+          dcif.dmemload = way1[req_addr.idx].data[req_blkoff];
           next_last_recently_used[req_addr.idx] = 1'b1;
           if (dcif.datomic) begin
-            next_link_addr  = req_addr;
+            next_link_addr = req_addr;
             next_link_valid = 1'b1;
           end
-          if (both_hit && new_access) next_hit_count = hit_count + 1;
+          if (both_hit && new_access) begin
+            next_hit_count = hit_count + 1;
+          end
         end
 
         else if (dcif.dmemWEN && hit_way0) begin
           if (dcif.datomic) begin
             if (!addr_matches_link) begin
-              dcif.dhit        = 1'b1;
-              dcif.dmemload    = 32'd1;
+              dcif.dhit = 1'b1;
+              dcif.dmemload = 32'd1;
               next_link_valid = 1'b0;
             end
             else begin
-              dcif.dhit        = 1'b1;
-              dcif.dmemload    = 32'd0;
+              dcif.dhit = 1'b1;
+              dcif.dmemload = 32'd0;
               next_link_valid = 1'b0;
               if (!way0[req_addr.idx].dirty) begin
                 cif.cctrans = 1'b1;
                 cif.ccwrite = 1'b1;
-                cif.daddr   = {way0[req_addr.idx].tag, req_addr.idx, 3'b000};
+                cif.daddr = {way0[req_addr.idx].tag, req_addr.idx, 3'b000};
               end
-              way0_write.dirty               = 1'b1;
-              way0_write.data[req_blkoff]    = dcif.dmemstore;
+              way0_write.dirty = 1'b1;
+              way0_write.data[req_blkoff] = dcif.dmemstore;
               next_last_recently_used[req_addr.idx] = 1'b0;
-              if (both_hit && new_access) next_hit_count = hit_count + 1;
+              if (both_hit && new_access) begin
+                next_hit_count = hit_count + 1;
+              end
             end
           end
           else begin
             dcif.dhit = 1'b1;
-            if (addr_matches_link) next_link_valid = 1'b0;
+            if (addr_matches_link) begin
+              next_link_valid = 1'b0;
+            end
             if (!way0[req_addr.idx].dirty) begin
               cif.cctrans = 1'b1;
               cif.ccwrite = 1'b1;
-              cif.daddr   = {way0[req_addr.idx].tag, req_addr.idx, 3'b000};
+              cif.daddr = {way0[req_addr.idx].tag, req_addr.idx, 3'b000};
             end
-            way0_write.dirty               = 1'b1;
-            way0_write.data[req_blkoff]    = dcif.dmemstore;
+            way0_write.dirty = 1'b1;
+            way0_write.data[req_blkoff] = dcif.dmemstore;
             next_last_recently_used[req_addr.idx] = 1'b0;
-            if (both_hit && new_access) next_hit_count = hit_count + 1;
+            if (both_hit && new_access) begin
+              next_hit_count = hit_count + 1;
+            end
           end
         end
         else if (dcif.dmemWEN && hit_way1) begin
           if (dcif.datomic) begin
             if (!addr_matches_link) begin
-              dcif.dhit        = 1'b1;
-              dcif.dmemload    = 32'd1;
+              dcif.dhit = 1'b1;
+              dcif.dmemload = 32'd1;
               next_link_valid = 1'b0;
             end
             else begin
-              dcif.dhit        = 1'b1;
-              dcif.dmemload    = 32'd0;
+              dcif.dhit = 1'b1;
+              dcif.dmemload = 32'd0;
               next_link_valid = 1'b0;
               if (!way1[req_addr.idx].dirty) begin
                 cif.cctrans = 1'b1;
                 cif.ccwrite = 1'b1;
-                cif.daddr   = {way1[req_addr.idx].tag, req_addr.idx, 3'b000};
+                cif.daddr = {way1[req_addr.idx].tag, req_addr.idx, 3'b000};
               end
-              way1_write.dirty               = 1'b1;
-              way1_write.data[req_blkoff]    = dcif.dmemstore;
+              way1_write.dirty = 1'b1;
+              way1_write.data[req_blkoff] = dcif.dmemstore;
               next_last_recently_used[req_addr.idx] = 1'b1;
-              if (both_hit && new_access) next_hit_count = hit_count + 1;
+              if (both_hit && new_access) begin
+                next_hit_count = hit_count + 1;
+              end
             end
           end
           else begin
             dcif.dhit = 1'b1;
-            if (addr_matches_link) next_link_valid = 1'b0;
+            if (addr_matches_link) begin
+              next_link_valid = 1'b0;
+            end
             if (!way1[req_addr.idx].dirty) begin
               cif.cctrans = 1'b1;
               cif.ccwrite = 1'b1;
-              cif.daddr   = {way1[req_addr.idx].tag, req_addr.idx, 3'b000};
+              cif.daddr = {way1[req_addr.idx].tag, req_addr.idx, 3'b000};
             end
-            way1_write.dirty               = 1'b1;
-            way1_write.data[req_blkoff]    = dcif.dmemstore;
+            way1_write.dirty = 1'b1;
+            way1_write.data[req_blkoff] = dcif.dmemstore;
             next_last_recently_used[req_addr.idx] = 1'b1;
-            if (both_hit && new_access) next_hit_count = hit_count + 1;
+            if (both_hit && new_access) begin
+              next_hit_count = hit_count + 1;
+            end
           end
         end
 
-        if (next_hit_count > 32'h7FFF_FFFF) next_hit_count = '0;
+        if (next_hit_count > 32'h7FFF_FFFF) begin
+          next_hit_count = '0;
+        end
       end
 
       WB0: begin
@@ -586,52 +586,59 @@ module dcache (
           cif.cctrans = 1'b1;
           cif.ccwrite = 1'b1;
           if (m_victim_is_way0) begin
-            cif.daddr  = {way0[m_idx].tag, m_idx, 3'b100};
+            cif.daddr = {way0[m_idx].tag, m_idx, 3'b100};
             cif.dstore = way0[m_idx].data[1];
-            if (~cif.dwait) way0_write.dirty = 1'b0;
+            if (~cif.dwait) begin
+              way0_write.dirty = 1'b0;
+            end
           end
           else begin
-            cif.daddr  = {way1[m_idx].tag, m_idx, 3'b100};
+            cif.daddr = {way1[m_idx].tag, m_idx, 3'b100};
             cif.dstore = way1[m_idx].data[1];
-            if (~cif.dwait) way1_write.dirty = 1'b0;
+            if (~cif.dwait) begin
+              way1_write.dirty = 1'b0;
+            end
           end
         end
       end
 
       ALL0: begin
-        cif.dREN    = 1'b1;
+        cif.dREN = 1'b1;
         cif.cctrans = 1'b1;
-        cif.daddr  = {m_tag, m_idx, 3'b000};
+        cif.daddr = {m_tag, m_idx, 3'b000};
         if (~cif.dwait) begin
-          if (m_victim_is_way0) way0_write.data[0] = cif.dload;
-          else way1_write.data[0] = cif.dload;
+          if (m_victim_is_way0) begin
+            way0_write.data[0] = cif.dload;
+          end else begin
+            way1_write.data[0] = cif.dload;
+          end
         end
       end
 
       ALL1: begin
-        cif.dREN    = 1'b1;
+        cif.dREN = 1'b1;
         cif.cctrans = 1'b1;
-        cif.daddr  = {m_tag, m_idx, 3'b100};
+        cif.daddr = {m_tag, m_idx, 3'b100};
 
         if (~cif.dwait) begin
           if (m_victim_is_way0) begin
             way0_write.data[1] = cif.dload;
-            way0_write.tag     = m_tag;
-            way0_write.valid   = 1'b1;
+            way0_write.tag = m_tag;
+            way0_write.valid = 1'b1;
             if (m_is_store) begin
               way0_write.data[m_blkoff] = m_store_data;
-              way0_write.dirty          = 1'b1;
+              way0_write.dirty = 1'b1;
             end else begin
               way0_write.dirty = 1'b0;
             end
             next_last_recently_used[m_idx] = 1'b0;
           end else begin
             way1_write.data[1] = cif.dload;
-            way1_write.tag     = m_tag;
-            way1_write.valid   = 1'b1;
+            way1_write.tag = m_tag;
+            way1_write.valid = 1'b1;
             if (m_is_store) begin
               way1_write.data[m_blkoff] = m_store_data;
-              way1_write.dirty          = 1'b1;
+              way1_write.dirty = 1'b1;
             end else begin
               way1_write.dirty = 1'b0;
             end
@@ -643,7 +650,9 @@ module dcache (
       FLUSH0: begin
         cif.dWEN = 1'b0; cif.cctrans = 1'b0; cif.ccwrite = 1'b0;
         if ((jdx == 1'b0 && way0[idx[2:0]].dirty) || (jdx == 1'b1 && way1[idx[2:0]].dirty)) begin
-          cif.dWEN = 1'b1; cif.cctrans = 1'b1; cif.ccwrite = 1'b1;
+          cif.dWEN = 1'b1;
+          cif.cctrans = 1'b1;
+          cif.ccwrite = 1'b1;
           if (jdx == 1'b0) begin
             cif.daddr = {way0[idx[2:0]].tag, idx[2:0], 3'b000};
             cif.dstore = way0[idx[2:0]].data[0];
@@ -657,7 +666,9 @@ module dcache (
       FLUSH1: begin
         cif.dWEN = 1'b0; cif.cctrans = 1'b0; cif.ccwrite = 1'b0;
         if ((jdx == 1'b0 && way0[idx[2:0]].dirty) || (jdx == 1'b1 && way1[idx[2:0]].dirty)) begin
-          cif.dWEN = 1'b1; cif.cctrans = 1'b1; cif.ccwrite = 1'b1;
+          cif.dWEN = 1'b1;
+          cif.cctrans = 1'b1;
+          cif.ccwrite = 1'b1;
           if (jdx == 1'b0) begin
             cif.daddr = {way0[idx[2:0]].tag, idx[2:0], 3'b100};
             cif.dstore = way0[idx[2:0]].data[1];
@@ -671,8 +682,11 @@ module dcache (
       end
 
       HITCNT: begin
-        cif.dWEN = 1'b1; cif.cctrans = 1'b1; cif.ccwrite = 1'b1;
-        cif.daddr = 32'h00003100; cif.dstore = hit_count;
+        cif.dWEN = 1'b1; 
+        cif.cctrans = 1'b1; 
+        cif.ccwrite = 1'b1;
+        cif.daddr = 32'h00003100; 
+        cif.dstore = hit_count;
       end
 
       FULLSTOP: begin
@@ -681,16 +695,19 @@ module dcache (
 
       SNOOPCHECK: begin
         cif.cctrans = 1'b1;
-        if (cif.ccinv && link_valid && (snoop_addr.tag == link_addr.tag) &&
-            (snoop_addr.idx == link_addr.idx) && (snoop_addr.blkoff == link_addr.blkoff)) begin
+        if (cif.ccinv && link_valid && (snoop_addr.tag == link_addr.tag) && (snoop_addr.idx == link_addr.idx) && (snoop_addr.blkoff == link_addr.blkoff)) begin
           next_link_valid = 1'b0;
         end
         if (snoop_hit_way0 || snoop_hit_way1) begin
           if (cif.ccinv) begin
-            if (!((snoop_hit_way0 && way0[snoop_addr.idx].dirty) ||
-                  (snoop_hit_way1 && way1[snoop_addr.idx].dirty))) begin
-              if (snoop_hit_way0) begin way0_write.valid = 1'b0; way0_write.dirty = 1'b0; end
-              else begin way1_write.valid = 1'b0; way1_write.dirty = 1'b0; end
+            if (!((snoop_hit_way0 && way0[snoop_addr.idx].dirty) || (snoop_hit_way1 && way1[snoop_addr.idx].dirty))) begin
+              if (snoop_hit_way0) begin 
+                way0_write.valid = 1'b0; 
+                way0_write.dirty = 1'b0; 
+              end else begin 
+                way1_write.valid = 1'b0; 
+                way1_write.dirty = 1'b0; 
+              end
             end
           end
         end
