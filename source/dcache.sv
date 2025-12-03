@@ -606,6 +606,9 @@ module dcache (
         cif.dREN = 1'b1;
         cif.cctrans = 1'b1;
         cif.daddr = {m_tag, m_idx, 3'b000};
+        if (m_is_store) begin
+          cif.ccwrite = 1'b1; // Request Read Exclusive (Invalidate others)
+        end
         if (~cif.dwait) begin
           if (m_victim_is_way0) begin
             way0_write.data[0] = cif.dload;
@@ -619,6 +622,10 @@ module dcache (
         cif.dREN = 1'b1;
         cif.cctrans = 1'b1;
         cif.daddr = {m_tag, m_idx, 3'b100};
+
+        if (m_is_store) begin
+          cif.ccwrite = 1'b1;
+        end
 
         if (~cif.dwait) begin
           if (m_victim_is_way0) begin

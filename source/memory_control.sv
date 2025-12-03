@@ -152,12 +152,16 @@ module memory_control (
       end
 
       RAM_LW0: begin
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
+        if (snoop_wait > 0) begin
+          next_state = RAM_LW0;     // Wait for turnaround
+          next_snoop_wait = snoop_wait - 1'b1;
+        end
+        else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
           next_state = WB0;
           next_servicing_snoop = 1'b0;
         end else begin
           if (ccif.ramstate == ACCESS) begin
-            next_state = RAM_LW1;
+              next_state = RAM_LW1;
           end
         end
       end
@@ -181,13 +185,12 @@ module memory_control (
 
       WB1: begin
         if (ccif.ramstate == ACCESS) begin
-          // If this WB was caused by a Snoop, the RAM now has the data Core 0 wants.
-          // Jump directly to RAM_LW0 to give Core 0 the data.
           if (servicing_snoop) begin
-             next_state = RAM_LW0;
-             next_servicing_snoop = 1'b0; // Clear flag
+            next_state = RAM_LW0;
+            next_servicing_snoop = 1'b0;
+            next_snoop_wait = 5'd1; // <--- ADD THIS: Force a 1-cycle delay
           end else begin
-             next_state = IDLE;
+            next_state = IDLE;
           end
         end
       end
@@ -301,8 +304,8 @@ module memory_control (
 
       RAM_LW0: begin
         // The requester is NOT the snoop target. It's the other one.
-        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS);
-        ccif.dwait[snoop_target] = 1'b1;
+        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS) || (snoop_wait > 0); // <--- ADD OR Condition
+        ccif.dwait[snoop_target]  = 1'b1;
         ccif.dload[~snoop_target] = ccif.ramload;
         ccif.ramaddr = ccif.daddr[~snoop_target];
         ccif.ramREN = ccif.dREN[~snoop_target];
