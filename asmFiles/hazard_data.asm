@@ -13,3 +13,6 @@ nop
 nop
 
 halt
+
+  org 0x0200
+  halt

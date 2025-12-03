@@ -22,3 +22,6 @@ li t0, 1
 sw t0, 0(t5)
 
 halt
+
+  org 0x0200
+  halt

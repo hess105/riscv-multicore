@@ -32,3 +32,6 @@ sw x6, 4(x9)
 
 
 halt
+
+  org 0x0200
+  halt

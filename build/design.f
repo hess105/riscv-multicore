@@ -1,5 +1,5 @@
 # Auto-generated file list for top-level: system
-# Generated on: Mon Nov  3 00:30:09 2025
+# Generated on: Wed Dec  3 05:02:02 2025
 
 source/control_unit.sv
 source/register_file.sv
@@ -17,6 +17,6 @@ source/icache.sv
 source/dcache.sv
 source/caches.sv
 source/memory_control.sv
-source/pipeline.sv
+source/multicore.sv
 source/ram.sv
 source/system.sv

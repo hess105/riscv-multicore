@@ -9,9 +9,9 @@ add wave -noupdate -expand -group {CC MemCtrl} /system_tb/DUT/CPU/CC/next_snoop_
 add wave -noupdate -expand -group {CC MemCtrl} /system_tb/DUT/CPU/CC/cache_request
 add wave -noupdate -expand -group CCIF -expand /system_tb/DUT/CPU/ccif/iwait
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/dwait
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/iREN
+add wave -noupdate -expand -group CCIF -expand /system_tb/DUT/CPU/ccif/iREN
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/dREN
-add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/dWEN
+add wave -noupdate -expand -group CCIF -expand /system_tb/DUT/CPU/ccif/dWEN
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/iload
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/dload
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/dstore
@@ -20,7 +20,7 @@ add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/daddr
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/ccwait
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/ccinv
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/ccwrite
-add wave -noupdate -expand -group CCIF -expand /system_tb/DUT/CPU/ccif/cctrans
+add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/cctrans
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/ccsnoopaddr
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/ramWEN
 add wave -noupdate -expand -group CCIF /system_tb/DUT/CPU/ccif/ramREN
@@ -41,7 +41,127 @@ add wave -noupdate /system_tb/DUT/CPU/dcif0/imemaddr
 add wave -noupdate /system_tb/DUT/CPU/dcif0/imemload
 add wave -noupdate /system_tb/DUT/CPU/DP0/exme/instr_out
 add wave -noupdate /system_tb/DUT/CPU/DP0/pcif/pc
-add wave -noupdate /system_tb/DUT/CPU/DP0/pcif/next_pc
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/enable
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/flush
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/halt_in
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/halt_out
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/instr_in
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/instr_out
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/pc_in
+add wave -noupdate -group IFID /system_tb/DUT/CPU/DP0/ifid/pc_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/pcif/next_pc
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/enable
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/flush
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/halt_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/halt_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/pc_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/pc_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/instr_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/instr_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rdat1_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rdat1_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rdat2_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rdat2_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rd_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rd_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rs1_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rs1_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rs2_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/rs2_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/imm_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/imm_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/RegWrite_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/RegWrite_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/MemToReg_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/MemToReg_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/MemRead_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/MemRead_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/MemWrite_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/MemWrite_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/PcToReg_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/PcToReg_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Jump_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Jump_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Jalr_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Jalr_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Branch_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Branch_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Datomic_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/Datomic_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/ALUOp_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/ALUOp_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/FlagSel_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/FlagSel_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/ALUSrcA_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/ALUSrcA_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/ALUSrcB_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/ALUSrcB_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/br_target_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/br_target_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/jal_target_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/jal_target_out
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/jalr_target_in
+add wave -noupdate -group IDEX /system_tb/DUT/CPU/DP0/idex/jalr_target_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/enable
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/flush
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/halt_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/halt_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/pc_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/pc_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/rdat2_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/rdat2_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/instr_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/instr_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/rd_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/rd_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/RegWrite_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/RegWrite_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/MemToReg_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/MemToReg_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/MemRead_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/MemRead_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/MemWrite_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/MemWrite_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/PcToReg_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/PcToReg_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Datomic_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Datomic_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/ALUOut_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/ALUOut_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Jump_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Jump_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Jalr_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Jalr_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Branch_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Branch_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Branch_Taken_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/Branch_Taken_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/br_target_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/br_target_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/jal_target_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/jal_target_out
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/jalr_target_in
+add wave -noupdate -group EXME /system_tb/DUT/CPU/DP0/exme/jalr_target_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/enable
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/flush
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/halt_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/halt_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/pc_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/pc_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/ALUOut_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/ALUOut_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/instr_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/instr_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/rd_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/rd_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/RegWrite_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/RegWrite_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/MemToReg_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/MemToReg_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/PcToReg_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/PcToReg_out
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/dmem_in
+add wave -noupdate -group MEWB /system_tb/DUT/CPU/DP0/mewb/dmem_out
 add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/dcif0/datomic
 add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/CM0/DCACHE/link_addr
 add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/CM0/DCACHE/next_link_addr
@@ -59,27 +179,27 @@ add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/CM0/DCACHE/hit_coun
 add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/CM0/DCACHE/snoop_addr
 add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/CM0/DCACHE/snoop_hit_way0
 add wave -noupdate -expand -group DCACHE0 /system_tb/DUT/CPU/CM0/DCACHE/snoop_hit_way1
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/halt
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/ihit
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/imemREN
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/imemload
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/imemaddr
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/dhit
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/datomic
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/dmemREN
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/dmemWEN
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/flushed
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/dmemload
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/dmemstore
-add wave -noupdate -expand -group dcif0 /system_tb/DUT/CPU/dcif0/dmemaddr
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/halt
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/ihit
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/imemREN
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/imemload
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/imemaddr
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/dhit
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/datomic
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/dmemREN
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/dmemWEN
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/flushed
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/dmemload
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/dmemstore
+add wave -noupdate -group dcif0 /system_tb/DUT/CPU/dcif0/dmemaddr
 add wave -noupdate /system_tb/DUT/CPU/DP0/rf/register
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/current_state
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/cache_mem
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/cache_output
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/addr
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/index
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/tag
-add wave -noupdate -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/bytoff
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/current_state
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/cache_mem
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/cache_output
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/addr
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/index
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/tag
+add wave -noupdate -expand -group ICACHE0 /system_tb/DUT/CPU/CM0/ICACHE/bytoff
 add wave -noupdate -divider CPU1
 add wave -noupdate /system_tb/DUT/CPU/dcif1/halt
 add wave -noupdate /system_tb/DUT/CPU/dcif1/ihit
@@ -104,29 +224,29 @@ add wave -noupdate -expand -group DCACHE1 /system_tb/DUT/CPU/CM1/DCACHE/hit_coun
 add wave -noupdate -expand -group DCACHE1 /system_tb/DUT/CPU/CM1/DCACHE/snoop_addr
 add wave -noupdate -expand -group DCACHE1 /system_tb/DUT/CPU/CM1/DCACHE/snoop_hit_way0
 add wave -noupdate -expand -group DCACHE1 /system_tb/DUT/CPU/CM1/DCACHE/snoop_hit_way1
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/halt
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/ihit
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/imemREN
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/imemload
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/imemaddr
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/dhit
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/datomic
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/dmemREN
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/dmemWEN
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/flushed
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/dmemload
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/dmemstore
-add wave -noupdate -expand -group dcif1 /system_tb/DUT/CPU/dcif1/dmemaddr
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/halt
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/ihit
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/imemREN
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/imemload
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/imemaddr
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/dhit
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/datomic
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/dmemREN
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/dmemWEN
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/flushed
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/dmemload
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/dmemstore
+add wave -noupdate -group dcif1 /system_tb/DUT/CPU/dcif1/dmemaddr
 add wave -noupdate /system_tb/DUT/CPU/DP1/rf/register
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/current_state
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/cache_mem
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/cache_output
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/addr
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/index
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/tag
-add wave -noupdate -expand -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/bytoff
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/current_state
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/cache_mem
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/cache_output
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/addr
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/index
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/tag
+add wave -noupdate -group ICACHE1 /system_tb/DUT/CPU/CM1/ICACHE/bytoff
 TreeUpdate [SetDefaultTree]
-WaveRestoreCursors {{Cursor 1} {3663947 ps} 0}
+WaveRestoreCursors {{Cursor 1} {186325197 ps} 0}
 quietly wave cursor active 1
 configure wave -namecolwidth 150
 configure wave -valuecolwidth 100
@@ -142,4 +262,4 @@ configure wave -griddelta 40
 configure wave -timeline 0
 configure wave -timelineunits ns
 update
-WaveRestoreZoom {3430175 ps} {4177781 ps}
+WaveRestoreZoom {186149620 ps} {186739520 ps}

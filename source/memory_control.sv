@@ -207,7 +207,7 @@ module memory_control (
           next_state = WB0;
         end else begin
           // Stay in RAM_LW1 until ramstate returns to ACCESS
-          if (ccif.ramstate == FREE) begin
+          if (ccif.ramstate == ACCESS) begin
             next_state = IDLE;
           end
         end
@@ -222,7 +222,7 @@ module memory_control (
 
       WB1: begin
         // Stay in WB1 until ramstate returns to ACCESS
-        if (ccif.ramstate == FREE) begin
+        if (ccif.ramstate == ACCESS) begin
           next_state = IDLE;
         end
       end

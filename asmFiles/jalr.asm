@@ -19,3 +19,6 @@ sw t0, 0(t5)
 ret
 
 halt
+
+  org 0x0200
+  halt

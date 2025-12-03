@@ -3,12 +3,12 @@
 # SW Build 4029153 on Fri Oct 13 20:13:54 MDT 2023
 # IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
 # SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
-# Start of session at: Mon Nov  3 00:30:15 2025
-# Process ID: 968220
-# Current directory: /home/ecegridfs/a/437mg077/ece437/partner_labs/ECE437
-# Command line: vivado -mode batch -source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl -log build/bitstream_nonproject_gen.log -journal build/bitstream_nonproject_gen.jou -tclargs system 8  
-# Log file: /home/ecegridfs/a/437mg077/ece437/partner_labs/ECE437/build/bitstream_nonproject_gen.log
-# Journal file: /home/ecegridfs/a/437mg077/ece437/partner_labs/ECE437/build/bitstream_nonproject_gen.jou
-# Running On: ececomp4.ecn.purdue.edu, OS: Linux, CPU Frequency: 3480.025 MHz, CPU Physical cores: 32, Host memory: 539936 MB
+# Start of session at: Wed Dec  3 05:02:08 2025
+# Process ID: 3633843
+# Current directory: /home/ecegridfs/a/437mg064/ece437/processors
+# Command line: vivado -mode batch -source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl -log build/bitstream_nonproject_gen.log -journal build/bitstream_nonproject_gen.jou -tclargs system 8 timing 5.000
+# Log file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.log
+# Journal file: /home/ecegridfs/a/437mg064/ece437/processors/build/bitstream_nonproject_gen.jou
+# Running On: ececomp4.ecn.purdue.edu, OS: Linux, CPU Frequency: 2595.284 MHz, CPU Physical cores: 32, Host memory: 539936 MB
 #-----------------------------------------------------------
 source /home/ecegrid/a/ece437l/tools/vivado_extra/bitstream_nonproject_gen.tcl
