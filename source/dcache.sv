@@ -46,8 +46,6 @@ module dcache (
   // Latched request address used in COMPARE
   dcachef_t req_addr, next_req_addr;
   
-  // [CRITICAL FIX 1] Explicit Bit Slicing for Block Offset
-  // We use bit 2 directly to avoid struct packing ambiguity
   logic req_blkoff;
   always_comb req_blkoff = req_addr[2];
 
@@ -433,11 +431,6 @@ module dcache (
 
     unique case (state)
       IDLE: begin
-        // Only latch if we are NOT serving a fill, otherwise we latch stale addr
-        //if ((dcif.dmemREN || dcif.dmemWEN) && !serve_fill) begin
-
-        // corrected: Always latch the address presented by the cpu in IDLE.
-        // If serve_fill is high, dhit is high, so the CPU presents the NEXT address.
         if (dcif.dmemREN || dcif.dmemWEN) begin
           next_req_addr = dcachef_t'(dcif.dmemaddr);
         end
