@@ -18,7 +18,7 @@ mainc1:
   lw    a2, 0(t0)               # load the value stored at address
 
   addi  s2, x0, 0               # initalize counter variable to 0
-  addi  s3, x0, 256             # initialize counter exit condition
+  addi  s3, x0, 3             # initialize counter exit condition
   ori   s4, x0, g_stack_base    # pull base stack address
   ori   s5, x0, g_stack_count   # pull count stack address
 
@@ -148,7 +148,7 @@ mainc2:
 
   # big idea is if we loop through check_stack 3 times never entering compute, we will go to finished state
   ori   s8, x0, 0               # initalize finished counter
-  ori   s9, x0, 256             # initalize finished limit
+  ori   s9, x0, 3             # initalize finished limit
 
   # ----------------------- #
   # Main computations:

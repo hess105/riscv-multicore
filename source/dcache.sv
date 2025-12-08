@@ -479,12 +479,13 @@ module dcache (
             if (!addr_matches_link) begin
               dcif.dhit = 1'b1;
               dcif.dmemload = 32'd1;
-              next_link_valid = 1'b0;
+              // next_link_valid = 1'b0;
             end
             else begin
               dcif.dhit = 1'b1;
               dcif.dmemload = 32'd0;
               next_link_valid = 1'b0;
+              next_link_addr = '0;
               if (!way0[req_addr.idx].dirty) begin
                 cif.cctrans = 1'b1;
                 cif.ccwrite = 1'b1;
@@ -521,12 +522,13 @@ module dcache (
             if (!addr_matches_link) begin
               dcif.dhit = 1'b1;
               dcif.dmemload = 32'd1;
-              next_link_valid = 1'b0;
+              // next_link_valid = 1'b0;
             end
             else begin
               dcif.dhit = 1'b1;
               dcif.dmemload = 32'd0;
               next_link_valid = 1'b0;
+              next_link_addr = '0;
               if (!way1[req_addr.idx].dirty) begin
                 cif.cctrans = 1'b1;
                 cif.ccwrite = 1'b1;

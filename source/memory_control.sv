@@ -41,7 +41,7 @@ module memory_control (
 
   // Wait counter for snoop response
   logic [4:0] snoop_wait, next_snoop_wait;
-  
+
   // Flag to remember if the current WB was triggered by a Snoop
   logic servicing_snoop, next_servicing_snoop;
 
@@ -83,17 +83,21 @@ module memory_control (
         // True read misses (dhit == 0) go to ARBITRATE
         end else if ((ccif.dREN[0] && ~dhit[0]) || (ccif.dREN[1] && ~dhit[1])) begin
           next_state = ARBITRATE;
-
         // Instruction fetches
         end else if (ccif.iREN[0] || ccif.iREN[1]) begin
           next_state = INSTRUCTION;
+          // [FIX 1] Force delay for instruction fetch on LAT=0
+          next_snoop_wait = 5'd1; 
         end
       end
 
       INSTRUCTION: begin
-        next_snoop_wait = '0;
-        
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
+        // [FIX 2] Wait loop for instruction fetch
+        if (snoop_wait > 0) begin
+           next_snoop_wait = snoop_wait - 1'b1;
+           next_state = INSTRUCTION;
+        end 
+        else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
           next_state = WB0;
           next_servicing_snoop = 1'b0;
         end else begin
@@ -105,7 +109,6 @@ module memory_control (
 
       ARBITRATE: begin
         next_snoop_wait = '0;
-
         if (ccif.dWEN[0] || ccif.dWEN[1]) begin
           next_state = WB0;
           next_servicing_snoop = 1'b0;
@@ -113,7 +116,7 @@ module memory_control (
           if (ccif.dREN[0] || ccif.dREN[1]) begin
             next_state = SNOOP;
             next_snoop_target = (ccif.dREN[0]) ? 1'b1 : 1'b0;
-            next_snoop_wait = '0; 
+            next_snoop_wait = '0;
           end else begin
             next_state = IDLE;
           end
@@ -132,7 +135,8 @@ module memory_control (
             next_state = SNOOP;
           end else begin
             // Clean/Invalid. Go to RAM to service the original request.
-            next_snoop_wait = '0;
+            // [FIX 3] Force delay for RAM_LW0 on LAT=0 (Applied previously)
+            next_snoop_wait = 5'd1; 
             next_state = RAM_LW0;
           end
         end
@@ -153,7 +157,8 @@ module memory_control (
 
       RAM_LW0: begin
         if (snoop_wait > 0) begin
-          next_state = RAM_LW0;     // Wait for turnaround
+          next_state = RAM_LW0;
+          // Wait for turnaround
           next_snoop_wait = snoop_wait - 1'b1;
         end
         else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
@@ -162,12 +167,19 @@ module memory_control (
         end else begin
           if (ccif.ramstate == ACCESS) begin
               next_state = RAM_LW1;
+              // [FIX 4] Force delay for RAM_LW1 on LAT=0
+              next_snoop_wait = 5'd1; 
           end
         end
       end
 
       RAM_LW1: begin
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
+        // [FIX 5] Wait loop for RAM_LW1
+        if (snoop_wait > 0) begin
+           next_snoop_wait = snoop_wait - 1'b1;
+           next_state = RAM_LW1;
+        end
+        else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
           next_state = WB0;
           next_servicing_snoop = 1'b0;
         end else begin
@@ -188,7 +200,7 @@ module memory_control (
           if (servicing_snoop) begin
             next_state = RAM_LW0;
             next_servicing_snoop = 1'b0;
-            next_snoop_wait = 5'd1; // <--- ADD THIS: Force a 1-cycle delay
+            next_snoop_wait = 5'd1; // Already existed, keeps alignment safe
           end else begin
             next_state = IDLE;
           end
@@ -223,7 +235,6 @@ module memory_control (
 
     ccif.ccinv[0] = 1'b0;
     ccif.ccinv[1] = 1'b0;
-
     if (ccif.ccwrite[0]) begin
       ccif.ccinv[1] = 1'b1;
       ccif.ccsnoopaddr = ccif.daddr[0];
@@ -261,7 +272,8 @@ module memory_control (
         if (ccif.iREN[0] || ccif.iREN[1]) begin
           cache_request = (ccif.iREN[0]) ? 1'b0 : 1'b1;
           ccif.iload[cache_request] = ccif.ramload;
-          ccif.iwait[cache_request] = (ccif.ramstate != ACCESS);
+          // [FIX 6] Add snoop_wait check to output logic
+          ccif.iwait[cache_request] = (ccif.ramstate != ACCESS) || (snoop_wait > 0);
           ccif.iwait[~cache_request] = 1'b1;
 
           ccif.ramaddr = ccif.iaddr[cache_request];
@@ -304,7 +316,8 @@ module memory_control (
 
       RAM_LW0: begin
         // The requester is NOT the snoop target. It's the other one.
-        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS) || (snoop_wait > 0); // <--- ADD OR Condition
+        // [FIX 7] Wait check
+        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS) || (snoop_wait > 0);
         ccif.dwait[snoop_target]  = 1'b1;
         ccif.dload[~snoop_target] = ccif.ramload;
         ccif.ramaddr = ccif.daddr[~snoop_target];
@@ -312,7 +325,8 @@ module memory_control (
       end
 
       RAM_LW1: begin
-        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS);
+        // [FIX 8] Wait check for second word
+        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS) || (snoop_wait > 0);
         ccif.dwait[snoop_target] = 1'b1;
         ccif.dload[~snoop_target] = ccif.ramload;
         ccif.ramaddr = ccif.daddr[~snoop_target];
