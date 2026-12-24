@@ -2,350 +2,159 @@
   Eric Villasenor
   evillase@gmail.com
 
-  this block is the coherence protocol
-  and arbitration for ram
+  Snooping bus and RAM arbiter for two cores.
+
+  One transaction runs at a time, so a coherence action is never missed or
+  reordered. Data requests go before instruction fetches, and the two cores
+  take turns.
+
+    write back:  EVICT, two words to RAM
+    miss:        SNOOP, then RAM two words (READ)
+                 or, if the other cache holds it Modified, two words from
+                 that cache to both RAM and the requester (FLUSH)
+    upgrade:     SNOOP (invalidate the other copy), done
 */
 
-// interface include
 `include "cache_control_if.vh"
-
-// memory types
 `include "cpu_types_pkg.vh"
 
 module memory_control (
   input logic CLK,
   input logic nRST,
-  cache_control_if.cc ccif,
-  input logic [1:0] dhit
+  cache_control_if.cc ccif
 );
-  // type import
   import cpu_types_pkg::*;
 
-  // State Transtion Enum
-  typedef enum logic [3:0] {
+  typedef enum logic [2:0] {
     IDLE,
-    INSTRUCTION,
-    WB0,
-    WB1,
-    ARBITRATE,
+    IFETCH,
+    EVICT,
     SNOOP,
-    CACHE_LW0,
-    CACHE_LW1,
-    RAM_LW0,
-    RAM_LW1
+    READ,
+    FLUSH
   } state_t;
 
   state_t state, next_state;
-  logic snoop_target, next_snoop_target;
-  logic cache_request;
+  logic owner, next_owner;  // core being served
+  logic word, next_word;    // which word of the block
+  logic other;              // the core being snooped
+  logic ram_done;
 
-  // Wait counter for snoop response
-  logic [4:0] snoop_wait, next_snoop_wait;
+  assign other    = !owner;
+  assign ram_done = ccif.ramstate == ACCESS;
 
-  // Flag to remember if the current WB was triggered by a Snoop
-  logic servicing_snoop, next_servicing_snoop;
-
-  // Primary Register
-  always_ff @(posedge CLK, negedge nRST) begin
-    if (~nRST) begin
-      state <= IDLE;
-      snoop_target <= 1'b0;
-      snoop_wait <= '0;
-      servicing_snoop <= 1'b0;
-    end else begin
-      state <= next_state;
-      snoop_target <= next_snoop_target;
-      snoop_wait <= next_snoop_wait;
-      servicing_snoop <= next_servicing_snoop;
+  logic [1:0] data_req, inst_req;
+  always_comb begin
+    for (int c = 0; c < 2; c++) begin
+      data_req[c] = ccif.dWEN[c] || ccif.dREN[c] || ccif.ccwrite[c];
+      inst_req[c] = ccif.iREN[c];
     end
   end
 
-  // #################
-  // Next State Logic
-  // #################
+  // Round robin: prefer the core that was not served last
+  function automatic logic pick(logic [1:0] req);
+    return req[!owner] ? !owner : owner;
+  endfunction
+
+  always_ff @(posedge CLK, negedge nRST) begin
+    if (!nRST) begin
+      state <= IDLE;
+      owner <= 1'b0;
+      word  <= 1'b0;
+    end else begin
+      state <= next_state;
+      owner <= next_owner;
+      word  <= next_word;
+    end
+  end
+
   always_comb begin
-    // Defaults
     next_state = state;
-    next_snoop_target = snoop_target;
-    next_snoop_wait = snoop_wait;
-    next_servicing_snoop = servicing_snoop;
+    next_owner = owner;
+    next_word  = word;
 
-    casez (state)
+    ccif.iwait       = '1;
+    ccif.dwait       = '1;
+    ccif.iload       = {2{ccif.ramload}};
+    ccif.dload       = {2{ccif.ramload}};
+    ccif.ccwait      = '0;
+    ccif.ccinv       = '0;
+    ccif.ccsnoopaddr = '0;
+    ccif.ramREN      = 1'b0;
+    ccif.ramWEN      = 1'b0;
+    ccif.ramaddr     = '0;
+    ccif.ramstore    = '0;
+
+    case (state)
       IDLE: begin
-        next_snoop_wait = '0;
-        next_servicing_snoop = 1'b0;
-
-        // Writeback has highest priority globally
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          next_state = WB0;
-          next_servicing_snoop = 1'b0;
-
-        end else if ((ccif.dREN[0] && ~dhit[0]) || (ccif.dREN[1] && ~dhit[1])) begin
-          next_state = ARBITRATE;
-        // Instruction fetches
-        end else if (ccif.iREN[0] || ccif.iREN[1]) begin
-          next_state = INSTRUCTION;
-          next_snoop_wait = 5'd1; 
+        next_word = 1'b0;
+        if (|data_req) begin
+          next_owner = pick(data_req);
+          next_state = ccif.dWEN[next_owner] ? EVICT : SNOOP;
+        end else if (|inst_req) begin
+          next_owner = pick(inst_req);
+          next_state = IFETCH;
         end
       end
 
-      INSTRUCTION: begin
-        if (snoop_wait > 0) begin
-           next_snoop_wait = snoop_wait - 1'b1;
-           next_state = INSTRUCTION;
-        end 
-        else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          next_state = WB0;
-          next_servicing_snoop = 1'b0;
-        end else begin
-          if (ccif.ramstate == ACCESS) begin
-            next_state = IDLE;
-          end
-        end
+      IFETCH: begin
+        ccif.ramREN       = 1'b1;
+        ccif.ramaddr      = ccif.iaddr[owner];
+        ccif.iwait[owner] = !ram_done;
+        if (ram_done || !ccif.iREN[owner]) next_state = IDLE;
       end
 
-      ARBITRATE: begin
-        next_snoop_wait = '0;
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          next_state = WB0;
-          next_servicing_snoop = 1'b0;
-        end else begin
-          if (ccif.dREN[0] || ccif.dREN[1]) begin
-            next_state = SNOOP;
-            next_snoop_target = (ccif.dREN[0]) ? 1'b1 : 1'b0;
-            next_snoop_wait = '0;
-          end else begin
-            next_state = IDLE;
-          end
+      EVICT: begin
+        ccif.ramWEN       = 1'b1;
+        ccif.ramaddr      = ccif.daddr[owner];
+        ccif.ramstore     = ccif.dstore[owner];
+        ccif.dwait[owner] = !ram_done;
+        if (ram_done) begin
+          next_word  = 1'b1;
+          next_state = word ? IDLE : EVICT;
         end
       end
 
       SNOOP: begin
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          // Found dirty data
-          next_state = WB0;
-          next_snoop_wait = '0;
-          next_servicing_snoop = 1'b1; 
+        ccif.ccwait[other]      = 1'b1;
+        ccif.ccinv[other]       = ccif.ccwrite[owner];
+        ccif.ccsnoopaddr[other] = {ccif.daddr[owner][31:3], 3'b000};
+        if (ccif.cctrans[other]) begin
+          next_state = FLUSH;
+        end else if (ccif.dREN[owner]) begin
+          next_state = READ;
         end else begin
-          if (snoop_wait < 5'd8) begin
-            next_snoop_wait = snoop_wait + 1'b1;
-            next_state = SNOOP;
-          end else begin
-            // Clean/Invalid. Go to RAM to service the original request.
-            next_snoop_wait = 5'd1; 
-            next_state = RAM_LW0;
-          end
-        end
-      end
-
-      CACHE_LW0: begin
-        if (ccif.ramstate == ACCESS) begin
-          next_state = CACHE_LW1;
-        end
-      end
-
-      CACHE_LW1: begin
-        if (ccif.ramstate == ACCESS) begin
+          ccif.dwait[owner] = 1'b0;  // upgrade done
           next_state = IDLE;
         end
       end
 
-      RAM_LW0: begin
-        if (snoop_wait > 0) begin
-          next_state = RAM_LW0;
-          // Wait for turnaround
-          next_snoop_wait = snoop_wait - 1'b1;
-        end
-        else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          next_state = WB0;
-          next_servicing_snoop = 1'b0;
-        end else begin
-          if (ccif.ramstate == ACCESS) begin
-              next_state = RAM_LW1;
-              next_snoop_wait = 5'd1; 
-          end
+      READ: begin
+        ccif.ramREN       = 1'b1;
+        ccif.ramaddr      = ccif.daddr[owner];
+        ccif.dwait[owner] = !ram_done;
+        if (ram_done) begin
+          next_word  = 1'b1;
+          next_state = word ? IDLE : READ;
         end
       end
 
-      RAM_LW1: begin
-        if (snoop_wait > 0) begin
-           next_snoop_wait = snoop_wait - 1'b1;
-           next_state = RAM_LW1;
-        end
-        else if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          next_state = WB0;
-          next_servicing_snoop = 1'b0;
-        end else begin
-          if (ccif.ramstate == ACCESS) begin
-            next_state = IDLE;
-          end
-        end
-      end
-
-      WB0: begin
-        if (ccif.ramstate == ACCESS) begin
-          next_state = WB1;
+      FLUSH: begin
+        ccif.ccwait[other]      = 1'b1;
+        ccif.ccinv[other]       = ccif.ccwrite[owner];
+        ccif.ccsnoopaddr[other] = {ccif.daddr[owner][31:3], word, 2'b00};
+        ccif.ramWEN             = 1'b1;
+        ccif.ramaddr            = ccif.ccsnoopaddr[other];
+        ccif.ramstore           = ccif.dstore[other];
+        ccif.dload[owner]       = ccif.dstore[other];
+        ccif.dwait              = {2{!ram_done}};
+        if (ram_done) begin
+          next_word  = 1'b1;
+          next_state = word ? IDLE : FLUSH;
         end
       end
 
-      WB1: begin
-        if (ccif.ramstate == ACCESS) begin
-          if (servicing_snoop) begin
-            next_state = RAM_LW0;
-            next_servicing_snoop = 1'b0;
-            next_snoop_wait = 5'd1; // Already existed, keeps alignment safe
-          end else begin
-            next_state = IDLE;
-          end
-        end
-      end
-
-      default: begin
-        next_state = IDLE;
-      end
-    endcase
-  end
-
-  // ###################
-  // State Output Logic
-  // ###################
-
-  always_comb begin
-    // Defaults
-    ccif.iwait = 2'b11;
-    ccif.iload = '0;
-
-    ccif.dwait = 2'b11;
-    ccif.dload = '0;
-
-    ccif.ramaddr = '0;
-    ccif.ramstore = '0;
-    ccif.ramWEN = 1'b0;
-    ccif.ramREN = 1'b0;
-
-    ccif.ccsnoopaddr = '0;
-    ccif.ccwait = '0;
-
-    ccif.ccinv[0] = 1'b0;
-    ccif.ccinv[1] = 1'b0;
-    if (ccif.ccwrite[0]) begin
-      ccif.ccinv[1] = 1'b1;
-      ccif.ccsnoopaddr = ccif.daddr[0];
-    end
-    else if (ccif.ccwrite[1]) begin
-      ccif.ccinv[0] = 1'b1;
-      ccif.ccsnoopaddr = ccif.daddr[1];
-    end
-
-    cache_request = 1'b0;
-
-    casez (state)
-      IDLE: begin
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          cache_request = (ccif.dWEN[0]) ? 1'b0 : 1'b1;
-          ccif.dwait[cache_request] = 1'b1;
-          ccif.dwait[~cache_request] = 1'b1;
-
-        end else if ((ccif.dREN[0] && ~dhit[0]) || (ccif.dREN[1] && ~dhit[1])) begin
-          cache_request = (ccif.dREN[0] && ~dhit[0]) ? 1'b0 : 1'b1;
-          ccif.dwait[cache_request] = 1'b1;
-          ccif.dwait[~cache_request] = 1'b1;
-
-          ccif.ccwait[(cache_request == 1'b0) ? 1'b1 : 1'b0] = 1'b1;
-          ccif.ccsnoopaddr[(cache_request == 1'b0) ? 1'b1 : 1'b0] = ccif.daddr[cache_request];
-
-        end else if (ccif.iREN[0] || ccif.iREN[1]) begin
-          cache_request = (ccif.iREN[0]) ? 1'b0 : 1'b1;
-          ccif.iwait[cache_request] = 1'b1;
-          ccif.iwait[~cache_request] = 1'b1;
-        end
-      end
-
-      INSTRUCTION: begin
-        if (ccif.iREN[0] || ccif.iREN[1]) begin
-          cache_request = (ccif.iREN[0]) ? 1'b0 : 1'b1;
-          ccif.iload[cache_request] = ccif.ramload;
-          ccif.iwait[cache_request] = (ccif.ramstate != ACCESS) || (snoop_wait > 0);
-          ccif.iwait[~cache_request] = 1'b1;
-
-          ccif.ramaddr = ccif.iaddr[cache_request];
-          ccif.ramREN = ccif.iREN[cache_request];
-        end
-      end
-
-      ARBITRATE: begin
-        if (ccif.dREN[0] || ccif.dREN[1]) begin
-          cache_request = (ccif.dREN[0]) ? 1'b0 : 1'b1;
-          ccif.dwait[cache_request] = 1'b1;
-          ccif.dwait[~cache_request] = 1'b1;
-          ccif.ccsnoopaddr[(cache_request == 1'b0) ? 1'b1 : 1'b0] = ccif.daddr[cache_request];
-          ccif.ccwait[(cache_request == 1'b0) ? 1'b1 : 1'b0]      = 1'b1;
-        end
-      end
-
-      SNOOP: begin
-        ccif.ccsnoopaddr[snoop_target] = ccif.daddr[~snoop_target];
-        ccif.ccwait[snoop_target] = 1'b1;
-        ccif.dwait[0] = 1'b1;
-        ccif.dwait[1] = 1'b1;
-      end
-
-      // CACHE_LW states
-      CACHE_LW0: begin
-        ccif.dwait[snoop_target] = (ccif.ramstate != ACCESS);
-        ccif.dwait[~snoop_target] = 1'b1;
-        ccif.ramaddr = ccif.daddr[snoop_target];
-        ccif.ramstore = ccif.dstore[snoop_target];
-        ccif.ramWEN = 1'b1;
-      end
-      CACHE_LW1: begin
-        ccif.dwait[snoop_target] = (ccif.ramstate != ACCESS);
-        ccif.dwait[~snoop_target] = 1'b1;
-        ccif.ramaddr = ccif.daddr[snoop_target];
-        ccif.ramstore = ccif.dstore[snoop_target];
-        ccif.ramWEN = 1'b1;
-      end
-
-      RAM_LW0: begin
-        // The requester is NOT the snoop target. It's the other one.
-        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS) || (snoop_wait > 0);
-        ccif.dwait[snoop_target]  = 1'b1;
-        ccif.dload[~snoop_target] = ccif.ramload;
-        ccif.ramaddr = ccif.daddr[~snoop_target];
-        ccif.ramREN = ccif.dREN[~snoop_target];
-      end
-
-      RAM_LW1: begin
-        ccif.dwait[~snoop_target] = (ccif.ramstate != ACCESS) || (snoop_wait > 0);
-        ccif.dwait[snoop_target] = 1'b1;
-        ccif.dload[~snoop_target] = ccif.ramload;
-        ccif.ramaddr = ccif.daddr[~snoop_target];
-        ccif.ramREN = ccif.dREN[~snoop_target];
-      end
-
-      WB0: begin
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          cache_request = (ccif.dWEN[0]) ? 1'b0 : 1'b1;
-          ccif.ramaddr = ccif.daddr[cache_request];
-          ccif.ramWEN = ccif.dWEN[cache_request];
-          ccif.ramstore = ccif.dstore[cache_request];
-          ccif.dwait[cache_request] = (ccif.ramstate != ACCESS);
-          ccif.dwait[~cache_request] = 1'b1;
-        end
-      end
-
-      WB1: begin
-        if (ccif.dWEN[0] || ccif.dWEN[1]) begin
-          cache_request = (ccif.dWEN[0]) ? 1'b0 : 1'b1;
-          ccif.ramaddr = ccif.daddr[cache_request];
-          ccif.ramWEN = ccif.dWEN[cache_request];
-          ccif.ramstore = ccif.dstore[cache_request];
-          ccif.dwait[cache_request] = (ccif.ramstate != ACCESS);
-          ccif.dwait[~cache_request] = 1'b1;
-        end
-      end
-
-      default: begin end
+      default: next_state = IDLE;
     endcase
   end
 

@@ -2,27 +2,22 @@
   Eric Villasenor
   evillase@gmail.com
 
-  datapath contains register file, control, hazard,
-  muxes, and glue logic for processor
+  Five stage pipeline: IF -> ID -> EX -> MEM -> WB
+
+  Hazards
+    - data:      EX results are forwarded from MEM and WB
+    - load-use:  a load (or lr/sc) followed by a user of rd stalls one cycle
+    - control:   predict not-taken; branches and jumps redirect from MEM
+    - data miss: the whole pipeline holds until dhit
+    - instruction miss: IF sends bubbles while the rest keeps running
 */
 
-// interfaces
 `include "datapath_cache_if.vh"
 `include "control_unit_if.vh"
 `include "register_file_if.vh"
 `include "alu_file_if.vh"
-`include "program_counter_if.vh"
 `include "immediate_generator_if.vh"
 `include "forward_unit_if.vh"
-`include "hazard_unit_if.vh"
-
-// Pipeline Registers
-`include "if_id_if.vh"
-`include "id_ex_if.vh"
-`include "ex_mem_if.vh"
-`include "mem_wb_if.vh"
-
-// alu op, mips op, and instruction type
 `include "cpu_types_pkg.vh"
 
 module datapath (
@@ -31,308 +26,236 @@ module datapath (
 );
   import cpu_types_pkg::*;
 
-  // ##################
-  // Define Interfaces
-  // ##################
-
-  control_unit_if cuif();
-  register_file_if rfif();
-  alu_file_if auif();
-  program_counter_if pcif();
-  immgen_if igif();
-
-  if_id_if ifid();
-  id_ex_if idex();
-  ex_mem_if exme();
-  mem_wb_if mewb();
-
-  hazard_unit_if huif();
-  forward_unit_if fuif();
-  
-  // #############
-  // Setup Modules
-  // ##############
-
-  control_unit cu (cuif);
-  register_file rf (CLK, nRST, rfif);
-  alu_file af (auif);
-  program_counter pc (CLK, nRST, pcif);
-  immediate_generator ig (igif);
-
-  if_id FET (CLK, nRST, ifid);
-  id_ex DEC (CLK, nRST, idex);
-  ex_mem EXE (CLK, nRST, exme);
-  mem_wb MEM (CLK, nRST, mewb);
-
-  hazard_unit HAZ (huif);
-  forward_unit FOR (fuif);
-
-  // ####################################
-  // Define Parameters and Logic Signals
-  // ####################################
-
   parameter word_t PC_INIT = '0;
 
-  word_t rdat1_forward; // forwarding mux intermediates
-  word_t rdat2_forward;
+  // ------------------------------------------------------------
+  // Pipeline registers. All zeros is a bubble.
+  // ------------------------------------------------------------
+  typedef struct packed {
+    word_t pc;
+    word_t instr;
+  } if_id_t;
 
-  logic redirect_raw, redirect_valid;
-  word_t redirect_target, target_raw;
+  typedef struct packed {
+    logic       halt;
+    logic       reg_write;
+    logic       mem_to_reg;  // rd comes from the data cache (load, lr, sc)
+    logic       mem_read;
+    logic       mem_write;
+    logic       atomic;
+    logic       pc_to_reg;   // rd = pc + 4 (jal, jalr)
+    logic       jump;
+    logic       jalr;
+    logic       branch;
+    logic [3:0] alu_op;
+    logic [3:0] branch_op;
+    logic [1:0] src_a;
+    logic       src_b;
+    regbits_t   rs1, rs2, rd;
+    word_t      pc, rdat1, rdat2, imm;
+  } id_ex_t;
 
-  // ##############################
-  // PIPELINE REGISTER ASSIGNMENTS
-  // ##############################
-  
-  // IF-ID
-  assign ifid.instr_in = dpif.imemload;
-  assign ifid.pc_in = pcif.pc;
-  assign ifid.halt_in = dpif.halt;
+  typedef struct packed {
+    logic     halt;
+    logic     reg_write;
+    logic     mem_to_reg;
+    logic     mem_read;
+    logic     mem_write;
+    logic     atomic;
+    logic     redirect;     // taken branch or jump
+    regbits_t rd;
+    word_t    result;       // ALU result (memory address) or pc + 4
+    word_t    store_data;
+    word_t    target;
+  } ex_mem_t;
 
-  // ID-EX
-  assign idex.halt_in = ifid.halt_out | cuif.halt;
-  assign idex.pc_in = ifid.pc_out;
-  assign idex.instr_in = ifid.instr_out;
-  assign idex.imm_in = igif.immediate;
+  typedef struct packed {
+    logic     reg_write;
+    regbits_t rd;
+    word_t    wdata;
+  } mem_wb_t;
 
-  assign idex.rd_in = ifid.instr_out[11:7];
-  assign idex.rs1_in = ifid.instr_out[19:15];
-  assign idex.rs2_in = ifid.instr_out[24:20];
+  if_id_t  if_id;
+  id_ex_t  id_ex, id_next;
+  ex_mem_t ex_mem, ex_next;
+  mem_wb_t mem_wb, mem_next;
 
-  assign idex.rdat1_in = rfif.rdat1;
-  assign idex.rdat2_in = rfif.rdat2;
+  control_unit_if  cuif ();
+  register_file_if rfif ();
+  alu_file_if      auif ();
+  immgen_if        igif ();
+  forward_unit_if  fuif ();
 
-  assign idex.RegWrite_in = (huif.NOP) ? 1'b0 : cuif.RegWrite;
-  assign idex.MemToReg_in = cuif.MemToReg;
-  assign idex.MemRead_in = (huif.NOP) ? 1'b0 : cuif.MemRead;
-  assign idex.MemWrite_in = (huif.NOP) ? 1'b0 : cuif.MemWrite;
-  assign idex.PcToReg_in = cuif.PcToReg;
-  assign idex.Jump_in = cuif.Jump;
-  assign idex.Jalr_in = cuif.Jalr;
-  assign idex.Branch_in = cuif.Branch;
-  assign idex.ALUOp_in = cuif.ALUOp;
-  assign idex.FlagSel_in = cuif.FlagSel;
-  assign idex.ALUSrcA_in = cuif.ALUSrcA;
-  assign idex.ALUSrcB_in = cuif.ALUSrcB;
-  assign idex.Datomic_in = (huif.NOP) ? 1'b0 : cuif.datomic;
+  control_unit        cu  (cuif);
+  register_file       rf  (CLK, nRST, rfif);
+  alu_file            af  (auif);
+  immediate_generator ig  (igif);
+  forward_unit        fwd (fuif);
 
-  assign idex.br_target_in = ifid.pc_out + igif.immediate;
-  assign idex.jal_target_in = ifid.pc_out + igif.immediate;
+  // ------------------------------------------------------------
+  // Stall and flush control
+  // ------------------------------------------------------------
+  word_t pc, redirect_pc;
+  logic  mem_stall, load_use, advance, flush, redirect_pending, pc_en;
 
-  // EX-MEM
-  assign exme.halt_in = idex.halt_out;
+  assign mem_stall = (ex_mem.mem_read || ex_mem.mem_write) && !dpif.dhit;
+  assign advance   = !mem_stall && !ex_mem.halt;  // a halt in MEM freezes the core
+  assign load_use  = id_ex.mem_to_reg && (id_ex.rd != '0)
+                     && (id_ex.rd == if_id.instr[19:15] || id_ex.rd == if_id.instr[24:20]);
 
-  assign exme.pc_in = idex.pc_out;
-  assign exme.instr_in = idex.instr_out;
-  assign exme.ALUOut_in = auif.out;
-  assign exme.rdat2_in = rdat2_forward;
-  assign exme.rd_in = idex.rd_out;
-
-  assign exme.RegWrite_in = idex.RegWrite_out;
-  assign exme.MemToReg_in = idex.MemToReg_out;
-  assign exme.MemRead_in = idex.MemRead_out;
-  assign exme.MemWrite_in = idex.MemWrite_out;
-  assign exme.PcToReg_in = idex.PcToReg_out;
-  assign exme.Datomic_in = idex.Datomic_out;
-
-  assign exme.Jump_in = idex.Jump_out;
-  assign exme.Jalr_in = idex.Jalr_out;
-  assign exme.Branch_in = idex.Branch_out;
-
-  assign exme.br_target_in = idex.br_target_out;
-  assign exme.jal_target_in = idex.jal_target_out;
-
-  // JALR target: use ALU output (rs1 + imm) and clear LSB for word alignment
-  //assign exme.jalr_target_in = {auif.out[31:1], 1'b0};
-  word_t jalr_target_temp;
-  assign jalr_target_temp = (rdat1_forward + idex.imm_out); // (rs1 + imm)
-  assign exme.jalr_target_in = {jalr_target_temp[31:1], 1'b0};
-
-  // MEM-WB
-  assign mewb.halt_in = exme.halt_out;
-  assign mewb.pc_in = exme.pc_out;
-  assign mewb.instr_in = exme.instr_out;
-  assign mewb.rd_in = exme.rd_out;
-  assign mewb.ALUOut_in = exme.ALUOut_out;
-  assign mewb.dmem_in = dpif.dmemload;
-  assign mewb.RegWrite_in = exme.RegWrite_out;
-  assign mewb.MemToReg_in = exme.MemToReg_out;
-  assign mewb.PcToReg_in = exme.PcToReg_out;
-
-  // ####################
-  // Immediate Generator
-  // ####################
-  assign igif.instr = ifid.instr_out;
-
-  // ###############
-  // PC Logic Stuff
-  // ###############
-  assign pcif.PC_INIT = PC_INIT;
-
-  // ########################
-  // HAZARD UNIT CONNECTIONS
-  // ########################
-  assign huif.instr = ifid.instr_out;
-  assign huif.rd = idex.rd_out;
-  assign huif.MemRead = idex.MemRead_out;
-  assign huif.Jump = exme.Jump_out;
-  assign huif.Jalr = exme.Jalr_out;
-  assign huif.Branch = exme.Branch_out;
-  assign huif.branch_taken = exme.Branch_Taken_out;
-
-  logic all_stall;
-  assign all_stall = (exme.MemRead_out || exme.MemWrite_out) && ~dpif.dhit;
-
-  assign pcif.pcEN = huif.PCWrite & dpif.ihit & ~all_stall & ~dpif.halt;
-
-  // ############################
-  // FORWARDING UNIT CONNECTIONS
-  // ############################
-  assign fuif.rs1_ex = idex.rs1_out;
-  assign fuif.rs2_ex = idex.rs2_out;
-  assign fuif.rd_mem = exme.rd_out;
-  assign fuif.rd_wb = mewb.rd_out;
-  assign fuif.RegWrite_mem = exme.RegWrite_out;
-  assign fuif.RegWrite_wb = mewb.RegWrite_out;
-
-  // #############################################################
-  // Branch flag
-  // #############################################################
-  always_comb begin
-    unique case (idex.FlagSel_out)
-      3'b000: exme.Branch_Taken_in =  auif.is_zero;                      // BEQ
-      3'b001: exme.Branch_Taken_in = ~auif.is_zero;                      // BNE
-      3'b010: exme.Branch_Taken_in =  (auif.is_neg ^ auif.is_overflow);  // BLT
-      3'b011: exme.Branch_Taken_in = ~(auif.is_neg ^ auif.is_overflow);  // BGE
-      3'b100: exme.Branch_Taken_in =  (auif.a < auif.b);                 // BLTU
-      3'b101: exme.Branch_Taken_in = ~(auif.a < auif.b);                 // BGEU
-      default: exme.Branch_Taken_in = 1'b0;
-    endcase
-  end
-
-  // Redirection
-  assign redirect_raw = (exme.Jalr_out) | (exme.Jump_out) | (exme.Branch_out & exme.Branch_Taken_out);
-
-  // Jump Target Generation
-  assign target_raw = exme.Jalr_out ? exme.jalr_target_out :
-                      exme.Jump_out ? exme.jal_target_out :
-                      (exme.Branch_out & exme.Branch_Taken_out) ? exme.br_target_out :
-                      (pcif.pc + 32'd4);
+  // A redirect that arrives during an instruction miss is held until the PC can move.
+  assign flush = ex_mem.redirect || redirect_pending;
+  assign pc_en = dpif.ihit && advance && (flush || !load_use);
 
   always_ff @(posedge CLK, negedge nRST) begin
-    if (nRST == 1'b0) begin
-      redirect_valid  <= 1'b0;
-      redirect_target <= '0;
+    if (!nRST) begin
+      pc               <= PC_INIT;
+      redirect_pc      <= '0;
+      redirect_pending <= 1'b0;
     end else begin
-      if (redirect_raw) begin
-        redirect_target <= target_raw;
-        redirect_valid  <= 1'b1;
-      end
-      if (pcif.pcEN) begin //&& !redirect_raw
-        redirect_valid <= 1'b0;
+      if (ex_mem.redirect) redirect_pc <= ex_mem.target;
+      redirect_pending <= flush && !pc_en;
+      if (pc_en) begin
+        pc <= ex_mem.redirect  ? ex_mem.target :
+              redirect_pending ? redirect_pc :
+              pc + 32'd4;
       end
     end
   end
 
-  assign pcif.next_pc = redirect_valid ? redirect_target : 
-                        (redirect_raw ? target_raw : 
-                        (pcif.pc + 32'd4));
+  // ------------------------------------------------------------
+  // ID
+  // ------------------------------------------------------------
+  assign cuif.instr = if_id.instr;
+  assign igif.instr = if_id.instr;
+  assign rfif.rsel1 = if_id.instr[19:15];
+  assign rfif.rsel2 = if_id.instr[24:20];
 
-  // ##########################
-  // Control Unit Connection
-  // ##########################
-  assign cuif.instr  = ifid.instr_out;
+  always_comb begin
+    id_next.halt       = cuif.halt;
+    id_next.reg_write  = cuif.RegWrite;
+    id_next.mem_to_reg = cuif.MemToReg;
+    id_next.mem_read   = cuif.MemRead;
+    id_next.mem_write  = cuif.MemWrite;
+    id_next.atomic     = cuif.datomic;
+    id_next.pc_to_reg  = cuif.PcToReg;
+    id_next.jump       = cuif.Jump;
+    id_next.jalr       = cuif.Jalr;
+    id_next.branch     = cuif.Branch;
+    id_next.alu_op     = cuif.ALUOp;
+    id_next.branch_op  = cuif.FlagSel;
+    id_next.src_a      = cuif.ALUSrcA;
+    id_next.src_b      = cuif.ALUSrcB;
+    id_next.rs1        = if_id.instr[19:15];
+    id_next.rs2        = if_id.instr[24:20];
+    id_next.rd         = if_id.instr[11:7];
+    id_next.pc         = if_id.pc;
+    id_next.rdat1      = rfif.rdat1;
+    id_next.rdat2      = rfif.rdat2;
+    id_next.imm        = igif.immediate;
+  end
 
-  // ##########################
-  // Register File Connections
-  // ##########################
-  assign rfif.rsel1 = ifid.instr_out[19:15];
-  assign rfif.rsel2 = ifid.instr_out[24:20];
-  assign rfif.wsel = mewb.rd_out;
+  // ------------------------------------------------------------
+  // EX
+  // ------------------------------------------------------------
+  word_t op1, op2;  // register operands after forwarding
+  logic  condition, taken;
 
-  assign rfif.WEN = mewb.RegWrite_out;
+  assign fuif.rs1_ex       = id_ex.rs1;
+  assign fuif.rs2_ex       = id_ex.rs2;
+  assign fuif.rd_mem       = ex_mem.rd;
+  assign fuif.rd_wb        = mem_wb.rd;
+  assign fuif.RegWrite_mem = ex_mem.reg_write;
+  assign fuif.RegWrite_wb  = mem_wb.reg_write;
 
-  assign rfif.wdat = ((mewb.PcToReg_out == 1'b1) & (mewb.MemToReg_out == 1'b0)) ? (mewb.pc_out + 32'd4) :
-                     (mewb.MemToReg_out == 1'b1) ? mewb.dmem_out :
-                     mewb.ALUOut_out;
-
-  // ################
-  // ALU Connections
-  // ################
   always_comb begin
     case (fuif.ForwardA)
-      2'b01: rdat1_forward = exme.ALUOut_out;
-      2'b10: rdat1_forward = rfif.wdat;
-      default: rdat1_forward = idex.rdat1_out;
+      2'b01:   op1 = ex_mem.result;
+      2'b10:   op1 = mem_wb.wdata;
+      default: op1 = id_ex.rdat1;
     endcase
-
-    case (idex.ALUSrcA_out)
-      2'b00: auif.a = rdat1_forward;
-      2'b01: auif.a = idex.imm_out;
-      2'b10: auif.a = idex.pc_out;
-      default: auif.a = 32'h0000_0000;
-    endcase
-  end
-  
-  always_comb begin
     case (fuif.ForwardB)
-      2'b01: rdat2_forward = exme.ALUOut_out;
-      2'b10: rdat2_forward = rfif.wdat;
-      default: rdat2_forward = idex.rdat2_out;
+      2'b01:   op2 = ex_mem.result;
+      2'b10:   op2 = mem_wb.wdata;
+      default: op2 = id_ex.rdat2;
     endcase
 
-    case (idex.ALUSrcB_out)
-      1'b0: auif.b = rdat2_forward;
-      1'b1: auif.b = idex.imm_out;
+    case (id_ex.src_a)
+      2'b00:   auif.a = op1;
+      2'b01:   auif.a = id_ex.imm;
+      2'b10:   auif.a = id_ex.pc;
+      default: auif.a = '0;
     endcase
+    auif.b     = id_ex.src_b ? id_ex.imm : op2;
+    auif.aluop = id_ex.alu_op;
+
+    // branch_op[2:1] picks the comparison, branch_op[0] inverts it
+    case (id_ex.branch_op[2:1])
+      2'b00:   condition = (op1 == op2);
+      2'b01:   condition = ($signed(op1) < $signed(op2));
+      default: condition = (op1 < op2);
+    endcase
+    taken = id_ex.branch && (condition ^ id_ex.branch_op[0]);
+
+    ex_next.halt       = id_ex.halt;
+    ex_next.reg_write  = id_ex.reg_write;
+    ex_next.mem_to_reg = id_ex.mem_to_reg;
+    ex_next.mem_read   = id_ex.mem_read;
+    ex_next.mem_write  = id_ex.mem_write;
+    ex_next.atomic     = id_ex.atomic;
+    ex_next.redirect   = id_ex.jump || taken;
+    ex_next.rd         = id_ex.rd;
+    ex_next.result     = id_ex.pc_to_reg ? id_ex.pc + 32'd4 : auif.out;
+    ex_next.store_data = op2;
+    // jalr target is rs1 + imm (the ALU result) with bit 0 cleared
+    ex_next.target     = id_ex.jalr ? {auif.out[31:1], 1'b0} : id_ex.pc + id_ex.imm;
   end
 
-  assign auif.aluop = idex.ALUOp_out;
+  // ------------------------------------------------------------
+  // MEM
+  // ------------------------------------------------------------
+  assign dpif.dmemREN   = ex_mem.mem_read;
+  assign dpif.dmemWEN   = ex_mem.mem_write;
+  assign dpif.dmemaddr  = ex_mem.result;
+  assign dpif.dmemstore = ex_mem.store_data;
+  assign dpif.datomic   = ex_mem.atomic;
 
-  // ##########################
-  // FLUSH and ENABLE Controls
-  // ##########################
-  // Persist flush through stalls by OR-ing in redirect_valid as well as raw redirect
-  wire jump_or_flush = huif.jumping | redirect_raw | redirect_valid;
+  assign mem_next.reg_write = ex_mem.reg_write;
+  assign mem_next.rd        = ex_mem.rd;
+  assign mem_next.wdata     = ex_mem.mem_to_reg ? dpif.dmemload : ex_mem.result;
 
-  assign ifid.enable = ~all_stall & ~ifid.halt_out & huif.ifidWEN & dpif.ihit;
-  assign ifid.flush  = jump_or_flush;
+  // ------------------------------------------------------------
+  // WB (register file writes on the falling edge)
+  // ------------------------------------------------------------
+  assign rfif.WEN  = mem_wb.reg_write;
+  assign rfif.wsel = mem_wb.rd;
+  assign rfif.wdat = mem_wb.wdata;
 
-  assign idex.enable = ~all_stall & ~idex.halt_out;
-  assign idex.flush  = jump_or_flush | ~dpif.ihit;
-
-  assign exme.enable = ~exme.halt_out & ~all_stall;
-  assign exme.flush  = jump_or_flush;
-
-  assign mewb.enable = ~mewb.halt_out & ~all_stall;
-  assign mewb.flush  = 1'b0;
-
-  // ###############################
-  // Memory Control and Assignments
-  // ###############################
-  assign dpif.dmemREN   = exme.MemRead_out;
-  assign dpif.dmemWEN   = exme.MemWrite_out;
-  assign dpif.dmemstore = exme.rdat2_out;
-  assign dpif.dmemaddr  = exme.ALUOut_out;
-  assign dpif.datomic   = exme.Datomic_out;
-
-  // ##############
-  // HALT Handling
-  // ##############
-  logic next_halt;
+  // ------------------------------------------------------------
+  // IF and pipeline registers
+  // ------------------------------------------------------------
+  assign dpif.imemaddr = pc;
+  assign dpif.imemREN  = !(dpif.halt || ex_mem.halt);
 
   always_ff @(posedge CLK, negedge nRST) begin
-    if (nRST == 1'b0) begin
+    if (!nRST) begin
+      if_id     <= '0;
+      id_ex     <= '0;
+      ex_mem    <= '0;
+      mem_wb    <= '0;
       dpif.halt <= 1'b0;
     end else begin
-      dpif.halt <= next_halt;
+      // registered so the data cache starts flushing after the last store is done
+      dpif.halt <= ex_mem.halt;
+
+      if (advance) begin
+        mem_wb <= mem_next;
+        ex_mem <= flush ? '0 : ex_next;
+        id_ex  <= (flush || load_use) ? '0 : id_next;
+        if (flush)          if_id <= '0;
+        else if (!load_use) if_id <= dpif.ihit ? {pc, dpif.imemload} : '0;
+      end
     end
   end
-
-  always_comb begin
-    next_halt = mewb.halt_in;
-  end
-
-  assign dpif.imemREN  = ~(dpif.halt | next_halt);
-  assign dpif.imemaddr = pcif.pc;
 
 endmodule

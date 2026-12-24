@@ -1,49 +1,20 @@
 `include "forward_unit_if.vh"
-`include "cpu_types_pkg.vh"
 
+// Chooses each EX operand: 00 register file value, 01 from MEM, 10 from WB.
+// MEM wins because it holds the newer result.
 module forward_unit (
-    forward_unit_if.fu fuif
+  forward_unit_if.fu fuif
 );
 
-    // import cpu_types_pkg::*;
+  function automatic logic [1:0] forward(logic [4:0] rs);
+    if (rs != 0 && fuif.RegWrite_mem && fuif.rd_mem == rs) return 2'b01;
+    if (rs != 0 && fuif.RegWrite_wb && fuif.rd_wb == rs)   return 2'b10;
+    return 2'b00;
+  endfunction
 
-    always_comb begin
-        
-        // ForwardA Logic
-
-        // Default: No Forwarding
-        fuif.ForwardA = 2'b00;
-
-        // EX MEM Hazard
-        // Ex needs value from Mem stage
-        if (fuif.RegWrite_mem && (fuif.rd_mem == fuif.rs1_ex) && (fuif.rd_mem != 5'd0)) begin
-            fuif.ForwardA = 2'b01; // Forward Port A to be ALU result from MEM stage
-        end 
-
-        // EX WB Hazard
-        // Ex needs value from WB stage
-        else if (fuif.RegWrite_wb && (fuif.rd_wb == fuif.rs1_ex) && (fuif.rd_wb != 5'd0)) begin
-            fuif.ForwardA = 2'b10; // Forward Port A to be result from WB stage
-        end
-
-
-        // ForwardB Logic
-
-        // Default: No Forwarding
-        fuif.ForwardB = 2'b00;
-
-        // EX MEM Hazard
-        // Ex needs value from Mem stage
-        if (fuif.RegWrite_mem && (fuif.rd_mem == fuif.rs2_ex) && (fuif.rd_mem != 5'd0)) begin
-            fuif.ForwardB = 2'b01; // Forward Port B to be ALU result from MEM stage
-        end 
-
-        // EX WB Hazard
-        // Ex needs value from WB stage
-        else if (fuif.RegWrite_wb && (fuif.rd_wb == fuif.rs2_ex) && (fuif.rd_wb != 5'd0)) begin
-            fuif.ForwardB = 2'b10; // Forward Port B to be result from WB stage
-        end
-
-    end
+  always_comb begin
+    fuif.ForwardA = forward(fuif.rs1_ex);
+    fuif.ForwardB = forward(fuif.rs2_ex);
+  end
 
 endmodule

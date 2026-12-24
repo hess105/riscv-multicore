@@ -22,29 +22,22 @@ module system (
   input  logic [13:0]               dbg_addr,
   output logic [31:0]               dbg_data_out
 );
-// TODO: TODO: TODO: 
-// 1. Note this is the top level module that will call different processors (single-cycle, multi-cycle, etc.). 
-// 2. Make sure you instantantiate all the processors with CPUCLK instead of CLK
-  // stopped running
-  logic halt; // instruction to stop running the current assembly file
-
-  // clock division
+  logic halt;    // both cores have halted and flushed their caches
   logic CPUCLK;
 
-  // CPU CLK divison
+  // CPU clock = CLK / 2. The assignment is blocking on purpose: in simulation a
+  // non-blocking divider lets the cores see RAM updates from the same CLK edge.
   always_ff @(posedge CLK, negedge nRST) begin
     if (!nRST)
-      CPUCLK <= 1'b0;
+      CPUCLK = 1'b0;
     else
-      CPUCLK <= ~CPUCLK;
+      CPUCLK = ~CPUCLK;
   end
 
   // interface
   cpu_ram_if                            prif ();
 
   // processor
-  //singlecycle #(.PC0('h0))              CPU (CPUCLK, nRST, halt, prif);
-  //pipeline    #(.PC0('h0))              CPU (CPUCLK, nRST, halt, prif);
   multicore   #(.PC0('h0), .PC1('h200)) CPU (CPUCLK, nRST, halt, prif);
 
   // memory

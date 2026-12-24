@@ -1,198 +1,130 @@
+/*
+  Instruction decoder. Everything defaults to "do nothing", so an all-zero
+  bubble or an unknown opcode has no effect.
+*/
 `include "control_unit_if.vh"
+`include "cpu_types_pkg.vh"
 
-module control_unit(
+module control_unit (
   control_unit_if.cu cuif
 );
+  import cpu_types_pkg::*;
 
-  localparam logic [6:0]
-    RType = 7'b0110011,
-    IType = 7'b0010011,
-    Load = 7'b0000011,
-    Store = 7'b0100011,
-    BType = 7'b1100011,
-    Jal = 7'b1101111,
-    Jalr = 7'b1100111,
-    Lui = 7'b0110111,
-    Auipc = 7'b0010111,
-    Atomic = 7'b0101111,
-    HALT = 7'b1111111;
+  logic [6:0] opcode;
+  logic [2:0] funct3;
+  logic       alt;  // funct7 = 0100000 selects sub / sra
 
-  localparam logic [3:0]
-    SLL = 4'b0000,
-    SRL = 4'b0001,
-    SRA = 4'b0010,
-    ADD = 4'b0011,
-    SUB = 4'b0100,
-    AND = 4'b0101,
-    OR = 4'b0110,
-    XOR = 4'b0111,
-    SLT = 4'b1010,
-    SLTU = 4'b1011;
+  assign opcode = cuif.instr[6:0];
+  assign funct3 = cuif.instr[14:12];
+  assign alt    = cuif.instr[31:25] == 7'b0100000;
+
+  // ALU operation shared by register and immediate forms
+  aluop_t arith_op;
+  always_comb begin
+    case (funct3)
+      3'b000:  arith_op = (alt && opcode == RTYPE) ? ALU_SUB : ALU_ADD;  // there is no subi
+      3'b001:  arith_op = ALU_SLL;
+      3'b010:  arith_op = ALU_SLT;
+      3'b011:  arith_op = ALU_SLTU;
+      3'b100:  arith_op = ALU_XOR;
+      3'b101:  arith_op = alt ? ALU_SRA : ALU_SRL;
+      3'b110:  arith_op = ALU_OR;
+      default: arith_op = ALU_AND;
+    endcase
+  end
 
   always_comb begin
-    // Default Values
-    cuif.Jump = 1'b0;
-    cuif.Branch = 1'b0;
-    cuif.FlagSel = 3'b000;
-    cuif.Jalr = 1'b0;
-    cuif.ALUOp = ADD; 
-    cuif.ALUSrcA = 2'b00;
-    cuif.ALUSrcB = 1'b0;
-    cuif.MemToReg = 1'b0; 
+    cuif.Jump     = 1'b0;
+    cuif.Jalr     = 1'b0;
+    cuif.Branch   = 1'b0;
+    cuif.FlagSel  = 3'b000;
+    cuif.ALUOp    = ALU_ADD;
+    cuif.ALUSrcA  = 2'b00;  // 00 rs1, 01 imm, 10 pc, 11 zero
+    cuif.ALUSrcB  = 1'b0;   // 0 rs2, 1 imm
+    cuif.PcToReg  = 1'b0;
+    cuif.MemToReg = 1'b0;
     cuif.RegWrite = 1'b0;
-    cuif.MemRead = 1'b0;
+    cuif.MemRead  = 1'b0;
     cuif.MemWrite = 1'b0;
-    cuif.halt = 1'b0;
-    cuif.PcToReg = 1'b0;
-    cuif.datomic = 1'b0;
+    cuif.datomic  = 1'b0;
+    cuif.halt     = 1'b0;
 
-    // OP Codes Case
-    casez (cuif.instr[6:0])
-
-      // R-Type Instructions
-      RType: begin
+    case (opcode)
+      RTYPE: begin
         cuif.RegWrite = 1'b1;
-        cuif.ALUSrcB  = 1'b0; 
-        unique case (cuif.instr[14:12])
-          3'b111: cuif.ALUOp = AND;
-          3'b110: cuif.ALUOp = OR;
-          3'b100: cuif.ALUOp = XOR;
-          3'b001: cuif.ALUOp = SLL;
-          3'b010: cuif.ALUOp = SLT;
-          3'b011: cuif.ALUOp = SLTU;
-
-          3'b000: begin
-            if (cuif.instr[31:25] == 7'b0100000) begin
-                cuif.ALUOp = SUB;
-            end else begin
-                cuif.ALUOp = ADD;
-            end
-          end
-
-          3'b101: begin
-            if (cuif.instr[31:25] == 7'b0100000) begin
-                cuif.ALUOp = SRA;
-            end else begin
-                cuif.ALUOp = SRL;
-            end
-          end
-          default: ;
-        endcase
+        cuif.ALUOp    = arith_op;
       end
 
-      // I-Type
-      IType: begin
+      ITYPE: begin
         cuif.RegWrite = 1'b1;
         cuif.ALUSrcB  = 1'b1;
-        unique case (cuif.instr[14:12])
-          3'b111: cuif.ALUOp = AND; // ANDI
-          3'b110: cuif.ALUOp = OR; // ORI
-          3'b100: cuif.ALUOp = XOR; // XORI
-          3'b001: cuif.ALUOp = SLL; // SLLI
-          3'b010: cuif.ALUOp = SLT; // SLTI
-          3'b011: cuif.ALUOp = SLTU; // SLTIU
-          3'b000: cuif.ALUOp = ADD; // ADDI
-
-          3'b101: begin
-            if (cuif.instr[31:25] == 7'b0100000) begin
-                cuif.ALUOp = SRA; // SRAI
-            end else begin
-                cuif.ALUOp = SRL; // SRLI
-            end
-          end
-          default: ;
-        endcase
+        cuif.ALUOp    = arith_op;
       end
 
-      // LW
-      Load: begin
+      ITYPE_LW: begin
         cuif.RegWrite = 1'b1;
-        cuif.MemRead = 1'b1;
+        cuif.MemRead  = 1'b1;
         cuif.MemToReg = 1'b1;
-        cuif.ALUSrcB = 1'b1;
-        cuif.ALUOp = ADD;
+        cuif.ALUSrcB  = 1'b1;
       end
 
-      // SW
-      Store: begin
+      STYPE: begin
         cuif.MemWrite = 1'b1;
-        cuif.ALUSrcB = 1'b1;
-        cuif.ALUOp = ADD;
+        cuif.ALUSrcB  = 1'b1;
       end
 
-      // BType
-      BType: begin
+      BTYPE: begin
         cuif.Branch = 1'b1;
-        cuif.ALUSrcB = 1'b0;
-        cuif.ALUOp = SUB;
-
-        unique case (cuif.instr[14:12])
-          3'b000:  cuif.FlagSel = 3'b000; // Zero
-          3'b001:  cuif.FlagSel = 3'b001; // ~Zero
-          3'b100:  cuif.FlagSel = 3'b010; // (Neg ^ Overflow)
-          3'b101:  cuif.FlagSel = 3'b011; // ~(Neg ^ Overflow)
-          3'b110: cuif.FlagSel = 3'b100; // a<b
-          3'b111: cuif.FlagSel = 3'b101; // ~(a<b)
-          default: cuif.FlagSel = 3'b000; // def
+        cuif.ALUOp  = ALU_SUB;
+        case (funct3)
+          BEQ:     cuif.FlagSel = 3'b000;
+          BNE:     cuif.FlagSel = 3'b001;
+          BLT:     cuif.FlagSel = 3'b010;
+          BGE:     cuif.FlagSel = 3'b011;
+          BLTU:    cuif.FlagSel = 3'b100;
+          BGEU:    cuif.FlagSel = 3'b101;
+          default: cuif.FlagSel = 3'b000;
         endcase
       end
 
-      // Jal
-      Jal: begin
-        cuif.Jump = 1'b1;
-        cuif.PcToReg = 1'b1;
+      JAL: begin
+        cuif.Jump     = 1'b1;
+        cuif.PcToReg  = 1'b1;
         cuif.RegWrite = 1'b1;
       end
 
-      // Jalr
-      Jalr: begin
-        cuif.Jump = 1'b1;
-        cuif.Jalr = 1'b1;
+      JALR: begin
+        cuif.Jump     = 1'b1;
+        cuif.Jalr     = 1'b1;
+        cuif.PcToReg  = 1'b1;
         cuif.RegWrite = 1'b1;
-        cuif.PcToReg = 1'b1;
-        cuif.ALUSrcB = 1'b1;
-        cuif.ALUOp = ADD;
+        cuif.ALUSrcB  = 1'b1;
       end
 
-      // Lui
-      Lui: begin
+      LUI: begin
         cuif.RegWrite = 1'b1;
-        cuif.ALUSrcA = 2'b11;
-        cuif.ALUSrcB = 1'b1;
-        cuif.ALUOp = ADD;
+        cuif.ALUSrcA  = 2'b11;
+        cuif.ALUSrcB  = 1'b1;
       end
 
-      // Auipc
-      Auipc: begin
+      AUIPC: begin
         cuif.RegWrite = 1'b1;
-        cuif.ALUSrcA = 2'b10;
-        cuif.ALUSrcB = 1'b1;
-        cuif.ALUOp = ADD;
+        cuif.ALUSrcA  = 2'b10;
+        cuif.ALUSrcB  = 1'b1;
       end
 
-      // LR/SC
-      Atomic: begin
-          cuif.ALUSrcB = 1'b1;
-          cuif.ALUOp = ADD;
-          cuif.RegWrite = 1'b1;
-          cuif.MemToReg = 1'b1;
-          cuif.datomic = 1'b1;
-          if (cuif.instr[31:27] == 5'b00010) begin 
-              // LR
-              cuif.MemRead = 1'b1;
-          end 
-          else if (cuif.instr[31:27] == 5'b00011) begin 
-              // SC
-              cuif.MemWrite = 1'b1;
-          end
+      LR_SC: begin
+        cuif.RegWrite = 1'b1;
+        cuif.MemToReg = 1'b1;
+        cuif.ALUSrcB  = 1'b1;  // the immediate is 0, so the address is rs1
+        cuif.datomic  = 1'b1;
+        cuif.MemRead  = cuif.instr[31:27] == LR;
+        cuif.MemWrite = cuif.instr[31:27] == SC;
       end
 
-      // HALT 
-      HALT: begin
-        cuif.halt = 1'b1;
-      end
+      HALT: cuif.halt = 1'b1;
 
-      default: ; // 
+      default: ;
     endcase
   end
 
